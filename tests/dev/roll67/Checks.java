@@ -1,0 +1,191 @@
+package dev.roll67;
+
+import java.io.*;
+import java.util.Locale;
+
+/** Also runs on API 10 against the installed ARM library. No mocks of the card or codec. */
+public final class Checks {
+    private static int checks;
+    private static final class Time implements Session.Clock {
+        int day = 20270112;
+        long ms = 1800000000000L;
+        public long now() { return ms; }
+        public int day() { return day; }
+    }
+    private static void check(boolean result, String label) {
+        if (!result) throw new AssertionError(label);
+        checks++;
+    }
+    private static void copy(File from, File to, int limit) throws IOException {
+        FileInputStream in = new FileInputStream(from);
+        try {
+            FileOutputStream out = new FileOutputStream(to);
+            try {
+                byte[] b = new byte[65536];
+                int n;
+                while (limit > 0 && (n = in.read(b, 0, Math.min(limit, b.length))) != -1) {
+                    out.write(b, 0, n);
+                    limit -= n;
+                }
+            } finally { out.close(); }
+        } finally { in.close(); }
+    }
+    private static File card(File root, String name) {
+        File card = new File(root, name);
+        check(new File(card, "DCIM/100MSDCF").mkdirs(), "fresh card " + name);
+        return card;
+    }
+    private static File photo(File card, int n) {
+        return new File(card, String.format(Locale.US, "DCIM/100MSDCF/DSC%05d.JPG", n));
+    }
+    private static void entry(RandomAccessFile f, int tag, int value) throws IOException {
+        f.writeShort(Short.reverseBytes((short)tag));
+        f.writeShort(Short.reverseBytes((short)4));
+        f.writeInt(Integer.reverseBytes(1));
+        f.writeInt(Integer.reverseBytes(value));
+    }
+    private static void controls() {
+        Controls c = new Controls();
+        check(c.shutter(true, false, true), "press");
+        check(!c.shutter(true, false, true), "held");
+        check(!c.shutter(false, false, true), "release");
+        check(!c.shutter(true, true, true), "repeat");
+        Roll r = new Roll().reserve(20270112, false, 0, 0);
+        check(r.commit(r.ticket, 0) == r && !r.ready(), "cannot count a press");
+        r = r.prepared(r.ticket, 123, 44).commit(r.ticket, 0);
+        check(!c.turn(true, 1, r, 0, false) && c.clicks == 0, "held dial");
+        c.shutter(false, false, false);
+        check(!c.turn(true, 2, r, 0, false), "first click");
+        check(!c.turn(true, 2, r, 0, false) && c.clicks == 1, "duplicate dial event");
+        check(!c.turn(false, 3, r, 0, false) && c.clicks == 0, "reverse");
+        check(!c.turn(true, 4, r, 0, false) && !c.turn(true, 5, r, 0, false)
+              && c.turn(true, 6, r, 0, false), "deliberate wind");
+    }
+    public static void main(String[] args) throws Exception {
+        File root = new File(args[0]), fixture = new File(root, "small.jpg");
+        controls();
+        Time time = new Time();
+        File card = card(root, "ROLL");
+        copy(fixture, photo(card, 0), Integer.MAX_VALUE);
+        Session s = new Session(card, time);
+        check(s.state().ready() && s.state().taken == 0, "initial");
+        long stale = s.reserve(false);
+        check(!s.finish(stale), "missing image");
+        s.cancelEmpty(stale);
+        check(s.state().ready() && s.state().taken == 0, "failed capture");
+        for (int n = 1; n <= 10; n++) {
+            s.format(1);
+            long id = s.reserve(false);
+            check(id > stale && s.reserve(false) == 0, "one ticket");
+            check(!s.finish(stale) && s.state().ticket == id, "stale callback");
+            File target = s.target();
+            copy(fixture, photo(card, n), Integer.MAX_VALUE);
+            if (n == 3) s = new Session(card, time);
+            if (n == 5) time.day++;
+            check(s.finish(id) && target.isFile(), "stored " + n);
+            check(!s.finish(id) && s.state().taken == n, "duplicate " + n);
+            check(s.state().today(time.day) == (n < 5 ? n : n - 5), "local day " + n);
+            s = new Session(card, time);
+            check(s.reserve(false) == 0 && s.state().wind, "restart locked");
+            check(!s.advance(2).ready(), "partial wind");
+            if (n < 10) check(s.advance(3).ready(), "advance");
+            stale = id;
+        }
+        Controls c = new Controls();
+        time.ms += 119999;
+        s = new Session(card, time);
+        check(!c.turn(true, 1, s.state(), time.ms, false) && c.clicks == 0, "no pre-wind");
+        check(!s.advance(3).ready() && s.reserve(false) == 0, "119.999 s");
+        time.ms++;
+        check(s.reserve(false) == 0 && !s.advance(2).ready(), "120 s still locked");
+        Session coarse = new Session(card, time, 1000);
+        check(!coarse.advance(3).ready(), "coarse RTC cannot shorten cooldown");
+        check(s.advance(3).ready() && s.state().number == 2 && s.state().taken == 0, "next roll");
+        check(s.state().today(time.day) == 5, "daily carries");
+        long id = s.reserve(true);
+        copy(fixture, photo(card, 11), Integer.MAX_VALUE);
+        check(!s.finish(id) && s.state().taken == 0, "absent ARW");
+        File raw = new File(card, "DCIM/100MSDCF/DSC00011.ARW");
+        RandomAccessFile rf = new RandomAccessFile(raw, "rw");
+        rf.writeInt(0x49492a00);
+        rf.writeInt(Integer.reverseBytes(8));
+        rf.writeShort(Short.reverseBytes((short)1));
+        entry(rf, 330, 26);
+        rf.writeInt(0);
+        rf.writeShort(Short.reverseBytes((short)5));
+        entry(rf, 256, 6048);
+        entry(rf, 257, 4024);
+        entry(rf, 262, 32803);
+        entry(rf, 273, 128);
+        entry(rf, 279, 6048 * 4024);
+        rf.setLength(6048L * 4024 + 127);
+        rf.close();
+        check(!s.finish(id) && s.state().taken == 0, "truncated RAW strip");
+        rf = new RandomAccessFile(raw, "rw");
+        rf.setLength(6048L * 4024 + 128);
+        rf.close();
+        check(s.finish(id) && raw.length() == 6048L * 4024 + 128, "RAW sidecar retained");
+
+        card = card(root, "SHORT");
+        s = new Session(card, time);
+        id = s.reserve(false);
+        copy(fixture, photo(card, 1), (int)fixture.length() - 20);
+        try { s.finish(id); throw new AssertionError("short input accepted"); }
+        catch (IOException expected) { check(s.state().taken == 0 && !s.target().exists(), "truncated"); }
+        copy(fixture, photo(card, 1), Integer.MAX_VALUE);
+        check(s.target().mkdir(), "simulate destination clash");
+        try { s.finish(id); throw new AssertionError("overwrote destination"); }
+        catch (IOException expected) { check(s.state().taken == 0 && s.target().isDirectory(), "collision"); }
+        check(s.target().delete(), "clear clash");
+        File temp = new File(s.target().getParentFile(), "CROP.TMP");
+        Crop.write(photo(card, 1), temp, s.state().format);
+        Journal journal = new Journal(new File(card, "ROLL67"));
+        journal.save(s.state().prepared(id, temp.length(), Crop.checksum(temp)));
+        check(temp.renameTo(s.target()), "power cut after rename");
+        s = new Session(card, time);
+        check(s.finish(id) && !s.finish(id) && s.state().taken == 1, "reconcile once");
+
+        card = card(root, "AMBIG");
+        s = new Session(card, time);
+        id = s.reserve(false);
+        copy(fixture, photo(card, 1), Integer.MAX_VALUE);
+        copy(fixture, photo(card, 2), Integer.MAX_VALUE);
+        try { s.finish(id); throw new AssertionError("ambiguous files accepted"); }
+        catch (IOException expected) { check(s.state().taken == 0 && !s.state().ready(), "ambiguous"); }
+
+        card = card(root, "WRITE");
+        s = new Session(card, time);
+        File blocked = new File(card, "ROLL67/STATE1.BIN");
+        check(blocked.mkdir(), "make next slot unwritable");
+        try { s.reserve(false); throw new AssertionError("armed without journal"); }
+        catch (IOException expected) { check(s.state().ticket == 0 && s.state().taken == 0, "reservation failed"); }
+        check(blocked.delete(), "allow journal");
+        id = s.reserve(false);
+        copy(fixture, photo(card, 1), Integer.MAX_VALUE);
+        blocked = new File(card, "ROLL67/STATE0.BIN");
+        check(blocked.delete() && blocked.mkdir(), "block prepared state");
+        try { s.finish(id); throw new AssertionError("counted without journal"); }
+        catch (IOException expected) {
+            check(s.state().ticket == id && s.state().taken == 0 && !s.target().exists(), "failed write locked");
+        }
+        check(blocked.delete(), "restore journal");
+        s = new Session(card, time);
+        check(s.finish(id) && s.state().taken == 1, "restart after failed write");
+
+        card = card(root, "BROKEN");
+        s = new Session(card, time);
+        s.format(1);
+        File slot = new File(card, "ROLL67/STATE0.BIN");
+        new FileOutputStream(slot).close();
+        check(new Session(card, time).state().format == Roll.Format.PORTRAIT, "surviving record");
+        new FileOutputStream(new File(card, "ROLL67/STATE1.BIN")).close();
+        try { new Session(card, time); throw new AssertionError("silent reset"); }
+        catch (IOException expected) { check(true, "corrupt records"); }
+        System.out.println("PASS " + checks + " roll, input, recovery and file checks");
+        for (Roll.Format f : Roll.Format.values()) {
+            long start = System.nanoTime();
+            Crop.write(new File(root, "large.jpg"), new File(root, f.name() + ".JPG"), f);
+            System.out.println("Cropped " + f + " in " + (System.nanoTime() - start) / 1000000 + " ms");
+        }
+    }
+}

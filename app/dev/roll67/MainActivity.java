@@ -1,0 +1,302 @@
+package dev.roll67;
+
+import android.app.Activity;
+import android.content.Intent;
+import android.os.*;
+import android.util.Log;
+import android.view.*;
+import android.widget.FrameLayout;
+import java.io.File;
+import java.io.IOException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+public final class MainActivity extends Activity implements SurfaceHolder.Callback {
+    private static final ExecutorService CARD = Executors.newSingleThreadExecutor();
+    private final Handler ui = new Handler();
+    private Panel panel;
+    private SurfaceHolder holder;
+    private SonyBody body;
+    private Session.Clock clock;
+    private Session session;
+    private Controls controls;
+    private boolean resumed, surface, issued, checking, recoverEmpty, buttonOwned;
+    private int generation;
+    private long waitStart;
+    private int ticks;
+
+    @Override public void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        FrameLayout root = new FrameLayout(this);
+        SurfaceView preview = new SurfaceView(this);
+        holder = preview.getHolder();
+        holder.setType(SurfaceHolder.SURFACE_TYPE_PUSH_BUFFERS);
+        holder.addCallback(this);
+        root.addView(preview);
+        panel = new Panel(this);
+        root.addView(panel);
+        setContentView(root);
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        resumed = true;
+        final int life = ++generation;
+        ticks = 0;
+        controls = new Controls();
+        issued = checking = recoverEmpty = buttonOwned = false;
+        panel.roll = null;
+        panel.working = true;
+        panel.problem = panel.message = null;
+        panel.finder = panel.live = false;
+        panel.invalidate();
+        try {
+            Class.forName("com.sony.scalar.hardware.CameraEx");
+            Crop.checkLibrary();
+            Intent info = new Intent("com.android.server.DAConnectionManagerService.AppInfoReceive");
+            info.putExtra("package_name", getPackageName());
+            info.putExtra("class_name", getComponentName().getClassName());
+            sendBroadcast(info);
+            clock = new BodyClock();
+            body = new SonyBody();
+            body.open(new Runnable() {
+                public void run() { ui.post(new Runnable() {
+                    public void run() { if (generation == life) display(); }
+                }); }
+            }, new Runnable() {
+                public void run() { ui.post(new Runnable() {
+                    public void run() { if (generation == life && issued) checkPhoto(); }
+                }); }
+            });
+            final Session.Clock timer = clock;
+            final File card = Environment.getExternalStorageDirectory();
+            job(new Work() {
+                Roll run() throws IOException {
+                    if (!Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState()))
+                        throw new IOException("Insert writable SD card");
+                    loaded = new Session(card, timer, 1000);
+                    return loaded.state();
+                }
+                private Session loaded;
+                void done(Roll r) {
+                    session = loaded;
+                    panel.working = r.ticket != 0;
+                    if (panel.working) {
+                        waitStart = SystemClock.elapsedRealtime();
+                        checkPhoto();
+                    }
+                }
+            });
+            ui.post(tick);
+        } catch (ClassNotFoundException e) { error("Sony A6300 required", e); }
+        catch (IOException e) { error(e.getMessage(), e); }
+        catch (RuntimeException e) { error("Check camera and clock", e); }
+        catch (LinkageError e) { error("Camera API unavailable", e); }
+    }
+
+    @Override protected void onPause() {
+        resumed = false;
+        generation++;
+        ui.removeCallbacksAndMessages(null);
+        panel.live = false;
+        panel.invalidate();
+        try { if (body != null) body.close(); }
+        catch (LinkageError failure) { Log.w("Roll67", "Camera teardown", failure); }
+        body = null;
+        session = null;
+        super.onPause();
+    }
+
+    private void error(String message, Throwable cause) {
+        Log.e("Roll67", message, cause);
+        panel.problem = message;
+        panel.working = panel.live = false;
+        panel.invalidate();
+    }
+
+    // All SD work runs in order, including work across activity restarts.
+    private abstract static class Work {
+        abstract Roll run() throws IOException;
+        void done(Roll r) {}
+    }
+
+    private void job(final Work work) {
+        final int life = generation;
+        panel.working = true;
+        panel.invalidate();
+        CARD.execute(new Runnable() {
+            public void run() {
+                try {
+                    final Roll result = work.run();
+                    ui.post(new Runnable() {
+                        public void run() {
+                            if (life != generation) return;
+                            panel.roll = result;
+                            panel.working = false;
+                            work.done(result);
+                            display();
+                        }
+                    });
+                } catch (final Exception e) {
+                    ui.post(new Runnable() {
+                        public void run() {
+                            if (life != generation) return;
+                            String why = e.getMessage();
+                            error(why != null && why.length() <= 32 ? why : "Check SD card. Reopen", e);
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    private void display() {
+        if (!resumed || body == null) return;
+        try {
+            boolean eye = body.finder();
+            if (eye != panel.finder || ticks == 0) panel.aspect = body.aspect(eye);
+            panel.finder = eye;
+            if (!eye || !surface || panel.problem != null || recoverEmpty) {
+                panel.live = false;
+                if (!issued) body.stop();
+            } else if (!issued && panel.roll != null && panel.roll.ticket == 0) {
+                body.preview(holder);
+                panel.live = body.live;
+            }
+            if (panel.roll != null) {
+                panel.seconds = (int)Math.max(0, (panel.roll.deadline() - clock.now() + 999) / 1000);
+                panel.today = panel.roll.today(clock.day());
+                panel.turns = controls.clicks;
+            }
+            panel.invalidate();
+        } catch (Exception e) { error("Check finder. Reopen app", e); }
+        catch (LinkageError e) { error("Display API unavailable", e); }
+    }
+
+    private final Runnable tick = new Runnable() {
+        public void run() {
+            display();
+            if (panel.live && ticks % 3 == 0) {
+                try { panel.meter = body.exposure(); }
+                catch (RuntimeException e) { panel.meter = ""; }
+                catch (LinkageError e) { panel.meter = ""; }
+            }
+            ticks++;
+            if (resumed) ui.postDelayed(this, 200);
+        }
+    };
+
+    public void surfaceCreated(SurfaceHolder h) { surface = true; display(); }
+    public void surfaceChanged(SurfaceHolder h, int format, int width, int height) { display(); }
+    public void surfaceDestroyed(SurfaceHolder h) { surface = false; display(); }
+
+    private void take() {
+        final Session s = session;
+        final boolean raw = body.raw;
+        job(new Work() {
+            long id;
+            Roll run() throws IOException { id = s.reserve(raw); return s.state(); }
+            void done(Roll r) {
+                if (id == 0) return;
+                panel.working = true;
+                waitStart = SystemClock.elapsedRealtime();
+                try {
+                    if (!body.finder() || !surface || !body.live || panel.problem != null) {
+                        cancel();
+                        return;
+                    }
+                    issued = true;
+                    panel.live = false;
+                    body.shoot();
+                    buttonOwned = controls.held();
+                    if (!buttonOwned) body.releaseButton();
+                } catch (RuntimeException e) {
+                    Log.w("Roll67", "Uncertain shutter result", e);
+                }
+                ui.postDelayed(poll, 2000);
+            }
+        });
+    }
+
+    private final Runnable poll = new Runnable() { public void run() { checkPhoto(); } };
+
+    private void checkPhoto() {
+        if (checking || session == null || panel.roll == null || panel.roll.ticket == 0 || panel.problem != null) return;
+        checking = true;
+        ui.removeCallbacks(poll);
+        final long id = panel.roll.ticket;
+        final Session s = session;
+        job(new Work() {
+            Roll run() throws IOException { s.finish(id); return s.state(); }
+            void done(Roll r) {
+                checking = false;
+                if (r.ticket == 0) {
+                    issued = false;
+                    panel.message = null;
+                } else if (SystemClock.elapsedRealtime() - waitStart < (issued ? 65000L : 4000L)) {
+                    panel.working = true;
+                    ui.postDelayed(poll, 1200);
+                } else if (issued) {
+                    error("No save. MENU then reopen", new IOException("Capture timeout"));
+                } else {
+                    recoverEmpty = true;
+                    panel.message = r.raw ? "Check JPG + ARW. Press center" : "Check card. Press center";
+                }
+            }
+        });
+    }
+
+    private void cancel() {
+        final Session s = session;
+        final long id = panel.roll.ticket;
+        job(new Work() {
+            Roll run() throws IOException { s.cancelEmpty(id); return s.state(); }
+            void done(Roll r) { recoverEmpty = false; panel.message = null; }
+        });
+    }
+
+    @Override public boolean dispatchKeyEvent(KeyEvent e) {
+        int key = e.getKeyCode(), scan = e.getScanCode();
+        final int code = scan >= 512 ? scan : key >= 512 ? key : scan;
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN, repeat = e.getRepeatCount() != 0;
+        if (code == 514 || code == 229 || code == 595 || key == KeyEvent.KEYCODE_BACK || key == KeyEvent.KEYCODE_MENU) {
+            if (!down) finish();
+            return true;
+        }
+        boolean busy = !resumed || panel.problem != null || panel.working || session == null || recoverEmpty;
+        final Session s = session;
+        try {
+            if (code == 518 || key == KeyEvent.KEYCODE_CAMERA) {
+                if (controls != null && controls.shutter(down, repeat, !busy && panel.live && panel.roll.ready())) take();
+                if (!down && buttonOwned && body != null) {
+                    buttonOwned = false;
+                    body.releaseButton();
+                }
+            } else if (code == 516 || key == KeyEvent.KEYCODE_FOCUS) {
+                if (!repeat && !busy && panel.roll.ready()) body.focus(down);
+            } else if (code == 517 || code == 207 || key == 207) {
+                return true; // Second focus contact and playback never launch a review.
+            } else if (code == 525 || code == 526) {
+                if (down && !repeat && !busy) {
+                    if (controls.turn(code == 525, e.getEventTime(), panel.roll, clock.now(), false)) {
+                        job(new Work() { Roll run() throws IOException { return s.advance(Roll.CLICKS); } });
+                    }
+                    display();
+                }
+            } else if (code == 528 || code == 529) {
+                if (!busy && down && panel.live) body.adjust(code == 528);
+            } else if (code == 105 || code == 106 || key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                if (!busy && down && !repeat) {
+                    final int step = code == 105 || key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1;
+                    job(new Work() { Roll run() throws IOException { return s.format(step); } });
+                }
+            } else if (code == 232 || key == KeyEvent.KEYCODE_DPAD_CENTER) {
+                if (recoverEmpty && !panel.finder && !panel.working && down && !repeat) cancel();
+            } else if (code == 572 || code == 624 || (code >= 534 && code <= 551)) {
+                return true;
+            } else return super.dispatchKeyEvent(e);
+        } catch (RuntimeException failure) { Log.w("Roll67", "Control refused", failure); }
+        catch (LinkageError failure) { error("Control API unavailable", failure); }
+        return true;
+    }
+}

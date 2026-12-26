@@ -1,0 +1,8 @@
+/build/
+/.tools/
+*.jks
+*.keystore
+*.apk
+*.idsig
+.env
+/build-tools-env/
