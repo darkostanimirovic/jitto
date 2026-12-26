@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" role="img"><title>Jitto Camera · silver</title>
+<defs><linearGradient id="camera-template" x1="0" x2="0" y1="0" y2="1"><stop offset=".5"/><stop offset=".5" stop-opacity=".60"/></linearGradient></defs>
+<g fill-rule="evenodd" fill="url(#camera-template)"><path transform="translate(128 128)" d="M-64 0a80 80 0 0 1 160 0H64a80 80 0 0 1 -160 0Z"/></g>
+</svg>

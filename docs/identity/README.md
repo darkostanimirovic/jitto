@@ -1,51 +1,34 @@
-# Jitto
+# Jitto Silver
 
-**Jitto Camera** is where you make the exposure. **Jitto Lab** is where you see it for the first time. The names are settled. The artwork below is a proposal.
+**Approved design · 20% horizontal offset, no gap.**
 
-![The Jitto signature over two amber and black app icons. In Camera the halves are apart. In Lab they meet around a bright opening.](final-board.png)
+![Jitto logo above the grayscale Camera and Lab icons. Camera’s upper half sits to the right. Lab brings the two halves into alignment.](silver/pair.png)
 
-## Split image
+Camera holds the image slightly out of alignment, like the two halves of a split-image focusing screen. Lab is where you first see the photograph. The halves slide together into a full circle.
 
-The two halves of a focusing screen give Camera its outline. In Lab, the gap closes and a circular window opens where the image was hidden. Both marks keep the same step at the outside edge. That little step does more to identify the pair than the orange does.
+## Drawing
 
-[Logo with outlined lettering](assets/jitto.svg) · [Transparent PNG](assets/jitto.png) · [Symbol](assets/symbol.svg) · [Camera SVG](assets/camera.svg) · [Lab SVG](assets/lab.svg)
+Use the same silhouette in the Jitto signature and Camera. Move the upper semicircle right by 10% of its diameter and the lower one left by 10%. Their flat edges touch. In Lab, center both semicircles. A single outline keeps a hairline from appearing at the join.
 
-The signature is drawn from paths and needs no fonts. Keep the symbol and wordmark solid. Save the gradient and fine grain for the two app icons. Use near-black `#11110F` on warm paper `#FAF5E8`. The orange runs through `#FF893D`, from pale apricot towards persimmon. Leave the viewfinder and rear panel free of branding.
+The master icons use a 256-unit square and a 164-unit circle. The Camera centers sit at (144.4, 128) and (111.6, 128). Both Lab centers sit at (128, 128). The horizontal change in silver tone stays in both icons. Keep grain out of the lettering and small icons.
+
+[Logo SVG](silver/jitto.svg) · [Transparent logo PNG](silver/jitto.png)
+
+| Artwork | Jitto Camera | Jitto Lab |
+| --- | --- | --- |
+| Icon master | [SVG](silver/camera.svg) | [SVG](silver/lab.svg) |
+| App artwork | [96 px PNG](silver/camera-96.png) | [1024 px PNG](silver/lab-1024.png) |
+| 16 px icon | [SVG](silver/camera-16.svg) · [PNG](silver/camera-16.png) | [SVG](silver/lab-16.svg) · [PNG](silver/lab-16.png) |
+| Two-tone template | [SVG](silver/camera-template-16.svg) · [1×](silver/camera-template-16.png) · [2×](silver/camera-template-32.png) | [SVG](silver/lab-template-16.svg) · [1×](silver/lab-template-16.png) · [2×](silver/lab-template-32.png) |
 
 ## Small sizes
 
-| | Camera | Lab |
-| --- | --- | --- |
-| App PNG | [96 px camera launcher](assets/camera-96.png) | [1024 px Mac artwork](assets/lab-1024.png) |
-| 16 px drawing | [SVG](assets/camera-16.svg) · [PNG](assets/camera-16.png) | [SVG](assets/lab-16.svg) · [PNG](assets/lab-16.png) |
-| One-color mark | [SVG](assets/camera-mark-16.svg) · [PNG](assets/camera-mark-16.png) | [SVG](assets/lab-mark-16.svg) · [PNG](assets/lab-mark-16.png) |
+At 16 pixels, the circle is 10 pixels wide. The two-pixel shift preserves the 20% offset. The menu bar templates use full opacity above the join and 60% below so the two tones survive tinting.
 
-![Monochrome reductions at 16, 24, 32, 48 and 96 pixels, then the 16-pixel artwork enlarged eight times](final-proof.png)
+![App icons at 16, 24, 32 and 48 pixels. Enlarged 16 px icons and menu bar templates on light and dark backgrounds.](silver/small.png)
 
-The 16 px drawings omit grain. Camera's two flat edges land on rows 7 and 8, leaving a single black row. Lab's outer edges shift by two pixels and its round opening stays centered. Browser renders verified the pixel positions. Appearance on the A6300 and in the Mac Dock still needs checking.
+Browser checks covered both icons from 16 through 1024 pixels and the template opacity at four sizes. The installed apps are unchanged. Check the launcher, Dock and menu bar on the devices before shipping the artwork.
 
-## Alternatives and critique
+## Earlier studies
 
-| [Split image](studies/split.png) | [Shutter](studies/shutter.png) | [Film leader](studies/leader.png) |
-| --- | --- | --- |
-| ![Orange split disc](studies/split.png) | ![Blue shutter](studies/shutter.png) | ![Green curled J](studies/leader.png) |
-| Strong silhouette, extra line across the middle. | The pupil appears in Lab, but the bars dominate at small sizes. | The film curls into a J. The curl fills in at small sizes. |
-
-Three AI reviewers scored the designs independently. We chose a design question from each historical reference. The numbers are subjective critiques by the reviewers. The artists did not participate.
-
-- **Figure and ground.** Does the change in negative space carry the idea? See [Shigeo Fukuda’s 1975 exhibition poster at UMMA](https://umma.umich.edu/objects/shigeo-fukuda-exhibition-2017-2-82/).
-- **Type and color.** Do the letters and shapes have a shared rhythm? See [Ikko Tanaka’s 1973 Morisawa poster at MoMA](https://www.moma.org/collection/works/5068).
-- **Recognition.** Does the silhouette survive distance and reduction? See [Yusaku Kamekura and Takayuki Ogawa’s Sapporo poster at M+](https://www.mplus.org.hk/en/collection/objects/poster-xi-olympic-winter-games-sapporo-japan-1972-201449/).
-
-| Study | Figure and ground | Type and color | Recognition | Mean / 10 |
-| --- | ---: | ---: | ---: | ---: |
-| Split image | 7.8 | 8.2 | 8.6 | 8.20 |
-| Shutter | 8.6 | 7.5 | 7.2 | 7.77 |
-| Film leader | 6.4 | 6.7 | 6.8 | 6.63 |
-| [Step inside the ring](studies/inner-step.png) | 8.5 | 8.4 | 8.7 | 8.53 |
-| Step on the outside | 9.3 | 9.1 | 9.4 | 9.27 |
-| **Outside step with a dedicated 16 px drawing** | **9.7** | **9.2** | **9.7** | **9.53** |
-
-After the first round we removed the cream stripe and tried a [plain ring](studies/ring.png). The ring echoed the last letter of Jitto but lost the family's shape. Moving the offset from the inside to the outside let the center stay round. Lab in isolation can still suggest rotation.
-
-The initial boards and ring study used built-in ImageGen. The [prompt set](prompts.txt) records those calls. The final vector artwork and size tests are independent drawings. No third-party posters are included.
+The [first round](first-round.md) kept a step on the outside of Lab. It made the completed image look misaligned. The [palette studies](studies/palettes.png) restored the circle. Of the [three silver treatments](studies/silver-offsets.png), the middle one is the approved design.

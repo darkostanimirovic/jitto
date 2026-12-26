@@ -1,6 +1,6 @@
 # Jitto Camera and Jitto Lab
 
-The camera and Mac companion share the name **Jitto**. In Japanese, [じっと見る](https://www2.ninjal.ac.jp/Onomatope/50_on/jitto.html) means to look intently. The installed versions still use Roll67 and Roll67 Importer. See the [identity studies](identity/README.md) for the proposed logo and app icons.
+The camera and Mac companion share the name **Jitto**. In Japanese, [じっと見る](https://www2.ninjal.ac.jp/Onomatope/50_on/jitto.html) means to look intently. The installed versions still use Roll67 and Roll67 Importer. See the [identity studies](identity/README.md) for the approved logo and app icons.
 
 ## Naming brief
 

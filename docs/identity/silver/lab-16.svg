@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" role="img"><title>Jitto Lab · silver</title>
+<defs><linearGradient id="lab-density" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="-80" y2="80"><stop offset="0" stop-color="#b8bec1"/><stop offset="0.44" stop-color="#efeee8"/><stop offset="0.5" stop-color="#faf9f1"/><stop offset="0.5" stop-color="#818689"/><stop offset="0.93" stop-color="#b7b9b9"/><stop offset="1" stop-color="#c1c3c3"/></linearGradient></defs>
+<rect width="256" height="256" rx="54" fill="#131518"/>
+<g fill-rule="evenodd" fill="url(#lab-density)"><path transform="translate(128 128)" d="M-80 0a80 80 0 0 1 160 0H80a80 80 0 0 1 -160 0Z"/></g>
+</svg>
