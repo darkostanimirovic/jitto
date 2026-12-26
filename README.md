@@ -1,10 +1,10 @@
 # Roll67
 
-A **7:6 landscape / 6:7 portrait** finder and a ten-frame roll for the Sony α6300 (ILCE-6300). Compose through the finder. Lower the camera to see the film back. Give the top dial about three clockwise thumb strokes between shots. After frame ten, wait two minutes before winding the next roll.
+A **7:6 landscape / 6:7 portrait** finder and a ten-frame roll for the Sony α6300 (ILCE-6300). Compose through the finder. Lower the camera to see the film back. Turn the top dial 12 clicks clockwise between shots. After frame ten, wait two minutes before winding the next roll.
 
-**[Signed 0.4.1 APK](https://github.com/darkostanimirovic/roll67/releases/download/v0.4.1/Roll67-0.4.1.apk)** · [Ubuntu installation](docs/INSTALL.md) · [Import photos](docs/IMPORT.md) · [Acceptance test](docs/INSTALL.md#one-roll-acceptance-test) · [Engineering notes](docs/ENGINEERING.md)
+**[Signed 0.4.2 APK](https://github.com/darkostanimirovic/roll67/releases/download/v0.4.2/Roll67-0.4.2.apk)** · [Ubuntu installation](docs/INSTALL.md) · [Import photos](docs/IMPORT.md) · [Acceptance test](docs/INSTALL.md#one-roll-acceptance-test) · [Engineering notes](docs/ENGINEERING.md)
 
-**Experimental.** An A6300 on firmware 1.00 accepted the signed 0.4.1 update from 0.4.0. The new self-timer still needs a physical test. Test the controls, metering, framing and save timing before relying on it. PlayMemories apps use undocumented interfaces. Back up your card.
+**Experimental.** An A6300 on firmware 1.00 accepted the signed 0.4.2 update from 0.4.1. The shorter wind and the self-timer still need a physical test. Test the controls, metering, framing and save timing before relying on it. PlayMemories apps use undocumented interfaces. Back up your card.
 
 <p>
   <img src="docs/ready.png" alt="Six amber lamps, ready" width="48%">
@@ -23,7 +23,7 @@ For recognized sizes and ratios the setup screen offers temporary changes. Press
 | During the countdown, press OK | Cancel this shot. The timer stays enabled for the next press. |
 | Rear screen, press Down | Open the crop switch. Left selects **Camera**, Right selects **Import** (default). Press OK to save or Down to cancel. |
 | Finder, half-press / full press | Focus, then request one exposure. Release before winding. |
-| Top-right dial | Wind 27 clockwise clicks. A reverse click resets a partial wind. You may start while the processing lamp is on. |
+| Top-right dial | Wind 12 clockwise clicks. A reverse click resets a partial wind. You may start while the processing lamp is on. |
 | Finder, press Left / Right | In P, A or S, request one camera step darker / brighter. In M, adjust aperture. |
 | Finder, turn rear wheel | Adjust aperture in A or shutter speed in S and M. |
 | Finder, press Up | Toggle Sony center spot metering and the previous pattern if supported. If the session started in spot, toggle with multi. |
@@ -67,7 +67,7 @@ Click a photograph to **Develop** it. Pick a [film stock](docs/FILM.md), adjust 
 
 <img src="docs/mac-develop.png" alt="Develop with Portra 400, Structure and Save JPEG" width="90%">
 
-The Mac screenshots use the public [A6300 test image 979](docs/ENGINEERING.md#validation-for-041) and a disposable library.
+The Mac screenshots use the public [A6300 test image 979](docs/ENGINEERING.md#validation-for-042) and a disposable library.
 
 ## On the card
 

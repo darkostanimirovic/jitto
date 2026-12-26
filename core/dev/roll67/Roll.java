@@ -9,7 +9,7 @@ final class Roll implements Cloneable {
         public String toString() { return x + ":" + y; }
     }
 
-    static final int FRAMES = 10, CLICKS = 27;
+    static final int FRAMES = 10, CLICKS = 12;
     static final long REST = 120000L;
 
     long revision;

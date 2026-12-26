@@ -8,7 +8,7 @@ adb_cmd=(adb -P "${ANDROID_ADB_SERVER_PORT:-5037}" -s "$serial")
 work=$(mktemp -d "$out/emu.XXXXXXXX")
 remote=/sdcard/$(basename "$work")
 trap 'rm -rf "$work"' EXIT
-"${adb_cmd[@]}" install -r "$out/Roll67-0.4.1.apk"
+"${adb_cmd[@]}" install -r "$out/Roll67-0.4.2.apk"
 "${adb_cmd[@]}" shell am start -n dev.roll67/.MainActivity
 pkg=$("${adb_cmd[@]}" shell pm path dev.roll67 | tr -d '\r' | sed 's/^package://')
 test -n "$pkg"

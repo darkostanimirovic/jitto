@@ -28,11 +28,11 @@ public class PanelCheck extends Instrumentation {
                     r.taken = 6;
                     r.wind = true;
                     p.turns = 0;
-                    int start = render(p, "start");
-                    p.turns = 12;
-                    int moving = render(p, "wind");
-                    p.turns = 26;
-                    int end = render(p, "last");
+                    int start = render(p, "start", true);
+                    p.turns = Roll.CLICKS / 2;
+                    int moving = render(p, "wind", true);
+                    p.turns = Roll.CLICKS - 1;
+                    int end = render(p, "last", true);
                     r.wind = false;
                     render(p, "ready");
                     p.timer.enabled = true;
@@ -41,7 +41,9 @@ public class PanelCheck extends Instrumentation {
                     render(p, "timer-running");
                     p.timer.cancel();
                     p.timer.enabled = false;
-                    if (!(start < moving && moving < end)) throw new IOException("film index");
+                    // On the 800 px panel the pointer moves between lamp centers x=241 and x=527.
+                    if (Math.abs(start - 241) > 8 || Math.abs(moving - 384) > 8 || Math.abs(end - 503) > 8)
+                        throw new IOException("film index " + start + ", " + moving + ", " + end);
                     r.wind = true;
                     r.taken = 10;
                     p.turns = 0;
@@ -51,8 +53,10 @@ public class PanelCheck extends Instrumentation {
                     r.wind = false;
                     p.seconds = 0;
                     p.saving = p.windingDuringSave = true;
-                    p.turns = 12;
-                    render(p, "process");
+                    p.turns = Roll.CLICKS / 2;
+                    render(p, "process", true);
+                    p.turns = Roll.CLICKS;
+                    render(p, "wound");
                     p.saving = p.windingDuringSave = false;
                     p.finder = p.live = true;
                     p.aspect = 4f / 3;
@@ -81,7 +85,11 @@ public class PanelCheck extends Instrumentation {
         finish(-1, result);
     }
 
-    private static int render(Panel p, String name) throws IOException {
+    private static void render(Panel p, String name) throws IOException {
+        render(p, name, false);
+    }
+
+    private static int render(Panel p, String name, boolean winding) throws IOException {
         int width = p.finder ? 640 : 800, height = p.finder ? 480 : 450;
         Bitmap b = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
@@ -150,7 +158,8 @@ public class PanelCheck extends Instrumentation {
                 if ((Color.red(sample) > 140) != (i < p.roll.taken))
                     throw new IOException("wrong lamp " + i + " on " + name);
             }
-            boolean winding = p.windingDuringSave || p.roll.wind && p.seconds == 0;
+            if (p.saving && Color.red(b.getPixel(217, 222)) < 160)
+                throw new IOException("missing processing lamp " + name);
             if ((Color.red(b.getPixel(561, 223)) > 110) != winding)
                 throw new IOException("fast forward " + name);
             for (int x = 224; x < 538; x++)

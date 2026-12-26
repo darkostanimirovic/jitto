@@ -61,13 +61,14 @@ public final class Checks {
         check(!c.turn(true, 2, r, 0, false), "first click");
         check(!c.turn(true, 2, r, 0, false) && c.clicks == 1, "duplicate dial event");
         check(!c.turn(false, 3, r, 0, false) && c.clicks == 0, "reverse");
-        for (int i = 1; i <= 26; i++)
+        check(Roll.CLICKS == 12, "twelve clockwise clicks per wind");
+        for (int i = 1; i < Roll.CLICKS; i++)
             check(!c.turn(true, i + 3, r, 0, false) && c.clicks == i, "locked through notch " + i);
-        check(c.turn(true, 30, r, 0, false) && c.clicks == 0, "27 notches advance once");
+        check(c.turn(true, Roll.CLICKS + 3, r, 0, false) && c.clicks == 0, "last click advances once");
         Roll pending = new Roll().reserve(20270112, false, 0, 0);
-        for (int n = 1; n <= 28; n++)
+        for (int n = 1; n <= Roll.CLICKS + 1; n++)
             check(!c.turn(true, 30 + n, pending, 0, true), "dial cannot arm during save");
-        check(c.clicks == 27 && !pending.ready(), "bank one full wind while saving");
+        check(c.clicks == Roll.CLICKS && !pending.ready(), "bank one full wind while saving");
         check(c.saved(pending.prepared(pending.ticket, 1, 2).commit(pending.ticket, 0)) && c.clicks == 0, "use banked wind once");
         c.turn(true, 59, pending, 0, true);
         check(!c.saved(pending.prepared(pending.ticket, 1, 2).commit(pending.ticket, 0)) && c.clicks == 1, "partial survives commit");
@@ -150,20 +151,20 @@ public final class Checks {
             check(s.state().today(time.day) == (n < 5 ? n : n - 5), "local day " + n);
             s = new Session(card, time);
             check(s.reserve(false) == 0 && s.state().wind, "restart locked");
-            check(!s.advance(26).ready(), "partial wind");
-            if (n < 10) check(s.advance(27).ready(), "advance");
+            check(!s.advance(Roll.CLICKS - 1).ready(), "partial wind");
+            if (n < 10) check(s.advance(Roll.CLICKS).ready(), "advance");
             stale = id;
         }
         Controls c = new Controls();
         time.ms += 119999;
         s = new Session(card, time);
         check(!c.turn(true, 1, s.state(), time.ms, false) && c.clicks == 0, "no pre-wind");
-        check(!s.advance(27).ready() && s.reserve(false) == 0, "119.999 s");
+        check(!s.advance(Roll.CLICKS).ready() && s.reserve(false) == 0, "119.999 s");
         time.ms++;
-        check(s.reserve(false) == 0 && !s.advance(26).ready(), "120 s still locked");
+        check(s.reserve(false) == 0 && !s.advance(Roll.CLICKS - 1).ready(), "120 s still locked");
         Session coarse = new Session(card, time, 1000);
-        check(!coarse.advance(27).ready(), "coarse RTC cannot shorten cooldown");
-        check(s.advance(27).ready() && s.state().number == 2 && s.state().taken == 0, "next roll");
+        check(!coarse.advance(Roll.CLICKS).ready(), "coarse RTC cannot shorten cooldown");
+        check(s.advance(Roll.CLICKS).ready() && s.state().number == 2 && s.state().taken == 0, "next roll");
         check(s.state().today(time.day) == 5, "daily carries");
         s = new Session(card, time, 0, false);
         long id = s.reserve(true, true);
