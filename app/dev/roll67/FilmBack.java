@@ -45,6 +45,32 @@ final class FilmBack {
         }
     }
 
+    // Small mechanical self-timer mark. Count down outside the finder aperture.
+    void timer(Canvas c, float x, float y, int seconds, boolean finder) {
+        boolean running = seconds > 0;
+        c.save();
+        c.translate(x, y);
+        if (finder) c.scale(.74f, .74f);
+        pen.setColor(running ? Panel.AMBER : 0xffdaa562);
+        pen.setStyle(Paint.Style.STROKE);
+        pen.setStrokeWidth(1.6f);
+        pen.setStrokeCap(Paint.Cap.ROUND);
+        float dial = running ? -10 : -13;
+        c.drawCircle(dial, 0, 8, pen);
+        c.drawLine(dial - 2, -11, dial + 2, -11, pen);
+        c.drawLine(dial + 6, -6, dial + 7.5f, -7.5f, pen);
+        c.save();
+        c.rotate(running ? (3 - seconds) * 120 : 42, dial, 0);
+        c.drawLine(dial, 0, dial, -5, pen);
+        c.restore();
+        pen.setStrokeCap(Paint.Cap.BUTT);
+        pen.setStyle(Paint.Style.FILL);
+        pen.setTypeface(Typeface.MONOSPACE);
+        pen.setTextSize(running ? 21 : 15);
+        c.drawText(running ? String.valueOf(seconds) : "3s", running ? 4 : 1, running ? 7 : 5, pen);
+        c.restore();
+    }
+
     boolean draw(Canvas c, float w, int taken, boolean winding, float fraction, boolean icon) {
         if (plate == null) return false;
         c.save();

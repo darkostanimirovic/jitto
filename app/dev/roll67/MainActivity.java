@@ -42,6 +42,8 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         nextExposure = 0;
         aspectKnown = false;
         controls = new Controls();
+        panel.timer.cancel();
+        panel.timer.enabled = getPreferences(MODE_PRIVATE).getBoolean("timer3s", false);
         deferred = getPreferences(MODE_PRIVATE).getBoolean("cropOnImport", true);
         panel.advanced = panel.windingDuringSave = false;
         panel.reading = null;
@@ -100,6 +102,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
     void error(String message, Throwable cause) {
         Log.e("Roll67", message, cause);
+        if (capture != null) capture.stopTimer();
         panel.advanced = false;
         panel.problem = message;
         panel.windingDuringSave = false;
@@ -129,7 +132,8 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             if (!eye || !surface || panel.problem != null || capture.recoverEmpty) {
                 panel.live = false;
                 panel.reading = null;
-                if (!capture.issued && body.live) body.stop();
+                // An already-armed tripod shot still needs the preview running behind the opaque back.
+                if (!capture.issued && body.live && !panel.timer.active()) body.stop();
             } else if (!capture.issued && !panel.saving && panel.roll != null && panel.roll.ticket == 0) {
                 if (!body.live) body.preview(holder);
                 panel.live = body.live;
@@ -178,13 +182,26 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
     public void surfaceCreated(SurfaceHolder h) { surface = true; display(); }
     public void surfaceChanged(SurfaceHolder h, int format, int width, int height) { display(); }
-    public void surfaceDestroyed(SurfaceHolder h) { surface = false; display(); }
+    public void surfaceDestroyed(SurfaceHolder h) {
+        surface = false;
+        if (capture != null) capture.stopTimer();
+        display();
+    }
+
+    private void toggleTimer() {
+        boolean value = !panel.timer.enabled;
+        if (getPreferences(MODE_PRIVATE).edit().putBoolean("timer3s", value).commit()) {
+            panel.timer.enabled = value;
+            panel.hint(value ? "Self-timer   3s" : "Self-timer   off");
+        } else panel.hint("Setting unavailable");
+    }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {
         int key = e.getKeyCode(), scan = e.getScanCode();
         final int code = scan >= 512 ? scan : key >= 512 ? key : scan;
         boolean down = e.getAction() == KeyEvent.ACTION_DOWN, repeat = e.getRepeatCount() != 0;
         if (code == 514 || code == 229 || code == 595 || key == KeyEvent.KEYCODE_BACK || key == KeyEvent.KEYCODE_MENU) {
+            if (capture != null) capture.stopTimer();
             if (!down) finish();
             return true;
         }
@@ -194,6 +211,10 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             boolean left = code == 105 || key == KeyEvent.KEYCODE_DPAD_LEFT;
             boolean right = code == 106 || key == KeyEvent.KEYCODE_DPAD_RIGHT;
             boolean settings = code == 108 || key == KeyEvent.KEYCODE_DPAD_DOWN;
+            if (center && panel.timer.active()) {
+                if (down && !repeat) capture.cancelTimer();
+                return true;
+            }
             if (panel.advanced) {
                 if (down && !repeat && !busy) {
                     if (settings) panel.advanced = false;
@@ -245,7 +266,9 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                     nextExposure = 0;
                 }
             } else if (code == 103 || key == KeyEvent.KEYCODE_DPAD_UP) {
-                if (!busy && down && !repeat && panel.live && !controls.held() && !body.magnifying()) {
+                if (!busy && down && !repeat && !controls.held() && !panel.finder
+                        && "DEVICE_ID_PANEL".equals(body.output())) toggleTimer();
+                else if (!busy && down && !repeat && panel.live && !controls.held() && !body.magnifying()) {
                     try { if (!body.spot()) panel.hint("LOCK"); }
                     catch (RuntimeException refused) { panel.hint("LOCK"); }
                     catch (LinkageError refused) { panel.hint("LOCK"); }

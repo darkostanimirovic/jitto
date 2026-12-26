@@ -6,6 +6,49 @@ import static dev.roll67.Checks.check;
 
 /** Regression cases for shared immutable readings and card inventories on host and Dalvik. */
 final class ChecksCamera {
+    static void tripod() {
+        SelfTimer timer = new SelfTimer();
+        Roll r = new Roll();
+        long press = 123456;
+        String finder = "DEVICE_ID_FINDER", rear = "DEVICE_ID_PANEL";
+        check(!timer.enabled && !timer.start(press, r, true), "timer off by default");
+        check(timer.permits(finder, false) && !timer.permits(rear, false), "ordinary EVF gate");
+        timer.enabled = true;
+        check(!timer.start(press, r, false), "cannot start away from finder");
+        check(!timer.start(press, null, true), "no card");
+        check(timer.start(press, r, true) && timer.active(), "single pending shot");
+        check(!timer.start(press + 500, r, true), "second press cannot restart");
+        check(!timer.permits(rear, true) && !timer.permits(finder, true), "no premature shutter");
+        check(timer.seconds(press) == 3 && timer.next(press) == 1000, "three seconds");
+        check(timer.seconds(press + 999) == 3 && timer.next(press + 999) == 1, "first boundary");
+        check(timer.seconds(press + 1000) == 2 && timer.next(press + 1400) == 600, "late tick");
+        check(timer.seconds(press + 2000) == 1, "one second");
+        check(!timer.beginRelease(press + 2999, r) && r.ticket == 0, "no early reservation");
+        check(timer.beginRelease(press + 3000, r) && timer.seconds(press + 3000) == 0, "release at three");
+        check(!timer.beginRelease(press + 3100, r), "one callback only");
+        check(timer.permits(rear, true) && timer.permits(finder, true), "can step away");
+        check(!timer.permits(null, true) && !timer.permits("DEVICE_ID_HDMI", true), "only built-in displays");
+        timer.cancel();
+        check(!timer.permits(rear, true) && !timer.permits(finder, true), "cancel during reservation");
+        check(timer.enabled && !timer.active() && r.ready(), "cancel leaves timer enabled and roll ready");
+        timer.start(press, r, true);
+        timer.cancel();
+        check(!timer.beginRelease(press + 4000, r), "cancelled callback ignored");
+        timer.start(press + 1500, r, true);
+        check(!timer.beginRelease(press + 3000, r), "old deadline cannot fire new countdown");
+        Roll pending = r.reserve(20270112, false, 0, 0);
+        check(!timer.beginRelease(press + 4500, pending), "recheck roll at deadline");
+        timer.cancel();
+        check(!timer.start(press, pending, true), "pending blocks timer");
+        Roll saved = pending.prepared(pending.ticket, 1, 5).commit(pending.ticket, press);
+        check(!timer.start(press, saved, true), "winding required");
+        saved.taken = 10;
+        saved.until = press + Roll.REST;
+        check(!timer.start(press, saved, true), "cooldown blocks timer");
+        check(!timer.start(saved.until, saved, true), "new roll still needs winding");
+        check(timer.start(saved.until, saved.advance(saved.until, Roll.CLICKS), true), "next roll after winding");
+    }
+
     static void readings() {
         ExposureLabel label = new ExposureLabel();
         String text = label.format(1, 250, 560, 400, -2f / 3, false, true);

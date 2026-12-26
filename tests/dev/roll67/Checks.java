@@ -122,6 +122,7 @@ public final class Checks {
         File root = new File(args[0]), fixture = new File(root, "small.jpg");
         frames();
         controls();
+        ChecksCamera.tripod();
         ChecksCamera.readings();
         ChecksCamera.inventory(new File(root, "INVENTORY"));
         Time time = new Time();

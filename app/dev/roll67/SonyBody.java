@@ -129,9 +129,8 @@ final class SonyBody {
         if (original != null) android.util.Log.w("Roll67", "Check Sony settings after exit");
     }
 
-    boolean finder() {
-        return display != null && "DEVICE_ID_FINDER".equals(display.getActiveDevice());
-    }
+    String output() { return display == null ? null : display.getActiveDevice(); }
+    boolean finder() { return "DEVICE_ID_FINDER".equals(output()); }
 
     float aspect(boolean eye) {
         try {

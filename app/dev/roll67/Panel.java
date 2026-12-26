@@ -15,6 +15,7 @@ final class Panel extends View {
     private final RectF arc = new RectF();
     private final FilmBack back;
     private long blinkUntil, unavailableUntil;
+    final SelfTimer timer = new SelfTimer();
     boolean loupe;
     Roll roll;
     Setup setup;
@@ -141,6 +142,7 @@ final class Panel extends View {
         surround(c, left, right, top, height);
         pen.setTypeface(Typeface.MONOSPACE);
         if (!loupe) light(c, (w + right) / 2, h / 2);
+        if (timer.enabled) back.timer(c, (w + right) / 2, 58, timer.seconds(SystemClock.elapsedRealtime()), true);
         if (hintUntil > SystemClock.uptimeMillis() && finderHint)
             text(c, hint, left / 2, h / 2 + 40, 11, AMBER, CENTER);
         int tint = roll.wind || working ? AMBER : PAPER;
@@ -275,6 +277,8 @@ final class Panel extends View {
             fit(c, two(roll.taken) + " / 10", w, 185, 20, PAPER);
             if (icon) windIcon(c, w / 2 + 86, 180);
         }
+        if (timer.enabled && problem == null)
+            back.timer(c, w / 2, 132, timer.seconds(SystemClock.elapsedRealtime()), false);
         String note = problem != null ? problem : message;
         if (note != null) fit(c, note, w, 254, 20, AMBER);
         else if (saving) lamp(c, w / 2 - 146, 178);

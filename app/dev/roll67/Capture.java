@@ -32,8 +32,8 @@ final class Capture {
         this.controls = controls;
     }
 
-    void pause() { paused = true; }
-    boolean busy() { return paused || panel.problem != null || panel.working || session == null || recoverEmpty; }
+    void pause() { paused = true; stopTimer(); }
+    boolean busy() { return paused || panel.timer.active() || panel.problem != null || panel.working || session == null || recoverEmpty; }
     void stored() { if (issued) checkPhoto(); }
 
     void release() {
@@ -104,26 +104,74 @@ final class Capture {
         });
     }
 
-    void take(final boolean later) {
+    void take(boolean later) {
+        if (!panel.timer.enabled) {
+            reserve(later, false);
+            return;
+        }
+        if (panel.timer.start(SystemClock.elapsedRealtime(), panel.roll, panel.live && body.finder())) {
+            deferred = later;
+            panel.setKeepScreenOn(true);
+            countdown.run();
+        }
+    }
+
+    private boolean deferred;
+    private final Runnable countdown = new Runnable() {
+        public void run() {
+            if (!panel.timer.active()) return;
+            if (paused || activity.isFinishing() || !activity.hasSurface() || panel.problem != null || !body.live) {
+                stopTimer();
+                return;
+            }
+            long now = SystemClock.elapsedRealtime();
+            long next = panel.timer.next(now);
+            panel.invalidate();
+            if (next > 0) ui.postDelayed(this, next);
+            else if (panel.timer.beginRelease(now, panel.roll)) reserve(deferred, true);
+            else stopTimer();
+        }
+    };
+
+    void stopTimer() {
+        if (!panel.timer.active()) return;
+        panel.timer.cancel();
+        ui.removeCallbacks(countdown);
+        panel.setKeepScreenOn(false);
+        panel.invalidate();
+    }
+
+    void cancelTimer() {
+        stopTimer();
+        if (body.live) body.focus(false);
+        panel.hint(panel.finder ? "STOP" : "Timer cancelled");
+        activity.display();
+    }
+
+    private void reserve(final boolean later, final boolean delayed) {
         final Session s = session;
         final boolean raw = body.raw;
         job(new Work() {
             long id;
             Roll run() throws IOException { id = s.reserve(raw, later); return s.state(); }
             void done(Roll r) {
-                if (id == 0) return;
+                if (id == 0) { stopTimer(); return; }
                 panel.working = true;
                 waitStart = SystemClock.elapsedRealtime();
+                boolean permitted = false;
+                try { permitted = panel.timer.permits(body.output(), delayed); }
+                catch (RuntimeException failure) { Log.w("Roll67", "Unknown display", failure); }
+                stopTimer();
+                if (!permitted || activity.isFinishing() || !activity.hasSurface() || !body.live || panel.problem != null) {
+                    cancel();
+                    return;
+                }
                 try {
-                    if (!body.finder() || !activity.hasSurface() || !body.live || panel.problem != null) {
-                        cancel();
-                        return;
-                    }
                     issued = panel.saving = true;
                     panel.reading = null;
                     panel.live = false;
                     body.shoot();
-                    buttonOwned = controls.held();
+                    buttonOwned = !delayed && controls.held();
                     if (!buttonOwned) body.releaseButton();
                 } catch (RuntimeException e) {
                     Log.w("Roll67", "Uncertain shutter result", e);

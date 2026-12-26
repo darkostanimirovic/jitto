@@ -35,6 +35,12 @@ public class PanelCheck extends Instrumentation {
                     int end = render(p, "last");
                     r.wind = false;
                     render(p, "ready");
+                    p.timer.enabled = true;
+                    render(p, "timer");
+                    p.timer.start(SystemClock.elapsedRealtime() - 1100, r, true);
+                    render(p, "timer-running");
+                    p.timer.cancel();
+                    p.timer.enabled = false;
                     if (!(start < moving && moving < end)) throw new IOException("film index");
                     r.wind = true;
                     r.taken = 10;
@@ -61,6 +67,9 @@ public class PanelCheck extends Instrumentation {
                     p.reading = Meter.read(bins);
                     p.meter = "1/250  F5.6  ISO 400  -0.7 EV";
                     render(p, "FILM");
+                    p.timer.enabled = true;
+                    render(p, "timer-finder");
+                    p.timer.enabled = false;
                     p.loupe = true;
                     render(p, "loupe");
                     result.putString("status", "PASS");
@@ -102,6 +111,14 @@ public class PanelCheck extends Instrumentation {
                         if (b.getPixel(x, y) != Color.BLACK) lit++;
                 if (lit == 0) throw new IOException("missing setup line " + baseline);
             }
+        }
+        if (p.timer.enabled || name.equals("ready") || name.equals("FILM")) {
+            int x0 = p.finder ? 575 : 368, y0 = p.finder ? 62 : 145, brass = 0;
+            for (int y = y0; y < y0 + 35; y++) for (int x = x0; x < x0 + (p.finder ? 41 : 64); x++) {
+                int pixel = b.getPixel(x,y);
+                if (Color.red(pixel) > 135 && Color.red(pixel) - Color.blue(pixel) > 50) brass++;
+            }
+            if ((brass > 25) != p.timer.enabled) throw new IOException("timer indicator " + name + " " + brass);
         }
         if (p.saving && p.finder) {
             int lit = 0;

@@ -2,18 +2,18 @@
 
 Use the [Sony-PMCA-RE app installer](https://github.com/ma1co/Sony-PMCA-RE#app-installer). It transfers the APK over USB. This procedure makes no firmware changes and needs no account, Tweak app, camera-side ADB server, service mode or updater mode.
 
-**Risk.** This is an unofficial prototype. The new 0.4.0 features still need an on-camera test. A6300 firmware 1.00 accepted an update from 0.3.1. A different project's author [reported an unrecoverable α7 II boot failure](https://github.com/szabadkai/pan65/blob/f956a7883306285b5001237e8cd615addbd34f46/docs/RECOVERY.md) with an unconfirmed cause. Roll67 has no boot receiver, power-on resume keys or custom camera sequence. This does not establish safety. Use a spare body if available. Keep a way to shoot without the app.
+**Risk.** This is an unofficial prototype. The new 0.4.1 features still need an on-camera test. A6300 firmware 1.00 accepted an update from 0.4.0 to 0.4.1. A different project's author [reported an unrecoverable α7 II boot failure](https://github.com/szabadkai/pan65/blob/f956a7883306285b5001237e8cd615addbd34f46/docs/RECOVERY.md) with an unconfirmed cause. Roll67 has no boot receiver, power-on resume keys or custom camera sequence. This does not establish safety. Use a spare body if available. Keep a way to shoot without the app.
 
 ## 1. Download and verify
 
-Use a new folder on your Ubuntu computer. The two download links are also on the [release page](https://github.com/darkostanimirovic/roll67/releases/tag/v0.4.0).
+Use a new folder on your Ubuntu computer. The two download links are also on the [release page](https://github.com/darkostanimirovic/roll67/releases/tag/v0.4.1).
 
 ```bash
 sudo apt install git curl python3-venv libusb-1.0-0
 mkdir -p ~/roll67-install
 cd ~/roll67-install
-release=https://github.com/darkostanimirovic/roll67/releases/download/v0.4.0
-curl -fLO "$release/Roll67-0.4.0.apk"
+release=https://github.com/darkostanimirovic/roll67/releases/download/v0.4.1
+curl -fLO "$release/Roll67-0.4.1.apk"
 curl -fLO "$release/SHA256SUMS"
 sha256sum -c SHA256SUMS
 ```
@@ -40,7 +40,7 @@ python3 -m venv .venv
 4. For **ILCE-6300**, install the local file.
 
 ```bash
-.venv/bin/python Sony-PMCA-RE/pmca-console.py install -d libusb -f Roll67-0.4.0.apk
+.venv/bin/python Sony-PMCA-RE/pmca-console.py install -d libusb -f Roll67-0.4.1.apk
 ```
 
 Wait for `Task completed successfully` and the camera to finish. Disconnect USB. If the device is busy, close other USB clients and reconnect. If access is denied, check Ubuntu USB access for the camera. Stop if PMCA reports that apps are unsupported. Do not use firmware or service tools as a fallback.
@@ -57,10 +57,11 @@ Use a spare, backed-up card and a static scene with visible edge markers. Record
 
 1. **Setup and displays.** Start with 16:9 and RAW. Verify that the screen shows 16:9 → 3:2 and RAW · ARW only, then press center. If Sony declines, use the manual settings above. Lower the camera and confirm only roll information appears. Press the shutter and confirm no exposure. Raise the camera. Expect a 7:6 mask when level and 6:7 when upright, clear center, light needle, exposure and count. Press OK to check central detail in manual focus. Press OK again and confirm normal framing. Repeat with a half-press and with the eye sensor. A crossed loupe means the magnification request failed. Reject an LCD live-view flash or photo review.
 2. **One frame.** In A, press Left and Right, then confirm that EV and shutter speed respond. Check Up for SPOT. Point the camera at a white card and then at a dark cloth. Check HI and LO at the extremes. Hold a full press, release and press again. Wind while the small round lamp is lit. The shutter must remain locked until the lamp goes out and winding finishes. Expect one more lit lamp and amber ▶▶. A blocked press should blink the icon. The pointer should move right. Stop at 26 clicks and try the shutter. Only click 27 may unlock it. Verify no exposure parameter changed.
-3. **Recovery.** After a completed save exit with MENU. Verify any temporary changes reverted. Reopen with the same card and check the number of lit lamps and wind lock. Test both crop options with Down → Left or Right → OK on the monitor. Shoot one upright and one level frame. Test RAW, JPEG and RAW & JPEG across sessions. Continue to ten.
-4. **Roll change.** Start a stopwatch when the tenth save completes. Wind early and try the shutter. Neither action should advance the roll. While the card is idle, power off normally, swap the battery and reopen. Check the remaining time. At 120 seconds the shutter must still be locked. Wind 27 fresh clicks. Expect the next roll with ten unlit lamps. Take one frame.
-5. **Check files and exit.** Press MENU. Confirm normal Sony shooting works. On Ubuntu, inspect both SD folders. Use the [importer](IMPORT.md). Expect 11 exposures with the extensions listed in the [output table](../README.md#on-the-card) and all full originals. Compare the 4480 × 3840 landscape crops and 3840 × 4480 displayed portraits with finder edge markers. Open each ARW in your usual RAW editor at full resolution, including the cropped copies.
-6. **Failure.** With power off, lock the test card or remove it. The camera or app must block capture. Power off, restore the same writable card and confirm the count did not change. Never interrupt a card write to test recovery.
+3. **Tripod.** After winding, lower the camera and press Up. Check for the amber clock. Press the shutter from the rear panel and confirm it stays locked. In the finder press fully, then press OK before the countdown ends. Wait four seconds and confirm no file or new lamp. Repeat without cancelling. Release the button, step back and check for a single shutter release after three seconds, a fully opaque rear panel and one new lamp. Verify focus and a timed exposure such as 2 seconds. Wind normally. After relaunch, check the timer is still enabled, then press Up on the rear panel to turn it off. Confirm the next finder shot has no added delay.
+4. **Recovery.** After a completed save exit with MENU. Verify any temporary changes reverted. Reopen with the same card and check the number of lit lamps and wind lock. Test both crop options with Down → Left or Right → OK on the monitor. Shoot one upright and one level frame. Test RAW, JPEG and RAW & JPEG across sessions. Continue to ten.
+5. **Roll change.** Start a stopwatch when the tenth save completes. Wind early and try the shutter. Neither action should advance the roll. While the card is idle, power off normally, swap the battery and reopen. Check the remaining time. At 120 seconds the shutter must still be locked. Wind 27 fresh clicks. Expect the next roll with ten unlit lamps. Take one frame.
+6. **Check files and exit.** Press MENU. Confirm normal Sony shooting works. On Ubuntu, inspect both SD folders. Use the [importer](IMPORT.md). Expect 11 exposures with the extensions listed in the [output table](../README.md#on-the-card) and all full originals. Compare the 4480 × 3840 landscape crops and 3840 × 4480 displayed portraits with finder edge markers. Open each ARW in your usual RAW editor at full resolution, including the cropped copies.
+7. **Failure.** With power off, lock the test card or remove it. The camera or app must block capture. Power off, restore the same writable card and confirm the count did not change. Never interrupt a card write to test recovery.
 
 If any shutter press bypasses a lock, the finder crop disagrees with the saved image, or either display shows a review, exit and use Sony's regular camera mode.
 

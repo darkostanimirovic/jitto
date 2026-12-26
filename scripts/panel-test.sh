@@ -16,6 +16,6 @@ javac -Xlint:-options -source 7 -target 7 -bootclasspath "$platform" -classpath 
 "${adb_cmd[@]}" install -r "$t/test.apk"
 "${adb_cmd[@]}" shell am instrument -w dev.roll67.test/dev.roll67.PanelCheck | tee "$t/log"
 grep -q 'status=PASS' "$t/log"
-for name in settings advanced empty start wind ready cooldown saving process FILM loupe; do
+for name in settings advanced empty start wind ready cooldown saving process FILM loupe timer timer-running timer-finder; do
     "${adb_cmd[@]}" pull "/sdcard/$name.png" "$t/"
 done

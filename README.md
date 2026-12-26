@@ -2,9 +2,9 @@
 
 A **7:6 landscape / 6:7 portrait** finder and a ten-frame roll for the Sony α6300 (ILCE-6300). Compose through the finder. Lower the camera to see the film back. Give the top dial about three clockwise thumb strokes between shots. After frame ten, wait two minutes before winding the next roll.
 
-**[Signed 0.4.0 APK](https://github.com/darkostanimirovic/roll67/releases/download/v0.4.0/Roll67-0.4.0.apk)** · [Ubuntu installation](docs/INSTALL.md) · [Import photos](docs/IMPORT.md) · [Acceptance test](docs/INSTALL.md#one-roll-acceptance-test) · [Engineering notes](docs/ENGINEERING.md)
+**[Signed 0.4.1 APK](https://github.com/darkostanimirovic/roll67/releases/download/v0.4.1/Roll67-0.4.1.apk)** · [Ubuntu installation](docs/INSTALL.md) · [Import photos](docs/IMPORT.md) · [Acceptance test](docs/INSTALL.md#one-roll-acceptance-test) · [Engineering notes](docs/ENGINEERING.md)
 
-**Experimental.** An A6300 on firmware 1.00 accepted the signed update from 0.3.1. Test the controls, metering, framing and save timing before relying on it. PlayMemories apps use undocumented interfaces. Back up your card.
+**Experimental.** An A6300 on firmware 1.00 accepted the signed 0.4.1 update from 0.4.0. The new self-timer still needs a physical test. Test the controls, metering, framing and save timing before relying on it. PlayMemories apps use undocumented interfaces. Back up your card.
 
 <p>
   <img src="docs/ready.png" alt="Six amber lamps, ready" width="48%">
@@ -19,6 +19,8 @@ For recognized sizes and ratios the setup screen offers temporary changes. Press
 
 | Control | Action |
 | --- | --- |
+| Rear screen, press Up | Switch the three-second self-timer on or off. An amber clock means on. |
+| During the countdown, press OK | Cancel this shot. The timer stays enabled for the next press. |
 | Rear screen, press Down | Open the crop switch. Left selects **Camera**, Right selects **Import** (default). Press OK to save or Down to cancel. |
 | Finder, half-press / full press | Focus, then request one exposure. Release before winding. |
 | Top-right dial | Wind 27 clockwise clicks. A reverse click resets a partial wind. You may start while the processing lamp is on. |
@@ -41,6 +43,17 @@ The grid is an emulator test scene. The center of the finder is clear. The botto
 
 The brass needle follows the median brightness of Sony's live preview. **HI** warns of values near white and **LO** near black. Try Left in A to protect bright detail. **Y —** means no recent brightness data. **SPOT** changes Sony's metering at the center. The needle and warnings still use the whole preview, including areas outside the mask. Picture style and live-view effects influence the reading. A warning cannot establish RAW clipping.
 
+## Tripod shooting
+
+With the rear panel active, press **Up** once. A small clock and **3s** appear above the lamps and in the black finder margin. The switch starts off and remembers your last choice. Leave Sony drive mode on **Single Shooting**.
+
+Compose through the finder, focus and press the shutter fully. Release it and step away. The clock counts **3 → 2 → 1** before Roll67 requests one exposure. The selected shutter speed still controls how long the exposure lasts. Press **OK** during the countdown to cancel. **MENU** cancels and exits. Only a successful save lights the next lamp. Press **Up** on the rear panel again for immediate shooting.
+
+<p>
+  <img src="docs/timer.png" alt="Rear film back with the three-second timer enabled" width="48%">
+  <img src="docs/timer-finder.png" alt="Amber timer in the right finder margin" width="48%">
+</p>
+
 ## Mac menu bar
 
 [Build Roll67 Importer](docs/IMPORT.md#build-the-mac-app) from this repository. Connect the camera in **Mass Storage** mode or insert a card. It imports only Roll67 exposures. Click **67** in the menu bar and pick a frame with the arrows or amber lamps. The gear opens folder, automatic import and storage settings.
@@ -54,7 +67,7 @@ Click a photograph to **Develop** it. Pick a [film stock](docs/FILM.md), adjust 
 
 <img src="docs/mac-develop.png" alt="Develop with Portra 400, Structure and Save JPEG" width="90%">
 
-The Mac screenshots use the public [A6300 test image 979](docs/ENGINEERING.md#validation-for-040) and a disposable library.
+The Mac screenshots use the public [A6300 test image 979](docs/ENGINEERING.md#validation-for-041) and a disposable library.
 
 ## On the card
 

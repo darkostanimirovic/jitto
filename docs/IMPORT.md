@@ -62,13 +62,13 @@ open "$HOME/Applications/Roll67 Importer.app"
 
 ## Desktop setup
 
-The Ubuntu instructions use [Roll67 0.4.0](https://github.com/darkostanimirovic/roll67/tree/v0.4.0). The Mac instructions use the [current Mac source](https://github.com/darkostanimirovic/roll67/tree/main/desktop/mac), which includes automatic adjustment saving. The script builds the desktop cropper with the same Java and C source as the APK. No Android tools are required.
+The Ubuntu instructions use [Roll67 0.4.1](https://github.com/darkostanimirovic/roll67/tree/v0.4.1). The Mac instructions use the [current Mac source](https://github.com/darkostanimirovic/roll67/tree/main/desktop/mac), which includes automatic adjustment saving. The script builds the desktop cropper with the same Java and C source as the APK. No Android tools are required.
 
 On Ubuntu, install the tools and run from the checkout. Replace the volume name with the path shown in Files.
 
 ```bash
 sudo apt install git openjdk-17-jdk-headless build-essential libjpeg-turbo8-dev zlib1g-dev
-git clone --branch v0.4.0 --depth 1 https://github.com/darkostanimirovic/roll67.git
+git clone --branch v0.4.1 --depth 1 https://github.com/darkostanimirovic/roll67.git
 cd roll67
 scripts/import.sh "/media/$USER/NO NAME" "$HOME/Pictures/Roll67"
 ```
@@ -77,7 +77,7 @@ On a Mac with Xcode command line tools, JDK 17 or newer, Git and Homebrew, use t
 
 ```bash
 brew install jpeg-turbo
-git clone --branch main --depth 1 https://github.com/darkostanimirovic/roll67.git
+git clone --branch v0.4.1 --depth 1 https://github.com/darkostanimirovic/roll67.git
 cd roll67
 scripts/import.sh "/Volumes/NO NAME" "$HOME/Pictures/Roll67"
 ```
