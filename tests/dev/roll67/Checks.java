@@ -12,7 +12,7 @@ public final class Checks {
         public long now() { return ms; }
         public int day() { return day; }
     }
-    private static void check(boolean result, String label) {
+    static void check(boolean result, String label) {
         if (!result) throw new AssertionError(label);
         checks++;
     }
@@ -122,6 +122,8 @@ public final class Checks {
         File root = new File(args[0]), fixture = new File(root, "small.jpg");
         frames();
         controls();
+        ChecksCamera.readings();
+        ChecksCamera.inventory(new File(root, "INVENTORY"));
         Time time = new Time();
         File card = card(root, "ROLL");
         copy(fixture, photo(card, 0), Integer.MAX_VALUE);

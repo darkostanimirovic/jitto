@@ -1,0 +1,38 @@
+name: Checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  host:
+    name: Roll state and JPEG crops
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update && sudo apt-get install -y libjpeg-turbo8-dev zlib1g-dev
+      - run: JAVA_HOME="$JAVA_HOME_17_X64" scripts/check-host.sh
+  mac:
+    name: Mac importer
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: plutil -lint desktop/mac/Info.plist
+      - run: xcrun swiftc desktop/mac/*.swift -o "$RUNNER_TEMP/Roll67Importer"
+      - name: Check the Mac test suite and render on Metal-capable hosts
+        run: |
+          xcrun swiftc -typecheck -D SNAPSHOT desktop/mac/*.swift tests/mac/*.swift
+          if xcrun swift -e 'import Metal; import Foundation; exit(MTLCreateSystemDefaultDevice() == nil ? 1 : 0)'; then
+            xcrun metal -v || xcodebuild -downloadComponent MetalToolchain
+            scripts/mac-test.sh
+          else
+            echo "::notice::No Metal device. Rendering checks require a Mac GPU."
+          fi

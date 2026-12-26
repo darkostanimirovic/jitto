@@ -7,7 +7,6 @@ import com.sony.scalar.hardware.CameraEx;
 import com.sony.scalar.hardware.avio.DisplayManager;
 import com.sony.scalar.sysutil.didep.Gpelibrary;
 import java.io.IOException;
-import java.util.Locale;
 
 final class SonyBody {
     private DisplayManager display;
@@ -19,8 +18,7 @@ final class SonyBody {
     private Setup original;
     private boolean listening;
     private volatile boolean magnifying, confirmed;
-    private Integer initialBias;
-    private String initialMetering;
+    private Exposure exposure;
     private Analysis analysis;
     private boolean noAnalysis;
 
@@ -35,7 +33,7 @@ final class SonyBody {
             long now = android.os.SystemClock.elapsedRealtime();
             if (source != camera || now - last < 200) return;
             try {
-                reading = data == null || data.hist == null ? null : Meter.read(data.hist.Y);
+                reading = data == null || data.hist == null ? null : Meter.read(data.hist.Y, reading);
             } catch (LinkageError unavailable) { reading = null; }
             last = now;
         }
@@ -67,6 +65,7 @@ final class SonyBody {
         Gpelibrary.changeFrameBufferPixel(Gpelibrary.GS_FRAMEBUFFER_TYPE.RGBA4444);
         ex = CameraEx.open(0, null);
         camera = ex.getNormalCamera();
+        exposure = new Exposure(ex, camera);
         review = new CameraEx.AutoPictureReviewControl();
         ex.setAutoPictureReviewControl(review);
         oldReview = review.getPictureReviewTime();
@@ -217,109 +216,10 @@ final class SonyBody {
 
     void releaseButton() { if (ex != null) ex.cancelTakePicture(); }
 
-    void adjust(boolean up) {
-        if (!live) return;
-        String mode = camera.getParameters().getSceneMode();
-        if ("aperture-priority".equals(mode)) {
-            if (up) ex.incrementAperture(); else ex.decrementAperture();
-        } else if ("shutter-speed".equals(mode) || "manual-exposure".equals(mode)) {
-            if (up) ex.incrementShutterSpeed(); else ex.decrementShutterSpeed();
-        }
-    }
-
-    private static boolean automatic(String mode) {
-        return "program-auto".equals(mode) || "aperture-priority".equals(mode) || "shutter-speed".equals(mode);
-    }
-
-    boolean bias(boolean right) {
-        Camera.Parameters current = camera.getParameters();
-        String mode = current.getSceneMode();
-        if ("manual-exposure".equals(mode)) {
-            if (right) ex.decrementAperture(); else ex.incrementAperture();
-            return true;
-        }
-        if (!automatic(mode) || current.get("exposure-compensation") == null) return false;
-        Camera.Parameters limits = current;
-        if (limits.getExposureCompensationStep() <= 0 || limits.getMaxExposureCompensation() == 0)
-            limits = ex.getSupportedParameters();
-        if (limits == null || limits.getExposureCompensationStep() <= 0) return false;
-        int old = current.getExposureCompensation(), value = old + (right ? 1 : -1);
-        if (value < limits.getMinExposureCompensation() || value > limits.getMaxExposureCompensation())
-            return false;
-        if (initialBias == null) initialBias = old;
-        current.setExposureCompensation(value);
-        camera.setParameters(current);
-        return camera.getParameters().getExposureCompensation() == value;
-    }
-
-    private String metering() {
-        try { return ex.createParametersModifier(camera.getParameters()).getMeteringMode(); }
-        catch (RuntimeException ignored) { return null; }
-        catch (LinkageError ignored) { return null; }
-    }
-
-    boolean spot() {
-        String current = metering();
-        if (current == null) return false;
-        if (initialMetering == null) initialMetering = current;
-        String next = "center-spot".equals(current)
-            ? ("center-spot".equals(initialMetering) ? "multi" : initialMetering) : "center-spot";
-        java.util.List<String> modes = ex.createParametersModifier(ex.getSupportedParameters()).getSupportedMeteringModes();
-        if (modes == null || !modes.contains(next) || !modes.contains(current)) return false;
-        Camera.Parameters settings = camera.getParameters();
-        ex.createParametersModifier(settings).setMeteringMode(next);
-        camera.setParameters(settings);
-        return next.equals(metering());
-    }
-
-    private void restoreExposure() {
-        if (initialMetering != null && !initialMetering.equals(metering())) {
-            try {
-                Camera.Parameters settings = camera.getParameters();
-                ex.createParametersModifier(settings).setMeteringMode(initialMetering);
-                camera.setParameters(settings);
-            } catch (RuntimeException ignored) {}
-            catch (LinkageError ignored) {}
-        }
-        if (initialBias != null) {
-            try {
-                Camera.Parameters settings = camera.getParameters();
-                settings.setExposureCompensation(initialBias);
-                camera.setParameters(settings);
-            } catch (RuntimeException ignored) {}
-        }
-    }
-
-    String exposure() {
-        Camera.Parameters current = camera.getParameters();
-        float step = current.getExposureCompensationStep();
-        if (step <= 0) {
-            try { step = ex.getSupportedParameters().getExposureCompensationStep(); }
-            catch (RuntimeException ignored) {}
-            catch (LinkageError ignored) {}
-        }
-        String mode = current.getSceneMode();
-        String bias = "manual-exposure".equals(mode) ? "  M" : "";
-        if (automatic(mode) && step > 0 && current.get("exposure-compensation") != null) {
-            float value = current.getExposureCompensation() * step;
-            bias = value == 0 ? "  0 EV" : String.format(Locale.US, "  %+.1f EV", value);
-        }
-        CameraEx.ParametersModifier p = ex.createParametersModifier(current);
-        Pair<Integer, Integer> time = p.getShutterSpeed();
-        String speed = "";
-        if (time != null && time.first > 0 && time.second > 0) {
-            float seconds = (float)time.first / time.second;
-            speed = seconds < .5f ? "1/" + Math.round(1f / seconds)
-                                  : String.format(Locale.US, "%.1fs", seconds);
-        }
-        int f = p.getAperture(), iso = p.getISOSensitivity();
-        String aperture = f > 0 ? String.format(Locale.US, "  F%.1f", f / 100f) : "";
-        String spot = "";
-        try { if ("center-spot".equals(p.getMeteringMode())) spot = "  SPOT"; }
-        catch (RuntimeException ignored) {}
-        catch (LinkageError ignored) {}
-        return speed + aperture + (iso > 0 ? "  ISO " + iso : "  ISO A") + bias + spot;
-    }
+    void adjust(boolean up) { if (live) exposure.adjust(up); }
+    boolean bias(boolean right) { return exposure.bias(right); }
+    boolean spot() { return exposure.spot(); }
+    String exposure() { return exposure.readout(); }
 
     void close() {
         // Keep teardown independent: a missing optional method must never prevent release.
@@ -333,7 +233,7 @@ final class SonyBody {
             catch (LinkageError ignored) {}
             try { if (listening) ex.setPreviewMagnificationListener(null); } catch (RuntimeException ignored) {}
             catch (LinkageError ignored) {}
-            restoreExposure();
+            if (exposure != null) exposure.restore();
             restoreSettings();
             try { ex.release(); } catch (RuntimeException ignored) {}
             ex = null;

@@ -38,11 +38,12 @@ final class Raw {
     }
 
     static boolean completeFile(File raw) throws IOException {
-        long start = strip(raw);
-        if (start <= 0) return false;
+        if (raw.length() < 6048L * 4024) return false;
         // FAT can report the final length while the last ARW2 blocks are still zero-filled.
         RandomAccessFile in = new RandomAccessFile(raw, "r");
         try {
+            long start = strip(in);
+            if (start <= 0) return false;
             byte[] tail = new byte[4096];
             in.seek(start + 6048L * 4024 - tail.length);
             in.readFully(tail);
@@ -54,16 +55,19 @@ final class Raw {
     static long strip(File raw) throws IOException {
         if (raw.length() < 6048L * 4024) return -1;
         RandomAccessFile in = new RandomAccessFile(raw, "r");
-        try {
-            byte[] header = new byte[8];
-            in.readFully(header);
-            if (u32(header, 0) != 0x002a4949) return -1;
-            byte[] root = entries(in, u32(header, 4));
-            byte[] sensor = entries(in, tag(root, 330));
-            long offset = tag(sensor, 273), bytes = tag(sensor, 279);
-            return tag(sensor, 256) == 6048 && tag(sensor, 257) == 4024
-                && tag(sensor, 262) == 32803 && offset >= 8
-                && bytes == 6048L * 4024 && offset <= in.length() - bytes ? offset : -1;
-        } finally { in.close(); }
+        try { return strip(in); } finally { in.close(); }
+    }
+
+    static long strip(RandomAccessFile in) throws IOException {
+        if (in.length() < 6048L * 4024) return -1;
+        byte[] header = new byte[8];
+        in.readFully(header);
+        if (u32(header, 0) != 0x002a4949) return -1;
+        byte[] root = entries(in, u32(header, 4));
+        byte[] sensor = entries(in, tag(root, 330));
+        long offset = tag(sensor, 273), bytes = tag(sensor, 279);
+        return tag(sensor, 256) == 6048 && tag(sensor, 257) == 4024
+            && tag(sensor, 262) == 32803 && offset >= 8
+            && bytes == 6048L * 4024 && offset <= in.length() - bytes ? offset : -1;
     }
 }

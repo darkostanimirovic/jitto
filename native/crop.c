@@ -7,6 +7,10 @@
 #include <jpeglib.h>
 #include <zlib.h>
 
+struct file_buffers {
+    unsigned char read_buf[131072], write_buf[131072];
+};
+
 struct job {
     struct jpeg_error_mgr err;
     jmp_buf bail;
@@ -18,7 +22,7 @@ struct job {
     int thumb, film;
     struct jpeg_destination_mgr dest;
     uLong crc;
-    unsigned char read_buf[131072], write_buf[131072];
+    struct file_buffers *io;  // Embedded RAW previews are already in memory.
 };
 
 static void fail(j_common_ptr c) {
@@ -28,26 +32,26 @@ static void fail(j_common_ptr c) {
 // Checksum the intended stream once, then verify the published file independently in Java.
 static void begin_output(j_compress_ptr d) {
     struct job *j = d->client_data;
-    j->dest.next_output_byte = j->write_buf;
-    j->dest.free_in_buffer = sizeof(j->write_buf);
+    j->dest.next_output_byte = j->io->write_buf;
+    j->dest.free_in_buffer = sizeof(j->io->write_buf);
 }
 
 static void write_chunk(j_compress_ptr d, size_t n) {
     struct job *j = d->client_data;
-    j->crc = crc32(j->crc, j->write_buf, (uInt)n);
-    if (fwrite(j->write_buf, 1, n, j->out) != n) fail((j_common_ptr)d);
+    j->crc = crc32(j->crc, j->io->write_buf, (uInt)n);
+    if (fwrite(j->io->write_buf, 1, n, j->out) != n) fail((j_common_ptr)d);
 }
 
 static boolean full_buffer(j_compress_ptr d) {
     struct job *j = d->client_data;
-    write_chunk(d, sizeof(j->write_buf));
+    write_chunk(d, sizeof(j->io->write_buf));
     begin_output(d);
     return TRUE;
 }
 
 static void end_output(j_compress_ptr d) {
     struct job *j = d->client_data;
-    write_chunk(d, sizeof(j->write_buf) - j->dest.free_in_buffer);
+    write_chunk(d, sizeof(j->io->write_buf) - j->dest.free_in_buffer);
 }
 
 static void message(j_common_ptr c, int level) {
@@ -169,10 +173,11 @@ JNIEXPORT jlong JNICALL Java_dev_roll67_Crop_encode(
     jlong result = -1;
     if (j) {
         j->film = film;
-        j->in = fopen(in, "rb");
+        j->io = malloc(sizeof(*j->io));
+        if (j->io) j->in = fopen(in, "rb");
         if (j->in) j->out = fopen(out, "wb");
         if (j->out) {
-            setvbuf(j->in, (char *)j->read_buf, _IOFBF, sizeof(j->read_buf));
+            setvbuf(j->in, (char *)j->io->read_buf, _IOFBF, sizeof(j->io->read_buf));
             setvbuf(j->out, NULL, _IONBF, 0);
             ok = convert(j, (unsigned)a, (unsigned)b);
             if (fclose(j->out)) ok = 0;
@@ -181,6 +186,7 @@ JNIEXPORT jlong JNICALL Java_dev_roll67_Crop_encode(
         if (j->dst.mem) jpeg_destroy_compress(&j->dst);
         if (j->src.mem) jpeg_destroy_decompress(&j->src);
         if (ok) result = (jlong)j->crc;
+        free(j->io);
         free(j);
     }
     if (out) (*env)->ReleaseStringUTFChars(env, tmp, out);

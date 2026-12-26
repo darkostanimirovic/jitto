@@ -6,3 +6,6 @@
 *.idsig
 .env
 /build-tools-env/
+
+__pycache__/
+.DS_Store

@@ -1,0 +1,183 @@
+package dev.roll67;
+
+import android.os.Environment;
+import android.os.Handler;
+import android.os.SystemClock;
+import android.util.Log;
+import java.io.File;
+import java.io.IOException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/** One resumed camera session. All state transitions and card writes share a serial worker. */
+final class Capture {
+    private static final ExecutorService CARD = Executors.newSingleThreadExecutor();
+    private final MainActivity activity;
+    private final Handler ui;
+    private final Panel panel;
+    private final SonyBody body;
+    private final Session.Clock clock;
+    private final Controls controls;
+    private Session session;
+    private boolean paused, checking, buttonOwned;
+    private long waitStart;
+    boolean issued, recoverEmpty;
+
+    Capture(MainActivity activity, Handler handler, Panel panel, SonyBody body, Session.Clock clock, Controls controls) {
+        this.activity = activity;
+        this.ui = handler;
+        this.panel = panel;
+        this.body = body;
+        this.clock = clock;
+        this.controls = controls;
+    }
+
+    void pause() { paused = true; }
+    boolean busy() { return paused || panel.problem != null || panel.working || session == null || recoverEmpty; }
+    void stored() { if (issued) checkPhoto(); }
+
+    void release() {
+        if (buttonOwned) {
+            buttonOwned = false;
+            body.releaseButton();
+        }
+    }
+
+    // All SD work runs in order, including work across activity restarts.
+    private abstract static class Work {
+        abstract Roll run() throws IOException;
+        void done(Roll r) {}
+    }
+
+    private void job(final Work work) {
+        panel.working = true;
+        panel.invalidate();
+        CARD.execute(new Runnable() {
+            public void run() {
+                try {
+                    final Roll result = work.run();
+                    ui.post(new Runnable() {
+                        public void run() {
+                            if (paused) return;
+                            panel.roll = result;
+                            panel.working = false;
+                            work.done(result);
+                            activity.display();
+                        }
+                    });
+                } catch (final Exception e) {
+                    ui.post(new Runnable() {
+                        public void run() {
+                            if (paused) return;
+                            String why = e.getMessage();
+                            activity.error(why != null && why.length() <= 32 ? why : "Check SD card. Reopen", e);
+                        }
+                    });
+                }
+            }
+        });
+    }
+
+    void loadCard() {
+        panel.setup = null;
+        final Session.Clock timer = clock;
+        final boolean rawOnly = body.rawOnly;
+        final File card = Environment.getExternalStorageDirectory();
+        job(new Work() {
+            Roll run() throws IOException {
+                if (!Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState()))
+                    throw new IOException("Insert writable SD card");
+                loaded = new Session(card, timer, 1000, rawOnly);
+                return loaded.state();
+            }
+            private Session loaded;
+            void done(Roll r) {
+                session = loaded;
+                panel.working = r.ticket != 0;
+                if (!panel.working) activity.showWorkflow();
+                if (panel.working) {
+                    panel.saving = true;
+                    waitStart = SystemClock.elapsedRealtime();
+                    checkPhoto();
+                }
+            }
+        });
+    }
+
+    void take(final boolean later) {
+        final Session s = session;
+        final boolean raw = body.raw;
+        job(new Work() {
+            long id;
+            Roll run() throws IOException { id = s.reserve(raw, later); return s.state(); }
+            void done(Roll r) {
+                if (id == 0) return;
+                panel.working = true;
+                waitStart = SystemClock.elapsedRealtime();
+                try {
+                    if (!body.finder() || !activity.hasSurface() || !body.live || panel.problem != null) {
+                        cancel();
+                        return;
+                    }
+                    issued = panel.saving = true;
+                    panel.reading = null;
+                    panel.live = false;
+                    body.shoot();
+                    buttonOwned = controls.held();
+                    if (!buttonOwned) body.releaseButton();
+                } catch (RuntimeException e) {
+                    Log.w("Roll67", "Uncertain shutter result", e);
+                }
+                ui.postDelayed(poll, 2000);
+            }
+        });
+    }
+
+    private final Runnable poll = new Runnable() { public void run() { checkPhoto(); } };
+
+    private void checkPhoto() {
+        if (checking || session == null || panel.roll == null || panel.roll.ticket == 0 || panel.problem != null) return;
+        checking = true;
+        ui.removeCallbacks(poll);
+        final long id = panel.roll.ticket;
+        final Session s = session;
+        job(new Work() {
+            Roll run() throws IOException { s.finish(id); return s.state(); }
+            void done(Roll r) {
+                checking = false;
+                if (r.ticket == 0) {
+                    issued = false;
+                    panel.message = null;
+                    if (controls.saved(r)) advance();
+                    else panel.saving = false;
+                } else if (SystemClock.elapsedRealtime() - waitStart < (issued ? 65000L : 4000L)) {
+                    panel.working = true;
+                    ui.postDelayed(poll, 1200);
+                } else if (issued) {
+                    activity.error("No save. MENU then reopen", new IOException("Capture timeout"));
+                } else {
+                    panel.saving = false;
+                    recoverEmpty = true;
+                    panel.message = r.raw ? "Check JPG + ARW. Press center" : "Check card. Press center";
+                }
+            }
+        });
+    }
+
+    void advance() {
+        final Session current = session;
+        job(new Work() {
+            Roll run() throws IOException { return current.advance(Roll.CLICKS); }
+            void done(Roll r) { panel.saving = false; }
+        });
+    }
+
+    void cancel() {
+        final Session s = session;
+        final long id = panel.roll.ticket;
+        job(new Work() {
+            Roll run() throws IOException { s.cancelEmpty(id); return s.state(); }
+            void done(Roll r) { recoverEmpty = false; panel.message = null; }
+        });
+    }
+}

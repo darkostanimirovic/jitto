@@ -35,7 +35,8 @@ final class Session {
                 throw new IOException("Check camera clock");
         }
         if (state.ticket == 0) state.format = Roll.Format.SENSOR;
-        baseline = new Photos(card, rawOnly);
+        // Recovery scans the pending type itself. Only a quality change needs a second baseline.
+        if (state.ticket == 0 || state.rawOnly != rawOnly) baseline = new Photos(card, rawOnly, null);
     }
 
     Roll state() { return state; }
@@ -68,7 +69,7 @@ final class Session {
         if (!dir.isDirectory() && !dir.mkdir()) throw new IOException("Check card space");
         if (frame("JPG").exists() || frame("ARW").exists() || frame("R67").exists() || frame("SRC").exists())
             throw new IOException("Frame already exists");
-        Roll next = state.reserve(clock.day(), raw && !rawOnly, baseline.count(), baseline.hash);
+        Roll next = state.reserve(clock.day(), raw && !rawOnly, baseline.count, baseline.hash);
         next.rawOnly = rawOnly;
         next.deferred = deferred;
         next.pair = next.raw && !deferred;
@@ -80,8 +81,8 @@ final class Session {
     /** Cancel only a known unissued request, or an unchanged directory after closing the camera. */
     void cancelEmpty(long id) throws IOException {
         if (!pending(id)) return;
-        Photos photos = new Photos(card, state.rawOnly);
-        if (photos.added(state) != null || state.cropLength != 0 || target().exists() || (state.pair && frame("ARW").exists()))
+        Photos photos = new Photos(card, state.rawOnly, state);
+        if (photos.added != null || state.cropLength != 0 || target().exists() || (state.pair && frame("ARW").exists()))
             throw new IOException("Recover saved photo first");
         persist(state.abort(id));
         if (state.rawOnly == rawOnly) baseline = photos;
@@ -90,8 +91,8 @@ final class Session {
     /** May be called repeatedly after a store signal, on a timer, or on restart. */
     boolean finish(long id) throws IOException {
         if (!pending(id)) return false;
-        Photos after = new Photos(card, state.rawOnly);
-        File source = after.added(state);
+        Photos after = new Photos(card, state.rawOnly, state);
+        File source = after.added;
         if (source == null || source.length() == 0) return false;
         File raw = state.raw ? Raw.companion(source) : null;
         if (raw != null && !Raw.completeFile(raw)) return false;

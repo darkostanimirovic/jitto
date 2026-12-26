@@ -3,29 +3,64 @@ package dev.roll67;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.regex.Pattern;
 
-/** Only Sony DCF folders participate. Count the requested source type, never a sidecar or our own output. */
+/** A card inventory retains only the journal fingerprint and the one newly matched file. */
 final class Photos {
-    private static final Pattern DIRECTORY = Pattern.compile("[0-9]{3}[A-Za-z0-9_]{5}");
-    private static final Pattern JPEG = Pattern.compile("[A-Za-z0-9_]{8}\\.JPG", Pattern.CASE_INSENSITIVE);
-    private static final Pattern ARW = Pattern.compile("[A-Za-z0-9_]{8}\\.ARW", Pattern.CASE_INSENSITIVE);
-    private final ArrayList<String> paths = new ArrayList<String>();
-    private final File dcim;
-    long hash;
+    private static final long OFFSET = 0xcbf29ce484222325L, PRIME = 1099511628211L;
+    final int count;
+    final long hash;
+    final File added;
 
-    Photos(File card, boolean rawOnly) throws IOException {
-        Pattern kind = rawOnly ? ARW : JPEG;
-        dcim = new File(card, "DCIM");
-        if (!dcim.exists()) return;
-        for (String folder : list(dcim)) {
-            if (!DIRECTORY.matcher(folder).matches()) continue;
-            for (String name : list(new File(dcim, folder))) {
-                if (!kind.matcher(name).matches()) continue;
-                String path = folder + "/" + name;
-                hash ^= fingerprint(path);
-                paths.add(path);
+    Photos(File card, boolean rawOnly, Roll before) throws IOException {
+        File dcim = new File(card, "DCIM");
+        String extension = rawOnly ? ".ARW" : ".JPG";
+        // File.list() already supplies the names. Keep them only until a pending
+        // ticket can be matched, without constructing full paths for every file.
+        ArrayList<Folder> folders = before == null ? null : new ArrayList<Folder>();
+        int size = 0;
+        long aggregate = 0;
+        if (dcim.exists()) for (String folder : list(dcim)) {
+            if (!directory(folder)) continue;
+            Folder entries = new Folder(new File(dcim, folder), folder);
+            for (int i = 0; i < entries.names.length; i++) {
+                String name = entries.names[i];
+                if (name.length() == 12 && name.regionMatches(true, 8, extension, 0, 4)
+                        && validStem(name, 0)) {
+                    aggregate ^= fingerprint(entries.prefix, name);
+                    size++;
+                } else entries.names[i] = null;
             }
+            if (folders != null) folders.add(entries);
+        }
+        count = size;
+        hash = aggregate;
+        if (before == null || (count == before.beforeCount && hash == before.beforeHash)) {
+            added = null;
+            return;
+        }
+        if (count != before.beforeCount + 1) throw new IOException("DCIM changed. Check card");
+        long expected = hash ^ before.beforeHash;
+        File match = null;
+        for (Folder entries : folders) {
+            for (String name : entries.names) {
+                if (name == null || fingerprint(entries.prefix, name) != expected) continue;
+                if (match != null) throw new IOException("Ambiguous capture");
+                match = new File(entries.directory, name);
+            }
+        }
+        if (match == null) throw new IOException("DCIM changed. Check card");
+        added = match;
+    }
+
+    private static final class Folder {
+        final File directory;
+        final String[] names;
+        final long prefix;
+        Folder(File directory, String folder) throws IOException {
+            this.directory = directory;
+            names = list(directory);
+            // Exactly the same FNV-1a input as the original "folder/name" path.
+            prefix = (fingerprint(OFFSET, folder) ^ '/') * PRIME;
         }
     }
 
@@ -35,27 +70,26 @@ final class Photos {
         return names;
     }
 
-    // Order-independent directory fingerprint. Do not depend on FAT timestamps or file order.
-    private static long fingerprint(String name) {
-        long h = 0xcbf29ce484222325L;
-        for (int i = 0; i < name.length(); i++) h = (h ^ name.charAt(i)) * 1099511628211L;
-        return h;
+    private static boolean directory(String name) {
+        if (name.length() != 8) return false;
+        for (int i = 0; i < 3; i++) {
+            char c = name.charAt(i);
+            if (c < '0' || c > '9') return false;
+        }
+        return validStem(name, 3);
     }
 
-    int count() { return paths.size(); }
-
-    File added(Roll r) throws IOException {
-        if (count() == r.beforeCount && hash == r.beforeHash) return null;
-        if (count() == r.beforeCount + 1) {
-            String found = null;
-            for (String path : paths) {
-                if ((hash ^ r.beforeHash) == fingerprint(path)) {
-                    if (found != null) throw new IOException("Ambiguous capture");
-                    found = path;
-                }
-            }
-            if (found != null) return new File(dcim, found);
+    private static boolean validStem(String name, int start) {
+        for (int i = start; i < 8; i++) {
+            char c = name.charAt(i);
+            if (c != '_' && (c < '0' || c > '9') && (c < 'A' || c > 'Z') && (c < 'a' || c > 'z'))
+                return false;
         }
-        throw new IOException("DCIM changed. Check card");
+        return true;
+    }
+
+    private static long fingerprint(long h, String name) {
+        for (int i = 0; i < name.length(); i++) h = (h ^ name.charAt(i)) * PRIME;
+        return h;
     }
 }

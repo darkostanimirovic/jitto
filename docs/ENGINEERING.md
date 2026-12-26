@@ -52,14 +52,42 @@ scripts/build.sh
 scripts/test.sh
 ```
 
-Use a path without spaces. The build creates a per-user private key under `~/.local/share/roll67/` and writes `build/Roll67-0.3.1.apk` and `build/SHA256SUMS`. Back up the key privately. A self-built APK needs the same signer for in-place updates. Never commit credentials.
+Use a path without spaces. The build creates a per-user private key under `~/.local/share/roll67/` and writes `build/Roll67-0.4.0.apk` and `build/SHA256SUMS`. Back up the key privately. A self-built APK needs the same signer for in-place updates. Never commit credentials.
 
-## Validation for 0.3.1
+## Validation for 0.4.0
 
-- **Ubuntu and ARM Android 2.3.7** each passed 242 checks under a 24 MB Java heap. These cover the ten-frame cycle, 119.999 and 120 seconds, deliberate winding, midnight, duplicate and stale events, missing or truncated originals, an incomplete RAW strip fixture, failed journal writes, conflicts, ambiguous captures, restarts and recovery after publication.
+- **Ubuntu and ARM Android 2.3.7** each passed 258 checks under a 24 MB Java heap. These cover the ten-frame cycle, 119.999 and 120 seconds, deliberate winding, midnight, duplicate and stale events, missing or truncated originals, an incomplete RAW strip fixture, failed journal writes, conflicts, ambiguous captures, restarts and recovery after publication.
 - **JPEG checks** used a generated 6000 × 4000 calibration image. Java ImageIO independently decoded the 4480 × 3840 result. Mean absolute green-channel error against the expected rectangle was 0.91 on an 8-bit scale. Legacy recovery sizes also passed.
-- **RAW checks** used two CC0 A6300 files from [raw.pixls.us](https://raw.pixls.us/), sample [783, 12-bit](https://raw.pixls.us/getfile.php/783/nice/Sony%20-%20ILCE-6300%20-%2012bit%2012bit%20compressed%20%283%3A2%29.ARW) and [979, 14-bit](https://raw.pixls.us/getfile.php/979/nice/Sony%20-%20ILCE-6300%20-%2014bit%2014bit%20compressed%20%283%3A2%29.ARW). The host and emulator outputs matched byte for byte. Every cropped row matched its source byte range. LibRaw through rawpy 0.28.0 decoded both files at 4480 × 3840 with matching sensor samples, black and white levels, and camera white balance. Both embedded JPEGs decoded. On the final emulator run, RAW crop and verification took 591 and 524 ms. These timings exclude Sony capture and real SD media.
-- **Distribution** verified the v1 signature, zip alignment, launch activity, DEX version and ARM ABI. The API 10 emulator exercised the installed classes and shared library. Instrumentation checked the clear center, aperture width, warning lamp, loupe, film index, ten lamps, processing light and wind icon. An A6300 on firmware 1.00 reported the 0.3.1 package after an in-place update. A physical Mass Storage connection triggered the menu-bar importer on macOS. It processed earlier portrait-only receipts alongside two new A6300 RAW captures. ImageIO reported EXIF orientation 1 for the level shot and 6 for the upright shot, corresponding to 4480 × 3840 and 3840 × 4480 after display rotation. Every cropped ARW and DNG sensor sample matched its original. A separate read-only test volume confirmed automatic import, an unrelated JPEG skipped, and no duplicate writes on reconnection. The light scale, exposure keys, launcher thumbnail, battery cost and accuracy of the finder edges still need a physical check.
+- **RAW checks** used two CC0 A6300 files from [raw.pixls.us](https://raw.pixls.us/), sample [783, 12-bit](https://raw.pixls.us/getfile.php/783/nice/Sony%20-%20ILCE-6300%20-%2012bit%2012bit%20compressed%20%283%3A2%29.ARW) and [979, 14-bit](https://raw.pixls.us/getfile.php/979/nice/Sony%20-%20ILCE-6300%20-%2014bit%2014bit%20compressed%20%283%3A2%29.ARW). The host and emulator outputs matched byte for byte. Every cropped row matched its source byte range. LibRaw through rawpy 0.28.0 decoded both files at 4480 × 3840 with matching sensor samples, black and white levels, and camera white balance. Both embedded JPEGs decoded. On the final emulator run, RAW crop and verification took 549 and 534 ms. These timings exclude Sony capture and real SD media.
+- **Distribution** verified the v1 signature, zip alignment, launch activity, DEX version and ARM ABI. The API 10 emulator exercised the installed classes and shared library. Instrumentation checked the clear center, aperture width, warning lamp, loupe, film index, ten lamps, processing light and wind icon. An A6300 on firmware 1.00 reported 0.4.0 twice after an in-place update from 0.3.1. During 0.3.1 testing a physical Mass Storage connection triggered the menu-bar importer on macOS. It processed earlier portrait-only receipts alongside two new A6300 RAW captures. ImageIO reported EXIF orientation 1 for the level shot and 6 for the upright shot, corresponding to 4480 × 3840 and 3840 × 4480 after display rotation. Every cropped ARW and DNG sensor sample matched its original. A separate read-only test volume confirmed automatic import, an unrelated JPEG skipped, and no duplicate writes on reconnection. The light scale, exposure keys, launcher thumbnail, battery cost and accuracy of the finder edges still need a physical check.
+
+### Mac app
+
+A locally signed 0.4.0 build processed a read-only test volume mounted twice with a deferred RAW and JPEG pair. It saved five files the first time and recognized all five on reconnect. The default copies both linked originals and the receipt, then keeps the cropped JPEG and DNG. On that test the saved data fell from 91 MiB to 74 MiB. The 18,155,520-byte difference equals the redundant cropped ARW. Existing photos are never pruned.
+
+The SwiftUI tests use offscreen windows with disposable libraries. Checks included settings, the carousel, image cache cleanup and the [film pipeline](FILM.md). Additional A6300 fixtures gave 4480 × 3840 JPEGs from ARW, DNG and JPEG inputs and 3840 × 4480 from a DNG with orientation 6. Repeating an edit reused the file. A second look generated a new suffix.
+
+The preview queue works on one image at a time. The carousel caches up to five previews at 640 pixels on the long edge and drops the cache on close. Develop uses one smaller working image, about 1440 pixels, and returns to the full file for saves. Core Image's 128 MB render target on macOS 14 and later is a tuning parameter. It does not cap the process or GPU. A stress run with four sources, nine full-resolution renders, the UI and six presets peaked around 672 MiB resident on the test Mac.
+
+### Resource measurements
+
+These are measurements of the same fixtures before and after the 0.4.0 changes. Results will vary with the machine, card and cache.
+
+| Test | 0.3.1 | 0.4.0 |
+| --- | ---: | ---: |
+| Ubuntu initial DCIM scan, allocated bytes | 4,925,128 | 1,098,968 |
+| Ubuntu initial DCIM scan, elapsed | 4.35 ms | 3.14 ms |
+| Ubuntu scan after a new capture, allocated bytes | 4,922,200 | 1,095,928 |
+| Ubuntu single DNG conversion, peak resident memory | 127,712 KiB | 78,592 KiB |
+| Ubuntu single DNG conversion, elapsed | 0.16 s | 0.18 s |
+
+The scan compares three runs of 31 measurements on a 24 MB Java heap with 8,000 empty RAW and JPEG pairs. The DNG test uses the median of three runs. The new converter reopens the file and checks the original sample digest without retaining the previous mosaic. It reduced peak memory while taking slightly longer in this test. No camera energy measurement follows from these results.
+
+```bash
+scripts/test.sh
+javac -cp build/test -d build/test tests/MeasureCard.java
+java -Xmx24m -Djava.library.path=build/host -cp build/test dev.roll67.MeasureCard
+```
 
 ## Light and exposure
 
@@ -71,8 +99,8 @@ A single run of the installed ARM package on an Android 2.3.7 emulator used the 
 
 | Mode | Camera cropping | Deferred | Additional file bytes on card |
 | --- | ---: | ---: | ---: |
-| RAW | 556 ms | 6 ms | 18,155,520 + 44 vs 44 |
-| RAW & JPEG | 2,652 ms | 6 ms | 28,918,864 + 56 vs 56 |
+| RAW | 507 ms | 5 ms | 18,155,520 + 44 vs 44 |
+| RAW & JPEG | 2,632 ms | 6 ms | 28,918,864 + 56 vs 56 |
 
 These numbers exclude journal records and filesystem allocation. They quantify work avoided. The emulator cannot measure camera battery drain. To measure on the body, alternate equal-length rolls in both modes with the same card, scene, focus, lens, brightness, EVF time and shot cadence. Use a charged battery off USB. Record start and end charge and elapsed time. Repeat with the order reversed. A one-percent display step can hide a small effect.
 

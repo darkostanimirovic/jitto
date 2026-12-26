@@ -5,6 +5,7 @@ if [[ $# != 2 ]]; then
     exit 2
 fi
 repo=$(cd "$(dirname "$0")/.." && pwd)
+export ROLL67_PYTHON=${ROLL67_PYTHON:-python3} ROLL67_CONVERTER="$repo/scripts/dng.py"
 cache="${XDG_CACHE_HOME:-$HOME/.cache}/roll67"
 mkdir -p "$cache"
 work=$(mktemp -d "$cache/run.XXXXXXXX")

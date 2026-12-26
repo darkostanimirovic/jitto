@@ -2,18 +2,18 @@
 
 Use the [Sony-PMCA-RE app installer](https://github.com/ma1co/Sony-PMCA-RE#app-installer). It transfers the APK over USB. This procedure makes no firmware changes and needs no account, Tweak app, camera-side ADB server, service mode or updater mode.
 
-**Risk.** This is an unofficial prototype. The new 0.3.1 features still need an on-camera test. A6300 firmware 1.00 accepted an update from 0.3.0. A different project's author [reported an unrecoverable α7 II boot failure](https://github.com/szabadkai/pan65/blob/f956a7883306285b5001237e8cd615addbd34f46/docs/RECOVERY.md) with an unconfirmed cause. Roll67 has no boot receiver, power-on resume keys or custom camera sequence. This does not establish safety. Use a spare body if available. Keep a way to shoot without the app.
+**Risk.** This is an unofficial prototype. The new 0.4.0 features still need an on-camera test. A6300 firmware 1.00 accepted an update from 0.3.1. A different project's author [reported an unrecoverable α7 II boot failure](https://github.com/szabadkai/pan65/blob/f956a7883306285b5001237e8cd615addbd34f46/docs/RECOVERY.md) with an unconfirmed cause. Roll67 has no boot receiver, power-on resume keys or custom camera sequence. This does not establish safety. Use a spare body if available. Keep a way to shoot without the app.
 
 ## 1. Download and verify
 
-Use a new folder on your Ubuntu computer. The two download links are also on the [release page](https://github.com/darkostanimirovic/roll67/releases/tag/v0.3.1).
+Use a new folder on your Ubuntu computer. The two download links are also on the [release page](https://github.com/darkostanimirovic/roll67/releases/tag/v0.4.0).
 
 ```bash
 sudo apt install git curl python3-venv libusb-1.0-0
 mkdir -p ~/roll67-install
 cd ~/roll67-install
-release=https://github.com/darkostanimirovic/roll67/releases/download/v0.3.1
-curl -fLO "$release/Roll67-0.3.1.apk"
+release=https://github.com/darkostanimirovic/roll67/releases/download/v0.4.0
+curl -fLO "$release/Roll67-0.4.0.apk"
 curl -fLO "$release/SHA256SUMS"
 sha256sum -c SHA256SUMS
 ```
@@ -40,7 +40,7 @@ python3 -m venv .venv
 4. For **ILCE-6300**, install the local file.
 
 ```bash
-.venv/bin/python Sony-PMCA-RE/pmca-console.py install -d libusb -f Roll67-0.3.1.apk
+.venv/bin/python Sony-PMCA-RE/pmca-console.py install -d libusb -f Roll67-0.4.0.apk
 ```
 
 Wait for `Task completed successfully` and the camera to finish. Disconnect USB. If the device is busy, close other USB clients and reconnect. If access is denied, check Ubuntu USB access for the camera. Stop if PMCA reports that apps are unsupported. Do not use firmware or service tools as a fallback.

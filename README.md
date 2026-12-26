@@ -2,9 +2,9 @@
 
 A **7:6 landscape / 6:7 portrait** finder and a ten-frame roll for the Sony α6300 (ILCE-6300). Compose through the finder. Lower the camera to see the film back. Give the top dial about three clockwise thumb strokes between shots. After frame ten, wait two minutes before winding the next roll.
 
-**[Signed 0.3.1 APK](https://github.com/darkostanimirovic/roll67/releases/download/v0.3.1/Roll67-0.3.1.apk)** · [Ubuntu installation](docs/INSTALL.md) · [Import photos](docs/IMPORT.md) · [Acceptance test](docs/INSTALL.md#one-roll-acceptance-test) · [Engineering notes](docs/ENGINEERING.md)
+**[Signed 0.4.0 APK](https://github.com/darkostanimirovic/roll67/releases/download/v0.4.0/Roll67-0.4.0.apk)** · [Ubuntu installation](docs/INSTALL.md) · [Import photos](docs/IMPORT.md) · [Acceptance test](docs/INSTALL.md#one-roll-acceptance-test) · [Engineering notes](docs/ENGINEERING.md)
 
-**Experimental.** An A6300 on firmware 1.00 accepted the signed update from 0.3.0. Test the controls, metering, framing and save timing before relying on it. PlayMemories apps use undocumented interfaces. Back up your card.
+**Experimental.** An A6300 on firmware 1.00 accepted the signed update from 0.3.1. Test the controls, metering, framing and save timing before relying on it. PlayMemories apps use undocumented interfaces. Back up your card.
 
 <p>
   <img src="docs/ready.png" alt="Six amber lamps, ready" width="48%">
@@ -43,15 +43,26 @@ The brass needle follows the median brightness of Sony's live preview. **HI** wa
 
 ## Mac menu bar
 
-[Build and run Roll67 Importer](docs/IMPORT.md#mac-menu-bar). The **67** menu lets you choose a photo folder and turn automatic import on or off. Connect the camera in Mass Storage mode or insert the card. The importer copies Roll67 crops, backs up their linked originals and creates DNGs locally. It leaves other Sony photos alone.
+[Build Roll67 Importer](docs/IMPORT.md#build-the-mac-app) from this repository. Connect the camera in **Mass Storage** mode or insert a card. It imports only Roll67 exposures. Click **67** in the menu bar and pick a frame with the arrows or amber lamps. The gear opens folder, automatic import and storage settings.
 
-<img src="docs/advanced.png" alt="Down opens the rear crop selector" width="48%">
+<p>
+  <img src="docs/mac-frames.png" alt="Recent frames on the Mac with seven amber lamps" width="44%">
+  <img src="docs/mac-settings.png" alt="RAW choices, full original backup and per-frame storage" width="44%">
+</p>
+
+Click a photograph to **Develop** it. Pick a [film stock](docs/FILM.md), adjust exposure, warmth, highlights, shadows and local contrast, then **Save JPEG** (⌘S). The full-size rendering appears beside the imported crop. The default RAW workflow keeps the full Sony ARW and a cropped DNG. Use the DNG in another editor at any time. [Storage options and editing](docs/IMPORT.md#mac-menu-bar).
+
+<img src="docs/mac-develop.png" alt="Develop with Portra 400, Structure and Save JPEG" width="90%">
+
+The Mac screenshots use the public [A6300 test image 979](docs/ENGINEERING.md#validation-for-040) and a disposable library.
 
 ## On the card
 
+<img src="docs/advanced.png" alt="Down opens the rear crop selector" width="48%">
+
 **Sony playback and MTP show the full originals in DCIM.** Use a card reader or Mass Storage to see the separate `ROLL67` folder. Back up **both folders together** before erasing anything.
 
-| Quality | DCIM originals | 4480 × 3840 output |
+| Quality | DCIM originals | 4480 × 3840 camera or CLI crop |
 | --- | --- | --- |
 | RAW | ARW | Cropped ARW |
 | RAW & JPEG | ARW and JPG | Cropped ARW and JPG |
@@ -64,4 +75,4 @@ The RAW crop copies complete compressed sensor blocks and replaces both embedded
 
 Keep the same card inserted throughout the roll and cooldown. After a battery change, reopen Roll67 with the same card before taking other photos. Wait for the access light to go out before powering off. Changing or formatting the card changes the roll history.
 
-See [build and test instructions](docs/ENGINEERING.md#build-on-ubuntu-x86-64). This software is based in part on the work of the Independent JPEG Group.
+Read the [contributor guide](CONTRIBUTING.md) and [naming study](docs/NAMING.md). See [build and test instructions](docs/ENGINEERING.md#build-on-ubuntu-x86-64). This software is based in part on the work of the Independent JPEG Group.

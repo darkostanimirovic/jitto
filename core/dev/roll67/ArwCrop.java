@@ -89,11 +89,12 @@ final class ArwCrop {
         boolean wide = format == Roll.Format.SENSOR;
         int x = wide ? X : 1344, y = wide ? Y : 52;
         int width = wide ? WIDTH : 3360, height = wide ? HEIGHT : 3920;
-        long strip = Raw.strip(source);
-        require(strip >= 8 && strip <= 4 * 1024 * 1024);
         CRC32 crc = new CRC32();
         RandomAccessFile in = new RandomAccessFile(source, "r");
         try {
+            long strip = Raw.strip(in);
+            require(strip >= 8 && strip <= 4 * 1024 * 1024);
+            in.seek(0);
             byte[] header = new byte[(int)strip];
             in.readFully(header);
             new ArwCrop(header, wide, width, height);

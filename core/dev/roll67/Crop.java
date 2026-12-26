@@ -27,7 +27,8 @@ final class Crop {
         CRC32 crc = new CRC32();
         FileInputStream in = new FileInputStream(f);
         try {
-            byte[] buf = new byte[131072];
+            // Import receipts are only tens of bytes. Keep the large read size for images.
+            byte[] buf = new byte[(int)Math.max(1, Math.min(f.length(), 131072))];
             int n;
             while ((n = in.read(buf)) != -1) crc.update(buf, 0, n);
         } finally { in.close(); }

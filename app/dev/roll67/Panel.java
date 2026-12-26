@@ -4,8 +4,6 @@ import android.content.Context;
 import android.graphics.*;
 import android.view.View;
 import android.os.SystemClock;
-import java.io.IOException;
-import java.io.InputStream;
 
 /** One transparent finder mask or one completely opaque film back. */
 final class Panel extends View {
@@ -15,9 +13,7 @@ final class Panel extends View {
     private final Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Path index = new Path();
     private final RectF arc = new RectF();
-    private final Bitmap plate;
-    private final Rect sample = new Rect();
-    private static final int[] LAMPS = {504, 570, 636, 703, 770, 836, 902, 969, 1035, 1102};
+    private final FilmBack back;
     private long blinkUntil, unavailableUntil;
     boolean loupe;
     Roll roll;
@@ -42,16 +38,7 @@ final class Panel extends View {
 
     Panel(Context context) {
         super(context);
-        Bitmap texture = null;
-        try {
-            InputStream stream = context.getAssets().open("back.png");
-            try {
-                BitmapFactory.Options options = new BitmapFactory.Options();
-                options.inSampleSize = 2;
-                texture = BitmapFactory.decodeStream(stream, null, options);
-            } finally { stream.close(); }
-        } catch (IOException ignored) { /* Opaque black remains a usable film back. */ }
-        plate = texture;
+        back = new FilmBack(context);
     }
 
     void loupeUnavailable() {
@@ -84,7 +71,8 @@ final class Panel extends View {
         text(c, s, w / 2, y, size * Math.min(1, (w - 32) / Math.max(1, pen.measureText(s))), color, CENTER);
     }
 
-    private static String two(int n) { return n < 10 ? "0" + n : String.valueOf(n); }
+    private static final String[] SINGLE_DIGITS = {"00","01","02","03","04","05","06","07","08","09","10"};
+    private static String two(int n) { return n < SINGLE_DIGITS.length ? SINGLE_DIGITS[n] : String.valueOf(n); }
 
     @Override protected void onDraw(Canvas c) {
         float h = 360, w = h * aspect;
@@ -251,23 +239,10 @@ final class Panel extends View {
         c.drawPath(index, pen);
     }
 
-    // Source coordinates refer to the original 1672 x 941 plate. Reuse its lit and
-    // unlit glass, clean enamel and brass pointer as sprites on the sampled bitmap.
-    private void patch(Canvas c, int sx, int sy, int width, int height, float dx, float dy) {
-        sample.set(sx / 2, sy / 2, (sx + width) / 2, (sy + height) / 2);
-        arc.set(dx, dy, dx + width, dy + height);
-        c.drawBitmap(plate, sample, arc, pen);
-    }
-
     // Only visible after pressing Down on the rear display. Left/right move the switch, OK saves.
     private void cropSwitch(Canvas c, float w) {
         float x = w / 2;
-        if (plate != null) {
-            arc.set(0, 0, w, 360);
-            sample.set(0, 0, plate.getWidth(), plate.getHeight() / 3);
-            pen.setColor(Color.WHITE);
-            c.drawBitmap(plate, sample, arc, pen);
-        }
+        back.texture(c, w);
         pen.setTypeface(Typeface.MONOSPACE);
         fit(c, "C R O P", w, 125, 14, SILVER);
         text(c, "CAMERA", x - 74, 185, 17, chooseImport ? SILVER : AMBER, Paint.Align.RIGHT);
@@ -294,33 +269,11 @@ final class Panel extends View {
     private void back(Canvas c, float w) {
         boolean winding = (roll.wind && seconds == 0) || (windingDuringSave && turns < Roll.CLICKS);
         float fraction = (float)turns / Roll.CLICKS;
-        if (plate != null) {
-            c.save();
-            c.translate(w / 2, 180);
-            float scale = 360f / 940;
-            c.scale(scale, scale);
-            c.translate(-836, -470);
-            arc.set(0, 0, 1672, 940);
-            pen.setColor(Color.WHITE);
-            c.drawBitmap(plate, null, arc, pen);
-            patch(c, 728, 482, 36, 26, 684, 482);
-            for (int i = 0; i < Roll.FRAMES; i++) {
-                int source = i < roll.taken ? 570 : 902;
-                patch(c, source - 32, 438, 64, 44, LAMPS[i] - 32, 438);
-            }
-            if (winding) {
-                float position = LAMPS[0] + (LAMPS[9] - LAMPS[0]) * fraction;
-                patch(c, 688, 482, 28, 24, position - 14, 482);
-            }
-            if (!winding || !visible()) {
-                patch(c, 436, 444, 32, 46, 1152, 444);
-                patch(c, 436, 444, 32, 46, 1184, 444);
-            }
-            c.restore();
-        } else {
+        boolean icon = winding && visible();
+        if (!back.draw(c, w, roll.taken, winding, fraction, icon)) {
             // If the texture cannot be loaded, retain a functional exposure counter.
             fit(c, two(roll.taken) + " / 10", w, 185, 20, PAPER);
-            if (winding && visible()) windIcon(c, w / 2 + 86, 180);
+            if (icon) windIcon(c, w / 2 + 86, 180);
         }
         String note = problem != null ? problem : message;
         if (note != null) fit(c, note, w, 254, 20, AMBER);

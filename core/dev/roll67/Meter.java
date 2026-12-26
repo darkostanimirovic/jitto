@@ -11,7 +11,9 @@ final class Meter {
         this.high = high;
     }
 
-    static Meter read(short[] bins) {
+    static Meter read(short[] bins) { return read(bins, null); }
+
+    static Meter read(short[] bins, Meter previous) {
         if (bins == null || bins.length < 32 || bins.length > 4096) return null;
         long total = 0, bottom = 0, top = 0;
         int edge = Math.max(1, bins.length / 128);
@@ -25,8 +27,13 @@ final class Meter {
         long sum = 0;
         for (int i = 0; i < bins.length; i++) {
             sum += bins[i] & 65535;
-            if (sum * 2 >= total)
-                return new Meter(i * 255 / (bins.length - 1), bottom * 200 >= total, top * 200 >= total);
+            if (sum * 2 >= total) {
+                int position = i * 255 / (bins.length - 1);
+                boolean low = bottom * 200 >= total, high = top * 200 >= total;
+                if (previous != null && position == previous.position && low == previous.low && high == previous.high)
+                    return previous;
+                return new Meter(position, low, high);
+            }
         }
         return null;
     }
