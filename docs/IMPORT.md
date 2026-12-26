@@ -32,7 +32,22 @@ Click the photograph or sliders icon to open **Develop**. It uses the cropped DN
 - Choose **No film** for the standard rendering or a [film preset](FILM.md). Adjust exposure, warmth, highlights and shadows. **Structure** changes local contrast. Negative values soften detail. Zero leaves it unchanged.
 - Toggle **Film grain** for a stock or **Show original** to compare with the unchanged crop. **Reset** restores the initial settings.
 - Press **Save JPEG** or **⌘S**. A full-size sRGB JPEG appears next to the crop, e.g. `R0000001/F07-Edit.jpg`. A new version becomes `F07-Edit-2.jpg`. Identical bytes reuse an existing version. The app leaves `F07.JPG`, RAW files and card files alone. **Show JPEG in Finder** reveals the result.
-- Slider settings live in the open window. Closing it leaves only your saved JPEGs. Use an external editor if you need a persistent edit history. A highlight slider cannot recover missing sensor data.
+- A highlight slider cannot recover missing sensor data. **Show original** is a temporary comparison. It leaves your saved settings alone.
+
+### Reopen an edit
+
+Mac version 0.4.1 remembers the latest settings automatically. You can close Develop without saving a JPEG. Open the frame again from **67** to resume. **Reset** also saves automatically. The app never writes settings into the source image, so later card checks still see the same RAW and JPEG bytes.
+
+Keep the following small files beside the crop when backing up or moving a roll.
+
+| File | What it does |
+| --- | --- |
+| `F07.roll67.json` | Restores the full Roll67 edit, including the film, grain and all five adjustments. DNG, cropped ARW and JPEG versions of one frame share these settings. |
+| `F07.xmp` | For a frame with RAW, provides Adobe Camera Raw with exposure, highlights, shadows, Structure as Clarity and a grayscale flag for Tri-X. These settings are approximate. Other editors can ignore them. |
+
+Roll67 leaves an existing XMP from another editor alone. It also stops updating an XMP that another program has modified. If that happens, the Roll67 settings still save independently. Roll67 does not import other editors’ changes. If the Roll67 settings file itself is unreadable or changed elsewhere, the app reports the problem and protects the file. Keep editing to retry or save a JPEG before discarding unsaved adjustments.
+
+For [Adobe Camera Raw](https://helpx.adobe.com/camera-raw/desktop/get-started/overview-and-setup/camera-raw-settings.html), use **Sidecar “.XMP” Files** and clear **Ignore Sidecar “.XMP” Files** for DNGs. Camera Raw may render tone and local contrast differently. Roll67 warmth, stock and grain have no direct translation here. Use **Save JPEG** to see the exact rendering in another app. Earlier JPEGs made before 0.4.1 do not contain a recoverable Roll67 recipe.
 
 ## Build the Mac app
 
@@ -47,7 +62,7 @@ open "$HOME/Applications/Roll67 Importer.app"
 
 ## Desktop setup
 
-Use a checkout of [Roll67 0.4.0](https://github.com/darkostanimirovic/roll67/tree/v0.4.0). The script builds the desktop cropper with the same Java and C source as the APK. No Android tools are required.
+The Ubuntu instructions use [Roll67 0.4.0](https://github.com/darkostanimirovic/roll67/tree/v0.4.0). The Mac instructions use the [current Mac source](https://github.com/darkostanimirovic/roll67/tree/main/desktop/mac), which includes automatic adjustment saving. The script builds the desktop cropper with the same Java and C source as the APK. No Android tools are required.
 
 On Ubuntu, install the tools and run from the checkout. Replace the volume name with the path shown in Files.
 
@@ -62,7 +77,7 @@ On a Mac with Xcode command line tools, JDK 17 or newer, Git and Homebrew, use t
 
 ```bash
 brew install jpeg-turbo
-git clone --branch v0.4.0 --depth 1 https://github.com/darkostanimirovic/roll67.git
+git clone --branch main --depth 1 https://github.com/darkostanimirovic/roll67.git
 cd roll67
 scripts/import.sh "/Volumes/NO NAME" "$HOME/Pictures/Roll67"
 ```

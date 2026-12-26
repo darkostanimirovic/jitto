@@ -1,7 +1,7 @@
 import CoreImage
 import Foundation
 
-enum Stock: String, CaseIterable {
+enum Stock: String, CaseIterable, Codable {
     case neutral, portra, ektar, gold, provia, velvia, trix
 
     var name: String {

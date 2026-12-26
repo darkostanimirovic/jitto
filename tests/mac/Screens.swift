@@ -34,6 +34,7 @@ enum Screens {
         try render(FilmBack(library: library), to: target.appendingPathComponent("frames.png"))
         try render(FilmBack(library: library, settings: true), to: target.appendingPathComponent("settings.png"))
         let values = Adjustments(stock: .portra, structure: 22, exposure: 0.35, warmth: 12, highlights: 23, shadows: 16)
+        try SidecarChecks.run(in: target, values: values)
         if let fixtures = ProcessInfo.processInfo.environment["ROLL67_PROOFS"] {
             try SavedJPEGs.check(fixtures, output: target, recipe: values)
         }
@@ -46,10 +47,27 @@ enum Screens {
         while develop.image === before && deadline > Date() {
             RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.04))
         }
-        precondition(develop.image !== before && develop.unsaved)
+        precondition(develop.image !== before)
+        let savedBy = Date(timeIntervalSinceNow: 4)
+        while develop.unsaved && savedBy > Date() {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.04))
+        }
+        precondition(develop.remembered == values && !develop.unsaved)
+        develop.original = true
+        precondition(develop.finishEdits())
+        develop.original = false
         try render(Develop(session: develop), to: target.appendingPathComponent("develop.png"), size: Develop.size)
         develop.stop()
         precondition(develop.image == nil)
+        let restored = DevelopSession(list.last!)
+        restored.load()
+        waitForImage(restored)
+        precondition(restored.recipe == values && !restored.unsaved && !restored.original)
+        restored.recipe = Adjustments()
+        precondition(restored.finishEdits())
+        restored.stop()
+        let cleared = try Sidecar(list.last!).load()
+        precondition(cleared == Adjustments())
         library.sheet.select(0)
         precondition(library.sheet.frame?.id == list.first?.id)
         library.sheet.close()

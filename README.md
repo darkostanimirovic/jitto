@@ -50,7 +50,7 @@ The brass needle follows the median brightness of Sony's live preview. **HI** wa
   <img src="docs/mac-settings.png" alt="RAW choices, full original backup and per-frame storage" width="44%">
 </p>
 
-Click a photograph to **Develop** it. Pick a [film stock](docs/FILM.md), adjust exposure, warmth, highlights, shadows and local contrast, then **Save JPEG** (⌘S). The full-size rendering appears beside the imported crop. The default RAW workflow keeps the full Sony ARW and a cropped DNG. Use the DNG in another editor at any time. [Storage options and editing](docs/IMPORT.md#mac-menu-bar).
+Click a photograph to **Develop** it. Pick a [film stock](docs/FILM.md), adjust exposure, warmth, highlights, shadows and local contrast, then **Save JPEG** (⌘S). The full-size rendering appears beside the imported crop. Mac 0.4.1 [remembers adjustments](docs/IMPORT.md#reopen-an-edit) even if you close without making a JPEG. The default RAW workflow keeps the full Sony ARW and a cropped DNG. Use the DNG in another editor at any time. [Storage options and editing](docs/IMPORT.md#mac-menu-bar).
 
 <img src="docs/mac-develop.png" alt="Develop with Portra 400, Structure and Save JPEG" width="90%">
 

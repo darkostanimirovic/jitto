@@ -7,8 +7,8 @@
 <key>CFBundleIconFile</key><string>Roll67.icns</string>
 <key>CFBundleExecutable</key><string>Roll67Importer</string>
 <key>CFBundleIdentifier</key><string>dev.roll67.importer</string>
-<key>CFBundleShortVersionString</key><string>0.4.0</string>
-<key>CFBundleVersion</key><string>6</string>
+<key>CFBundleShortVersionString</key><string>0.4.1</string>
+<key>CFBundleVersion</key><string>7</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>LSUIElement</key><true/>
 <key>NSRemovableVolumesUsageDescription</key><string>Import only Roll67 frames and their linked Sony originals. Files on the card stay unchanged.</string>

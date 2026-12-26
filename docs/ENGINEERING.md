@@ -69,6 +69,14 @@ The SwiftUI tests use offscreen windows with disposable libraries. Checks includ
 
 The preview queue works on one image at a time. The carousel caches up to five previews at 640 pixels on the long edge and drops the cache on close. Develop uses one smaller working image, about 1440 pixels, and returns to the full file for saves. Core Image's 128 MB render target on macOS 14 and later is a tuning parameter. It does not cap the process or GPU. A stress run with four sources, nine full-resolution renders, the UI and six presets peaked around 672 MiB resident on the test Mac.
 
+### Mac 0.4.1 sidecars
+
+The editor queues adjustment writes separately from preview work, 450 ms after the last change. A frame switch, close or quit flushes pending changes. Opening a frame and comparing with the original do not create sidecars. The native recipe and Camera Raw metadata for RAW files share a stem with the crop. The importer does not track them as image outputs. Edits never change the original or invalidate its checksums.
+
+Only regular files up to 16 KiB are read as settings. The app checks the recipe version, ranges and last loaded bytes before replacing a file. A preexisting third-party XMP stays in place. The byte comparison detects a stale edit but cannot lock out concurrent writers in other apps. Keep a single editor active for a frame.
+
+The Mac tests exercise exact reopen, immediate reset and close, paired RAW settings, failed writes, conflicting metadata and symbolic links. A real A6300 sample and an orientation-tagged test copy retained their original checksums. ExifTool 13.50 validated the generated XMP and read back exposure +0.35, highlights −23, shadows +16 and clarity +22. Rendering in Adobe Camera Raw remains unverified.
+
 ### Resource measurements
 
 These are measurements of the same fixtures before and after the 0.4.0 changes. Results will vary with the machine, card and cache.

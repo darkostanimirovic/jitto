@@ -2,7 +2,7 @@ import AppKit
 import CoreImage
 import ImageIO
 
-struct Adjustments: Equatable {
+struct Adjustments: Equatable, Codable {
     var stock = Stock.neutral
     var grain = true
     var structure = 0.0

@@ -37,12 +37,12 @@ final class DevelopWindow: NSObject, NSWindowDelegate {
 
     func windowShouldClose(_ sender: NSWindow) -> Bool {
         if session.saving { return false }
-        guard session.unsaved else { return true }
+        if session.finishEdits() { return true }
         let prompt = NSAlert()
-        prompt.messageText = "Discard the adjustments to \(session.frame.label)?"
-        prompt.informativeText = "Save a JPEG to keep this edit. The source file stays unchanged."
+        prompt.messageText = "Couldn’t save adjustments to \(session.frame.label)."
+        prompt.informativeText = session.editError ?? "Closing will lose your latest settings."
         prompt.addButton(withTitle: "Keep Editing")
-        prompt.addButton(withTitle: "Discard")
+        prompt.addButton(withTitle: "Close Without Saving Settings")
         return prompt.runModal() == .alertSecondButtonReturn
     }
 
@@ -54,82 +54,6 @@ final class DevelopWindow: NSObject, NSWindowDelegate {
     static func canQuit() -> Bool {
         guard let active = current else { return true }
         return active.windowShouldClose(active.window)
-    }
-}
-
-final class DevelopSession: ObservableObject {
-    let frame: Frame
-    @Published private(set) var image: CGImage?
-    @Published private(set) var saving = false
-    @Published private(set) var error: String?
-    @Published private(set) var saved: URL?
-    @Published var original = false { didSet { update() } }
-    @Published var recipe = Adjustments() { didSet { update() } }
-    private var lastSave = Adjustments()
-    var unsaved: Bool { recipe != Adjustments() && recipe != lastSave }
-    private var renderer: Renderer?
-    private var version = 0
-    private let queue = OperationQueue()
-
-    init(_ frame: Frame) {
-        self.frame = frame
-        queue.maxConcurrentOperationCount = 1
-        queue.qualityOfService = .userInitiated
-    }
-
-    func stop() {
-        version += 1
-        queue.cancelAllOperations()
-        renderer = nil
-        image = nil
-    }
-
-    func load() {
-        let token = version
-        queue.addOperation { [weak self, frame] in
-            let result = Result { try Renderer(frame) }
-            DispatchQueue.main.async {
-                guard let self, self.version == token else { return }
-                do { self.renderer = try result.get(); self.update() }
-                catch { self.error = error.localizedDescription }
-            }
-        }
-    }
-
-    private func update() {
-        guard let renderer, !saving else { return }
-        error = nil
-        if recipe != lastSave { saved = nil }
-        version += 1
-        let token = version
-        queue.cancelAllOperations()
-        let values = original ? Adjustments() : recipe
-        queue.addOperation { [weak self] in
-            let result = autoreleasepool { Result { try renderer.preview(values) } }
-            DispatchQueue.main.async {
-                guard let self, self.version == token else { return }
-                do { self.image = try result.get() }
-                catch { self.error = error.localizedDescription }
-            }
-        }
-    }
-
-    func save() {
-        guard !saving, !original, let renderer else { return }
-        saving = true
-        error = nil
-        saved = nil
-        queue.addOperation { [weak self, recipe] in
-            let result = autoreleasepool { Result { try renderer.save(recipe) } }
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.saving = false
-                switch result {
-                case .success(let url): self.saved = url; self.lastSave = recipe
-                case .failure(let error): self.error = error.localizedDescription
-                }
-            }
-        }
     }
 }
 
@@ -174,6 +98,19 @@ struct Develop: View {
                 .disabled(session.original)
                 Toggle("Show original", isOn: $session.original)
                     .toggleStyle(.checkbox).help("Compare with the unadjusted crop")
+                Group {
+                    if let message = session.editError ?? session.notice {
+                        Text(message).foregroundStyle(Finish.brass)
+                    } else if session.unsaved {
+                        Text("Saving adjustments…")
+                    } else if session.remembered != nil {
+                        Label("Adjustments saved", systemImage: "checkmark")
+                    } else {
+                        Text("Adjustments save automatically")
+                    }
+                }
+                .font(.caption).foregroundStyle(Finish.steel)
+                .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 if let error = session.error {
                     Text(error).font(.callout).foregroundStyle(Finish.brass).fixedSize(horizontal: false, vertical: true)

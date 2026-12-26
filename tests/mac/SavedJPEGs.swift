@@ -14,6 +14,15 @@ enum SavedJPEGs {
                 let source = scratch.appendingPathComponent(file)
                 try FileManager.default.copyItem(at: folder.appendingPathComponent(file), to: source)
                 let frame = Frame(roll: 1, number: 1, files: [source], date: .now)
+                let sidecar = Sidecar(frame)
+                _ = try sidecar.load()
+                try sidecar.store(recipe)
+                let reopened = try Sidecar(frame).load()
+                precondition(reopened == recipe && (sidecar.xmp == nil) == (file == "photo.JPG"))
+                if file == "landscape.DNG" {
+                    let record = try Data(contentsOf: sidecar.xmp!)
+                    try record.write(to: output.appendingPathComponent("landscape.xmp"))
+                }
                 let renderer = try Renderer(frame, resources: folder)
                 let proxy = try renderer.preview(recipe)
                 precondition(max(proxy.width, proxy.height) < 1450)
@@ -25,7 +34,7 @@ enum SavedJPEGs {
                 }
                 print("JPEG from \(file)  \(image.width) × \(image.height)")
                 precondition(image.width == width && image.height == height)
-                let same = try renderer.save(recipe)
+                let same = try renderer.save(reopened)
                 precondition(same == target, "Identical rendering stored twice")
                 if file == "landscape.DNG" {
                     var next = recipe
