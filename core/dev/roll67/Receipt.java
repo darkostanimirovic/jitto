@@ -5,7 +5,14 @@ import java.util.zip.CRC32;
 
 /** A small, checksummed link to one Sony exposure, shared with the desktop importer. */
 final class Receipt {
-    private static final int MAGIC = 0x52364901;
+    private static final int PORTRAIT = 0x52364901, SENSOR = 0x52364902;
+    final Roll.Format format;
+    final File[] sources;
+
+    private Receipt(Roll.Format format, File[] sources) {
+        this.format = format;
+        this.sources = sources;
+    }
 
     // Follow segment lengths to the baseline frame header. Never decode 24 MP on the camera.
     static boolean completeJpeg(File source) throws IOException {
@@ -53,10 +60,10 @@ final class Receipt {
         } finally { in.close(); }
     }
 
-    static long write(File source, File raw, File temp) throws IOException {
+    static long write(File source, File raw, File temp, Roll.Format format) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         DataOutputStream data = new DataOutputStream(bytes);
-        data.writeInt(MAGIC);
+        data.writeInt(format == Roll.Format.SENSOR ? SENSOR : PORTRAIT);
         data.writeBoolean(raw != null);
         data.writeUTF(source.getParentFile().getName() + "/" + source.getName());
         data.writeLong(source.length());
@@ -77,7 +84,7 @@ final class Receipt {
         return crc.getValue();
     }
 
-    static File[] read(File record, File card) throws IOException {
+    static Receipt read(File record, File card) throws IOException {
         if (record.length() < 4 || record.length() > 128) throw new IOException("Invalid receipt");
         byte[] bytes = new byte[(int)record.length()];
         DataInputStream in = new DataInputStream(new FileInputStream(record));
@@ -85,7 +92,8 @@ final class Receipt {
         CRC32 crc = new CRC32();
         crc.update(bytes, 0, bytes.length - 4);
         DataInputStream data = new DataInputStream(new ByteArrayInputStream(bytes));
-        if (data.readInt() != MAGIC) throw new IOException("Unknown receipt");
+        int version = data.readInt();
+        if (version != PORTRAIT && version != SENSOR) throw new IOException("Unknown receipt");
         boolean pair = data.readBoolean();
         String name = data.readUTF();
         if (!name.matches("(?i)[0-9]{3}[a-z0-9_]{5}/[a-z0-9_]{8}[.](JPG|ARW)")
@@ -101,6 +109,6 @@ final class Receipt {
         }
         if (data.readInt() != (int)crc.getValue() || data.available() != 0)
             throw new IOException("Damaged receipt");
-        return sources;
+        return new Receipt(version == SENSOR ? Roll.Format.SENSOR : Roll.Format.FILM, sources);
     }
 }

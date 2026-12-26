@@ -46,7 +46,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         ticks = 0;
         controls = new Controls();
         deferred = getPreferences(MODE_PRIVATE).getBoolean("cropOnImport", true);
-        panel.windingDuringSave = false;
+        panel.advanced = panel.windingDuringSave = false;
         panel.reading = null;
         panel.meter = "";
         issued = checking = recoverEmpty = buttonOwned = false;
@@ -128,6 +128,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
     private void error(String message, Throwable cause) {
         Log.e("Roll67", message, cause);
+        panel.advanced = false;
         panel.problem = message;
         panel.windingDuringSave = false;
         panel.working = panel.live = panel.saving = false;
@@ -171,7 +172,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     }
 
     private void showWorkflow() {
-        panel.hint(deferred ? "Crop on import" : "Crop on camera");
+        panel.hint(deferred ? "↓   Crop on import" : "↓   Crop on camera");
     }
 
     private void display() { display(true); }
@@ -185,6 +186,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             redraw |= eye != panel.finder;
             if (eye != panel.finder || ticks == 0) panel.aspect = body.aspect(eye);
             panel.finder = eye;
+            if (eye) panel.advanced = false;
             if (!eye || !surface || panel.problem != null || recoverEmpty) {
                 panel.live = false;
                 panel.reading = null;
@@ -310,6 +312,33 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         }
         boolean busy = !resumed || panel.problem != null || panel.working || session == null || recoverEmpty;
         try {
+            boolean center = code == 232 || key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER;
+            boolean left = code == 105 || key == KeyEvent.KEYCODE_DPAD_LEFT;
+            boolean right = code == 106 || key == KeyEvent.KEYCODE_DPAD_RIGHT;
+            boolean settings = code == 108 || key == KeyEvent.KEYCODE_DPAD_DOWN;
+            if (panel.advanced) {
+                if (down && !repeat && !busy) {
+                    if (settings) panel.advanced = false;
+                    else if (left || right) panel.chooseImport = right;
+                    else if (center) {
+                        panel.advanced = false;
+                        if (getPreferences(MODE_PRIVATE).edit().putBoolean("cropOnImport", panel.chooseImport).commit()) {
+                            deferred = panel.chooseImport;
+                            showWorkflow();
+                        } else panel.hint("Setting unavailable");
+                    }
+                    panel.invalidate();
+                }
+                return true;
+            }
+            if (settings) {
+                if (!busy && !panel.finder && !controls.held() && down && !repeat) {
+                    panel.chooseImport = deferred;
+                    panel.advanced = true;
+                    panel.invalidate();
+                }
+                return true;
+            }
             if (code == 518 || key == KeyEvent.KEYCODE_CAMERA) {
                 if (down && !repeat && ((!busy && panel.roll.wind) || panel.windingDuringSave)) panel.blink();
                 boolean inspecting = body != null && body.magnifying();
@@ -333,20 +362,12 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 }
             } else if (code == 528 || code == 529) {
                 if (!busy && down && panel.live) body.adjust(code == 528);
-            } else if (code == 105 || code == 106 || key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                if (!busy && down && !repeat && !controls.held()) {
-                    boolean right = code == 106 || key == KeyEvent.KEYCODE_DPAD_RIGHT;
-                    if (panel.live && !body.magnifying()) {
-                        try { if (!body.bias(right)) panel.hint("LOCK"); }
-                        catch (RuntimeException refused) { panel.hint("LOCK"); }
-                        catch (LinkageError refused) { panel.hint("LOCK"); }
-                        ticks = 0;
-                    } else if (!panel.finder) {
-                        if (getPreferences(MODE_PRIVATE).edit().putBoolean("cropOnImport", right).commit()) {
-                            deferred = right;
-                            showWorkflow();
-                        } else panel.hint("Setting unavailable");
-                    }
+            } else if (left || right) {
+                if (!busy && down && !repeat && !controls.held() && panel.live && !body.magnifying()) {
+                    try { if (!body.bias(right)) panel.hint("LOCK"); }
+                    catch (RuntimeException refused) { panel.hint("LOCK"); }
+                    catch (LinkageError refused) { panel.hint("LOCK"); }
+                    ticks = 0;
                 }
             } else if (code == 103 || key == KeyEvent.KEYCODE_DPAD_UP) {
                 if (!busy && down && !repeat && panel.live && !controls.held() && !body.magnifying()) {
@@ -355,7 +376,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                     catch (LinkageError refused) { panel.hint("LOCK"); }
                     ticks = 0;
                 }
-            } else if (code == 232 || key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
+            } else if (center) {
                 if (panel.finder && panel.live && !busy && down && !repeat && !controls.held() && panel.roll.ready()) {
                     if (!body.toggleLoupe()) panel.loupeUnavailable();
                     display();

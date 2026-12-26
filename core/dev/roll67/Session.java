@@ -34,7 +34,7 @@ final class Session {
             if (state.until - clock.now() > Roll.REST + clockResolution)
                 throw new IOException("Check camera clock");
         }
-        if (state.ticket == 0) state.format = Roll.Format.FILM;
+        if (state.ticket == 0) state.format = Roll.Format.SENSOR;
         baseline = new Photos(card, rawOnly);
     }
 
@@ -66,7 +66,7 @@ final class Session {
         if (!state.ready()) return 0;
         File dir = target().getParentFile();
         if (!dir.isDirectory() && !dir.mkdir()) throw new IOException("Check card space");
-        if (frame("JPG").exists() || frame("ARW").exists() || frame("R67").exists())
+        if (frame("JPG").exists() || frame("ARW").exists() || frame("R67").exists() || frame("SRC").exists())
             throw new IOException("Frame already exists");
         Roll next = state.reserve(clock.day(), raw && !rawOnly, baseline.count(), baseline.hash);
         next.rawOnly = rawOnly;
@@ -107,7 +107,7 @@ final class Session {
             long crc = encode(source, raw, tmp);
             Roll next = state.prepared(id, tmp.length(), crc);
             if (state.pair) {
-                next.pairCrc = ArwCrop.write(raw, pairTmp);
+                next.pairCrc = ArwCrop.write(raw, pairTmp, state.format);
                 next.pairLength = pairTmp.length();
             }
             if (source.length() != bytes || (raw != null && raw.length() != rawBytes)) return false;
@@ -117,8 +117,16 @@ final class Session {
         if (!out.exists() && !tmp.exists()) encode(source, raw, tmp);
         publish(tmp, out, state.cropLength, state.cropCrc);
         if (state.pair) {
-            if (!second.exists() && !pairTmp.exists()) ArwCrop.write(raw, pairTmp);
+            if (!second.exists() && !pairTmp.exists()) ArwCrop.write(raw, pairTmp, state.format);
             publish(pairTmp, second, state.pairLength, state.pairCrc);
+        }
+        // Link on-camera crops to their exact originals for selective desktop backups.
+        if (!state.deferred && state.format == Roll.Format.SENSOR) {
+            File link = frame("SRC");
+            File note = new File(out.getParentFile(), "LINK.TMP");
+            long crc = Receipt.write(source, raw, note, state.format);
+            publish(note, link, note.length(), crc);
+            if (note.exists() && !note.delete()) throw new IOException("Check link temp");
         }
         persist(state.commit(id, clock.now()));
         if (state.rawOnly == rawOnly) baseline = after;
@@ -126,8 +134,8 @@ final class Session {
     }
 
     private long encode(File source, File raw, File tmp) throws IOException {
-        if (state.deferred) return Receipt.write(source, raw, tmp);
-        return state.rawOnly ? ArwCrop.write(source, tmp) : Crop.write(source, tmp, state.format);
+        if (state.deferred) return Receipt.write(source, raw, tmp, state.format);
+        return state.rawOnly ? ArwCrop.write(source, tmp, state.format) : Crop.write(source, tmp, state.format);
     }
 
     private static void publish(File tmp, File out, long length, long crc) throws IOException {

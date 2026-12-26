@@ -105,14 +105,17 @@ static int convert(struct job *j, unsigned a, unsigned b) {
     if (j->embedded) {
         if (j->thumb) {
             if (s->image_width != 160 || s->image_height != 120) return 0;
-            width = 84; height = 98; x = 38; y = 11;
+            if (a == 7) { width = 119; height = 102; x = 20; y = 9; }
+            else { width = 84; height = 98; x = 38; y = 11; }
         } else {
             if (s->image_width != 1616 || s->image_height != 1080) return 0;
-            width = 900; height = 1050; x = 361; y = 15;
+            if (a == 7) { width = 1204; height = 1032; x = 205; y = 24; }
+            else { width = 900; height = 1050; x = 361; y = 15; }
         }
     } else if (j->film && s->image_width == 6000) {
         // Same aperture as the 32-column-aligned ARW crop, minus the 12px sensor margin.
-        width = 3360; height = 3920; x = 1332; y = 40;
+        if (a == 7) { width = 4480; height = 3840; x = 756; y = 80; }
+        else { width = 3360; height = 3920; x = 1332; y = 40; }
     }
     s->out_color_space = JCS_YCbCr;
     jpeg_start_decompress(s);
@@ -188,7 +191,7 @@ JNIEXPORT jlong JNICALL Java_dev_roll67_Crop_encode(
 // Replace the two embedded JPEGs without moving Sony's offset-addressed metadata.
 // The sensor strip is handled separately and never enters a JPEG codec.
 JNIEXPORT jint JNICALL Java_dev_roll67_Crop_preview(
-    JNIEnv *env, jclass klass, jbyteArray header, jint offset, jint length, jboolean thumb) {
+    JNIEnv *env, jclass klass, jbyteArray header, jint offset, jint length, jboolean thumb, jboolean landscape) {
     (void)klass;
     if (length < 16 || offset < 0 || offset > (*env)->GetArrayLength(env, header) - length) return 0;
     struct job *j = calloc(1, sizeof(*j));
@@ -199,7 +202,7 @@ JNIEXPORT jint JNICALL Java_dev_roll67_Crop_preview(
     int result = 0;
     if (j->embedded) {
         (*env)->GetByteArrayRegion(env, header, offset, length, (jbyte *)j->embedded);
-        if (convert(j, 6, 7) && j->bytes <= j->length) {
+        if (convert(j, landscape ? 7 : 6, landscape ? 6 : 7) && j->bytes <= j->length) {
             result = (int)j->bytes;
             (*env)->SetByteArrayRegion(env, header, offset, result, (jbyte *)j->encoded);
         }

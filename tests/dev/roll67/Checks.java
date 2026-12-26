@@ -132,7 +132,7 @@ public final class Checks {
         s.cancelEmpty(stale);
         check(s.state().ready() && s.state().taken == 0, "failed capture");
         for (int n = 1; n <= 10; n++) {
-            check(s.state().format == Roll.Format.FILM, "6:7 only");
+            check(s.state().format.x == 7 && s.state().format.y == 6, "landscape sensor mask");
             long id = s.reserve(false);
             check(id > stale && s.reserve(false) == 0, "one ticket");
             check(!s.finish(stale) && s.state().ticket == id, "stale callback");
@@ -141,6 +141,8 @@ public final class Checks {
             if (n == 3) s = new Session(card, time);
             if (n == 5) time.day++;
             check(s.finish(id) && target.isFile(), "stored " + n);
+            File link = new File(target.getParentFile(), String.format(Locale.US, "F%02d.SRC", n));
+            check(Receipt.read(link, card).sources[0].equals(photo(card, n)), "selective backup " + n);
             check(!s.finish(id) && s.state().taken == n, "duplicate " + n);
             check(s.state().today(time.day) == (n < 5 ? n : n - 5), "local day " + n);
             s = new Session(card, time);
@@ -191,7 +193,7 @@ public final class Checks {
         check(s.finish(id) && raw.length() == 6048L * 4024 + 128, "RAW sidecar retained");
 
         File receipt = new File(card, "ROLL67/R0000002/F01.R67");
-        check(receipt.length() > 0 && receipt.length() < 128 && Receipt.read(receipt, card).length == 2, "pair deferred");
+        check(receipt.length() > 0 && receipt.length() < 128 && Receipt.read(receipt, card).sources.length == 2, "pair deferred");
         rf = new RandomAccessFile(raw, "rw");
         rf.seek(4096);
         rf.writeInt(2);
@@ -214,7 +216,7 @@ public final class Checks {
         s = new Session(card, time, 0, true);
         receipt = s.target();
         check(s.finish(id) && !s.finish(id) && receipt.getName().equals("F01.R67"), "deferred across restart");
-        check(Receipt.read(receipt, card)[0].equals(photo(card, 1)), "receipt links to original");
+        check(Receipt.read(receipt, card).sources[0].equals(photo(card, 1)), "receipt links to original");
         rf = new RandomAccessFile(receipt, "rw");
         rf.seek(4);
         rf.writeByte(1);
@@ -277,7 +279,7 @@ public final class Checks {
         File slot = new File(card, "ROLL67/STATE0.BIN");
         new FileOutputStream(slot).close();
         Roll surviving = new Session(card, time).state();
-        check(surviving.revision == 1 && surviving.format == Roll.Format.FILM, "upgrade idle legacy record");
+        check(surviving.revision == 1 && surviving.format == Roll.Format.SENSOR, "upgrade idle legacy record");
         new FileOutputStream(new File(card, "ROLL67/STATE1.BIN")).close();
         try { new Session(card, time); throw new AssertionError("silent reset"); }
         catch (IOException expected) { check(true, "corrupt records"); }

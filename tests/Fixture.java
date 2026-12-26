@@ -17,6 +17,7 @@ public class Fixture {
         } else {
             BufferedImage src = ImageIO.read(new File(root, "large.jpg"));
             verify(root, src, "FILM", 3360, 3920);
+            verify(root, src, "SENSOR", 4480, 3840);
             verify(root, src, "PORTRAIT", 3426, 3997);
             verify(root, src, "LANDSCAPE", 4662, 3996);
             verify(root, src, "SQUARE", 4000, 4000);
@@ -28,7 +29,7 @@ public class Fixture {
         if (out.getWidth() != w || out.getHeight() != h) throw new AssertionError(name + " bounds");
         long sum = 0, samples = 0;
         for (int y = 0; y < h; y += 7) for (int x = 0; x < w; x += 7) {
-            int a = src.getRGB((name.equals("FILM") ? 1332 : (6000 - w) / 2) + x, (4000 - h) / 2 + y);
+            int a = src.getRGB((name.equals("SENSOR") ? 756 : name.equals("FILM") ? 1332 : (6000 - w) / 2) + x, (4000 - h) / 2 + y);
             int b = out.getRGB(x, y);
             sum += Math.abs(((a >> 8) & 255) - ((b >> 8) & 255));
             samples++;

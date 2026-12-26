@@ -27,7 +27,7 @@ final class Panel extends View {
     String meter = "", problem, message;
     int seconds, turns;
     Meter reading;
-    boolean windingDuringSave;
+    boolean windingDuringSave, advanced, chooseImport;
     private String hint;
     private boolean finderHint;
     private long hintUntil;
@@ -105,6 +105,7 @@ final class Panel extends View {
             fit(c, "MENU to exit", w, 213, 18, SILVER);
         } else if (setup != null) settings(c, w);
         else if (roll == null) fit(c, "Reading roll", w, 176, 24, PAPER);
+        else if (advanced) cropSwitch(c, w);
         else back(c, w);
     }
 
@@ -138,7 +139,7 @@ final class Panel extends View {
     }
 
     private void finder(Canvas c, float w, float h) {
-        // Fit the same 3360 x 3920 window used by both encoders.
+        // Fit the same 4480 x 3840 window used by both encoders.
         float unit = Math.min(w / 6000, h / 4000);
         float height = ArwCrop.HEIGHT * unit;
         float left = w / 2 + (ArwCrop.X - 12 - 3000) * unit;
@@ -256,6 +257,38 @@ final class Panel extends View {
         sample.set(sx / 2, sy / 2, (sx + width) / 2, (sy + height) / 2);
         arc.set(dx, dy, dx + width, dy + height);
         c.drawBitmap(plate, sample, arc, pen);
+    }
+
+    // Only visible after pressing Down on the rear display. Left/right move the switch, OK saves.
+    private void cropSwitch(Canvas c, float w) {
+        float x = w / 2;
+        if (plate != null) {
+            arc.set(0, 0, w, 360);
+            sample.set(0, 0, plate.getWidth(), plate.getHeight() / 3);
+            pen.setColor(Color.WHITE);
+            c.drawBitmap(plate, sample, arc, pen);
+        }
+        pen.setTypeface(Typeface.MONOSPACE);
+        fit(c, "C R O P", w, 125, 14, SILVER);
+        text(c, "CAMERA", x - 74, 185, 17, chooseImport ? SILVER : AMBER, Paint.Align.RIGHT);
+        text(c, "IMPORT", x + 74, 185, 17, chooseImport ? AMBER : SILVER, Paint.Align.LEFT);
+        arc.set(x - 54, 165, x + 54, 196);
+        pen.setColor(0xff6a5b47);
+        c.drawRoundRect(arc, 8, 8, pen);
+        arc.inset(2, 2);
+        pen.setColor(0xff090907);
+        c.drawRoundRect(arc, 7, 7, pen);
+        float knob = x + (chooseImport ? 26 : -26);
+        arc.set(knob - 23, 168, knob + 23, 192);
+        pen.setColor(0xff524d43);
+        c.drawRoundRect(arc, 5, 5, pen);
+        pen.setColor(0xffaca28b);
+        c.drawRect(knob - 18, 168, knob + 18, 169, pen);
+        for (int i = -3; i <= 3; i++) {
+            pen.setColor(i == 0 ? AMBER : 0xff241f1a);
+            c.drawRect(knob + i * 5 - 1, 172, knob + i * 5 + 1, 189, pen);
+        }
+        fit(c, "←  →   Select     OK   Save     ↓   Cancel", w, 250, 14, SILVER);
     }
 
     private void back(Canvas c, float w) {

@@ -3,7 +3,7 @@ package dev.roll67;
 /** A transition always makes a new snapshot. Only a persisted snapshot may arm the shutter. */
 final class Roll implements Cloneable {
     enum Format {
-        LANDSCAPE(7, 6), PORTRAIT(6, 7), SQUARE(1, 1), FILM(6, 7);
+        LANDSCAPE(7, 6), PORTRAIT(6, 7), SQUARE(1, 1), FILM(6, 7), SENSOR(7, 6);
         final int x, y;
         Format(int x, int y) { this.x = x; this.y = y; }
         public String toString() { return x + ":" + y; }
@@ -19,8 +19,8 @@ final class Roll implements Cloneable {
     // Applied on reload only. Sony's RTC returns whole seconds.
     long uncertainty;
     long deadline() { return until == 0 ? 0 : until + uncertainty; }
-    // Preserve the first three ordinals for interrupted shots from 0.1.0.
-    Format format = Format.FILM;
+    // Preserve the legacy ordinals for interrupted shots through 0.3.0.
+    Format format = Format.SENSOR;
     // A ticket spans the shutter request, Sony's save and publication of our JPEG.
     long ticket;
     int shotDay, beforeCount;
@@ -55,7 +55,7 @@ final class Roll implements Cloneable {
     Roll abort(long id) {
         if (id == 0 || id != ticket || cropLength != 0) return this;
         Roll r = next();
-        r.format = Format.FILM;
+        r.format = Format.SENSOR;
         r.ticket = 0;
         r.deferred = r.pair = false;
         return r;
@@ -76,7 +76,7 @@ final class Roll implements Cloneable {
         r.pairLength = r.pairCrc = 0;
         r.deferred = r.pair = false;
         r.taken++;
-        r.format = Format.FILM;
+        r.format = Format.SENSOR;
         r.wind = true;
         r.daily = today(shotDay) + 1;
         r.day = shotDay;

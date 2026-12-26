@@ -18,8 +18,8 @@ def convert(source: Path, target: Path):
         taken = tags[306].value if 306 in tags else None
     with rawpy.imread(str(source)) as raw:
         pixels = raw.raw_image.copy()
-        if pixels.shape != (3920, 3360) or not np.array_equal(raw.raw_pattern, [[0, 1], [3, 2]]):
-            raise ValueError("Expected a cropped 3360 × 3920 RGGB mosaic")
+        if pixels.shape not in ((3920, 3360), (3840, 4480)) or not np.array_equal(raw.raw_pattern, [[0, 1], [3, 2]]):
+            raise ValueError("Expected a Roll67 RGGB mosaic")
         black = tuple(raw.black_level_per_channel[i] for i in (0, 1, 3, 2))
         white = raw.white_level
         matrix = tuple(v for x in raw.rgb_xyz_matrix[:3].flat for v in (round(float(x) * 10000), 10000))
@@ -43,7 +43,7 @@ def convert(source: Path, target: Path):
         (50714, "H", 4, black, False),
         (50717, "I", 1, white, False),
         (50719, "I", 2, (0, 0), False),
-        (50720, "I", 2, (3360, 3920), False),
+        (50720, "I", 2, (pixels.shape[1], pixels.shape[0]), False),
         (50721, "2i", 9, matrix, False),
         (50728, "2I", 3, neutral, False),
         (50778, "H", 1, 21, False),
@@ -67,5 +67,8 @@ def convert(source: Path, target: Path):
 if __name__ == "__main__":
     root = Path(sys.argv[1]).resolve(strict=True)
     for source in sorted(root.glob("R[0-9][0-9][0-9][0-9][0-9][0-9][0-9]/F[0-9][0-9].ARW")):
-        if not source.is_symlink() and not source.parent.is_symlink():
-            convert(source, source.with_suffix(".DNG"))
+        if source.is_symlink() or source.parent.is_symlink():
+            continue
+        if "--missing" in sys.argv and source.with_suffix(".DNG").is_file():
+            continue
+        convert(source, source.with_suffix(".DNG"))

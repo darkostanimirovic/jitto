@@ -28,12 +28,12 @@ public final class ArwChecks {
         long elapsed = System.nanoTime() - start;
         long bytes = target.length();
         if (later) {
-            if (bytes >= 128 || Receipt.read(target, card).length != (rawOnly ? 1 : 2))
+            if (bytes >= 128 || Receipt.read(target, card).sources.length != (rawOnly ? 1 : 2))
                 throw new AssertionError("invalid receipt");
         } else {
             File second = new File(parent, "F01.ARW");
             if (!rawOnly) bytes += second.length();
-            if (!second.isFile() || second.length() != Raw.strip(arw) + 3360 * 3920)
+            if (!second.isFile() || second.length() != Raw.strip(arw) + 4480 * 3840)
                 throw new AssertionError("missing raw");
             if (!rawOnly) {
                 // Simulate power loss after JPEG rename, before RAW publication.
@@ -74,16 +74,16 @@ public final class ArwChecks {
                 throw new AssertionError("commit once");
             long ms = (System.nanoTime() - start) / 1000000;
             long strip = Raw.strip(input);
-            if (target.length() != strip + 3360L * 3920 || Crop.checksum(input) != original)
+            if (target.length() != strip + 4480L * 3840 || Crop.checksum(input) != original)
                 throw new AssertionError("unexpected RAW size or changed original");
             RandomAccessFile src = new RandomAccessFile(input, "r");
             RandomAccessFile dst = new RandomAccessFile(target, "r");
-            byte[] rows = new byte[6048], expected = new byte[3360], actual = new byte[3360];
-            src.seek(strip + 52 * 6048);
+            byte[] rows = new byte[6048], expected = new byte[4480], actual = new byte[4480];
+            src.seek(strip + 92 * 6048);
             dst.seek(strip);
-            for (int y = 0; y < 3920; y++) {
+            for (int y = 0; y < 3840; y++) {
                 src.readFully(rows);
-                System.arraycopy(rows, 1344, expected, 0, 3360);
+                System.arraycopy(rows, 768, expected, 0, 4480);
                 dst.readFully(actual);
                 if (!Arrays.equals(expected, actual)) throw new AssertionError("sensor strip row " + y);
             }

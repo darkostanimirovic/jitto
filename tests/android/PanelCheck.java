@@ -22,6 +22,9 @@ public class PanelCheck extends Instrumentation {
                     r.number = 4;
                     p.roll = r;
                     render(p, "empty");
+                    p.advanced = p.chooseImport = true;
+                    render(p, "advanced");
+                    p.advanced = false;
                     r.taken = 6;
                     r.wind = true;
                     p.turns = 0;
@@ -110,20 +113,20 @@ public class PanelCheck extends Instrumentation {
             int[] after = new int[before.length];
             b.getPixels(after, 0, 140, 250, 170, 140, 140);
             if (!java.util.Arrays.equals(before, after)) throw new IOException("center covered");
-            if (!p.loupe && Color.red(b.getPixel(570, 153)) < 140) throw new IOException("missing HI");
+            if (!p.loupe && Color.red(b.getPixel(598, 153)) < 140) throw new IOException("missing HI");
             // Ignore the engraved marks in the black surround when measuring the aperture.
             int n = 0;
             for (int x = 0; x < width; x++)
                 if (Color.green(b.getPixel(x, 100)) - Color.red(b.getPixel(x, 100)) > 8) n++;
-            if (Math.abs(n - width * 3360.0 / 6000) > 2)
+            if (Math.abs(n - width * 4480.0 / 6000) > 2)
                 throw new IOException("finder width " + n);
-            if (b.getPixel(132, 240) == Color.BLACK) throw new IOException("missing index");
-            if (p.loupe && b.getPixel(82, 240) == Color.BLACK) throw new IOException("missing loupe");
+            if (b.getPixel(72, 240) == Color.BLACK) throw new IOException("missing index");
+            if (p.loupe && b.getPixel(51, 240) == Color.BLACK) throw new IOException("missing loupe");
         }
         FileOutputStream out = new FileOutputStream(new File(Environment.getExternalStorageDirectory(), name + ".png"));
         try { b.compress(Bitmap.CompressFormat.PNG, 100, out); } finally { out.close(); }
         int position = -1;
-        if (!p.finder && p.roll != null) {
+        if (!p.finder && p.roll != null && !p.advanced) {
             for (int i = 0; i < 10; i++) {
                 int x = Math.round(241 + i * 31.8f);
                 int sample = b.getPixel(x, 223);

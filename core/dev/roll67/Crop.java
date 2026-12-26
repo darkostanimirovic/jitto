@@ -7,10 +7,11 @@ final class Crop {
     static { System.loadLibrary("roll67"); }
     static void checkLibrary() { /* Force library loading before the shutter is available. */ }
     private static native long encode(String source, String temporary, int x, int y, boolean film);
-    static native int preview(byte[] header, int offset, int length, boolean thumb);
+    static native int preview(byte[] header, int offset, int length, boolean thumb, boolean landscape);
 
     static long write(File jpeg, File tmp, Roll.Format format) throws IOException {
-        long crc = encode(jpeg.getPath(), tmp.getPath(), format.x, format.y, format == Roll.Format.FILM);
+        long crc = encode(jpeg.getPath(), tmp.getPath(), format.x, format.y,
+                format == Roll.Format.FILM || format == Roll.Format.SENSOR);
         if (crc < 0) throw new IOException("Check JPEG and free space");
         flush(tmp);
         RandomAccessFile out = new RandomAccessFile(tmp, "r");
