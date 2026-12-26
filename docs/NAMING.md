@@ -1,6 +1,8 @@
-# A name for the camera and Mac apps
+# Jitto Camera and Jitto Lab
 
-**Nodoka, Mabuta and Jitto** are candidates. The installed names are still Roll67 and Roll67 Importer.
+The camera and Mac companion share the name **Jitto**. In Japanese, [じっと見る](https://www2.ninjal.ac.jp/Onomatope/50_on/jitto.html) means to look intently. The installed versions still use Roll67 and Roll67 Importer. See the [identity studies](identity/README.md) for the proposed logo and app icons.
+
+## Naming brief
 
 A photographer waits for someone to step into a patch of light. When it happens, the shutter needs to be quick. Look down to check the picture and you might miss the person's expression as they turn.
 
@@ -8,7 +10,7 @@ The photographer should be able to make that decision in the finder and keep wat
 
 We retired [Odoka](https://github.com/darkostanimirovic/roll67/blob/b190753f754e1d7ade8ee0e921432c08f5633336/docs/NAMING.md). Its suggestion of doing something roughly was exactly the habit the photographer wanted to change. The appealing part was how it sounded.
 
-## Three names to try aloud
+## Finalists considered
 
 ### Nodoka · のどか · no-do-ka
 
@@ -44,7 +46,7 @@ Two independent AI reviewers screened mixed lists without pitches. A third reade
 
 A web search and a sample of up to 50 Mac and mobile titles per name and storefront in the US and Japanese Apple catalogs on 26 December 2026 found no photography app with the exact name of any of the three finalists. Nearby candidates already included [Hitokoma](https://apps.apple.com/us/app/hitokoma-family-photo-frame/id6780748272) and [KoroAI Camera](https://play.google.com/store/apps/details?id=ke.co.neta.koroai.camera). Domain and trademark availability remain open.
 
-## Before a rename
+## Outstanding checks
 
 Show the names in a different order to each photographer. Ask what kind of product each suggests before explaining it. Ask a Japanese speaker which sounds natural in everyday use. Try “Open ___ on the Mac” over the phone and see what the listener types. Check which name they remember the next day.
 

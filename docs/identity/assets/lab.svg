@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img"><title>Jitto Lab</title>
+<defs>
+<linearGradient id="ink" x1="75%" y1="0%" x2="34%" y2="100%"><stop stop-color="#ffb451"/><stop offset=".56" stop-color="#ff893e"/><stop offset="1" stop-color="#fa5820"/></linearGradient>
+<filter id="tooth" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="1.23" numOctaves="3" seed="67"/>
+<feColorMatrix type="matrix" values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 0 0.13" result="grain"/>
+<feComposite in="grain" in2="SourceGraphic" operator="in"/>
+<feBlend in="SourceGraphic" mode="soft-light"/>
+</filter>
+</defs>
+<rect filter="url(#tooth)" width="256" height="256" rx="54" fill="url(#ink)"/>
+<g transform="translate(128 128)"><path fill="#11110f" fill-rule="evenodd" d="M-68 0a84 84 0 0 1 168 0Z M68 0a84 84 0 0 1 -168 0Z M-41 0a41 41 0 1 0 82 0a41 41 0 1 0 -82 0Z"/></g>
+</svg>

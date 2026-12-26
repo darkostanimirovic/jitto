@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" role="img"><title>Jitto Camera</title>
+<defs><linearGradient id="amber" x1="48%" x2="50%" y1="0%" y2="100%"><stop stop-color="#ffcf88"/><stop offset=".55" stop-color="#ff893e"/><stop offset="1" stop-color="#fc591f"/></linearGradient></defs>
+<rect width="16" height="16" rx="3" fill="#11110f"/>
+<g fill="url(#amber)"><path transform="translate(8 7.5)" fill-rule="evenodd" d="M-4 -0.5a5 5 0 0 1 10 0Z M4 0.5a5 5 0 0 1 -10 0Z"/></g>
+</svg>

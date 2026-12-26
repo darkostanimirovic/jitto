@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="732" height="176" viewBox="0 0 732 176" role="img"><title>Jitto</title>
+<g fill="#11110f">
+<path transform="translate(96 88)" d="M-64 -6a80 80 0 0 1 160 0Z M64 6a80 80 0 0 1 -160 0Z"/>
+<path d="M324 13H361V108C361 145 338 165 303 165S245 144 245 109H281C281 125 289 132 303 132S324 124 324 108Z"/>
+<circle cx="400" cy="22" r="19"/><path d="M382.5 53H417.5V162H382.5Z"/>
+<path transform="translate(433 0)" d="M19 20H54V53H80V81H54V117Q54 133 70 133H80V162H58Q19 162 19 124V81H0V53H19Z"/>
+<path transform="translate(523 0)" d="M19 20H54V53H80V81H54V117Q54 133 70 133H80V162H58Q19 162 19 124V81H0V53H19Z"/>
+<path transform="translate(673 107.5)" fill-rule="evenodd" d="M-57.5 0a57.5 57.5 0 1 0 115 0a57.5 57.5 0 1 0 -115 0Z M-26 0a26 26 0 1 0 52 0a26 26 0 1 0 -52 0Z"/>
+</g>
+</svg>

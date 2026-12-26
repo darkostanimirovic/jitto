@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img"><title>Jitto Camera</title>
+<defs>
+<linearGradient id="ink" x1="42%" y1="0%" x2="55%" y2="100%"><stop stop-color="#ffdaa0"/><stop offset=".56" stop-color="#ff893d"/><stop offset="1" stop-color="#fb531e"/></linearGradient>
+<filter id="tooth" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="1.23" numOctaves="3" seed="67"/>
+<feColorMatrix type="matrix" values="0 0 0 1 0  0 0 0 1 0  0 0 0 1 0  0 0 0 0 0.13" result="grain"/>
+<feComposite in="grain" in2="SourceGraphic" operator="in"/>
+<feBlend in="SourceGraphic" mode="soft-light"/>
+</filter>
+</defs>
+<rect width="256" height="256" rx="54" fill="#11110f"/>
+<g transform="translate(128 128)"><path filter="url(#tooth)" fill="url(#ink)" fill-rule="evenodd" d="M-64 -6a80 80 0 0 1 160 0Z M64 6a80 80 0 0 1 -160 0Z"/></g>
+</svg>

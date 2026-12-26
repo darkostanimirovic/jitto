@@ -88,4 +88,4 @@ The RAW crop copies complete compressed sensor blocks and replaces both embedded
 
 Keep the same card inserted throughout the roll and cooldown. After a battery change, reopen Roll67 with the same card before taking other photos. Wait for the access light to go out before powering off. Changing or formatting the card changes the roll history.
 
-Read the [contributor guide](CONTRIBUTING.md) and [naming study](docs/NAMING.md). See [build and test instructions](docs/ENGINEERING.md#build-on-ubuntu-x86-64). This software is based in part on the work of the Independent JPEG Group.
+Read the [contributor guide](CONTRIBUTING.md) and [naming study](docs/NAMING.md). Explore [Jitto Camera and Jitto Lab artwork](docs/identity/README.md). See [build and test instructions](docs/ENGINEERING.md#build-on-ubuntu-x86-64). This software is based in part on the work of the Independent JPEG Group.
