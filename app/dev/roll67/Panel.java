@@ -111,7 +111,7 @@ final class Panel extends View {
         if (setup.unknown) fit(c, setup.frame.readout(), w, 236, 16, SILVER);
         if (applyFailed) fit(c, "Use the Sony menu to change settings", w, 280, 19, AMBER);
         else if (setup.canApply()) fit(c, "Center  ·  Apply for this session", w, 280, 20, PAPER);
-        fit(c, "MENU  ·  Exit Roll67", w, 315, 17, SILVER);
+        fit(c, "MENU  ·  Exit Jitto Camera", w, 315, 17, SILVER);
     }
 
     private void lamp(Canvas c, float x, float y) {

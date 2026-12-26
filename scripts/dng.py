@@ -23,7 +23,7 @@ def encode(source: Path, temp: Path):
     with rawpy.imread(str(source)) as raw:
         pixels = raw.raw_image
         if pixels.shape not in ((3920, 3360), (3840, 4480)) or not np.array_equal(raw.raw_pattern, [[0, 1], [3, 2]]):
-            raise ValueError("Expected a Roll67 RGGB mosaic")
+            raise ValueError("Expected a cropped Jitto Camera RGGB mosaic")
         black = tuple(raw.black_level_per_channel[i] for i in (0, 1, 3, 2))
         white = raw.white_level
         matrix = tuple(v for x in raw.rgb_xyz_matrix[:3].flat for v in (round(float(x) * 10000), 10000))

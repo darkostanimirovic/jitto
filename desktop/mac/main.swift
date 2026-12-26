@@ -1,14 +1,26 @@
 import AppKit
 import SwiftUI
 
+enum LabMark {
+    static let image: NSImage = {
+        let icon = NSImage(named: "LabTemplate")
+            ?? NSImage(systemSymbolName: "circle.tophalf.filled", accessibilityDescription: "Jitto Lab")
+            ?? NSWorkspace.shared.icon(forFile: Bundle.main.bundlePath)
+        icon.isTemplate = true
+        icon.size = NSSize(width: 20, height: 20)
+        icon.accessibilityDescription = "Jitto Lab"
+        return icon
+    }()
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private let library = Library()
-    private let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    private let status = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let panel = NSPopover()
 
     func applicationDidFinishLaunching(_ note: Notification) {
         guard let button = status.button else { NSApp.terminate(nil); return }
-        button.title = " 67"
+        button.setAccessibilityLabel("Jitto Lab")
         button.target = self
         button.action = #selector(toggle)
         panel.behavior = .transient
@@ -32,9 +44,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     }
 
     func displayStatus() {
-        let icon = library.busy ? "arrow.down.circle" : library.failed ? "exclamationmark.triangle" : "camera.aperture"
-        status.button?.image = NSImage(systemSymbolName: icon, accessibilityDescription: "Roll67")
-        status.button?.toolTip = library.message
+        let symbol = library.busy ? "arrow.down.circle" : library.failed ? "exclamationmark.triangle" : nil
+        status.button?.image = symbol.flatMap {
+            NSImage(systemSymbolName: $0, accessibilityDescription: library.message)
+        } ?? LabMark.image
+        status.button?.toolTip = "Jitto Lab · " + library.message
     }
 
     @objc private func toggle() {

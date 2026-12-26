@@ -1,6 +1,6 @@
 # Jitto Camera and Jitto Lab
 
-The camera and Mac companion share the name **Jitto**. In Japanese, [じっと見る](https://www2.ninjal.ac.jp/Onomatope/50_on/jitto.html) means to look intently. The installed versions still use Roll67 and Roll67 Importer. See the [identity studies](identity/README.md) for the approved logo and app icons.
+The camera and Mac companion share the name **Jitto**. In Japanese, [じっと見る](https://www2.ninjal.ac.jp/Onomatope/50_on/jitto.html) means to look intently. See the [identity studies](identity/README.md) for the approved logo and app icons.
 
 ## Naming brief
 
@@ -8,7 +8,7 @@ A photographer waits for someone to step into a patch of light. When it happens,
 
 The photographer should be able to make that decision in the finder and keep watching. The rear display shows the roll. The first look at the pictures comes when the card mounts on the Mac, where a small companion handles import, adjustments and saving.
 
-We retired [Odoka](https://github.com/darkostanimirovic/roll67/blob/b190753f754e1d7ade8ee0e921432c08f5633336/docs/NAMING.md). Its suggestion of doing something roughly was exactly the habit the photographer wanted to change. The appealing part was how it sounded.
+We retired [Odoka](https://github.com/darkostanimirovic/jitto/blob/b190753f754e1d7ade8ee0e921432c08f5633336/docs/NAMING.md). Its suggestion of doing something roughly was exactly the habit the photographer wanted to change. The appealing part was how it sounded.
 
 ## Finalists considered
 

@@ -27,7 +27,7 @@ At 16 pixels, the circle is 10 pixels wide. The two-pixel shift preserves the 20
 
 ![App icons at 16, 24, 32 and 48 pixels. Enlarged 16 px icons and menu bar templates on light and dark backgrounds.](silver/small.png)
 
-Browser checks covered both icons from 16 through 1024 pixels and the template opacity at four sizes. The installed apps are unchanged. Check the launcher, Dock and menu bar on the devices before shipping the artwork.
+Browser checks covered both icons from 16 through 1024 pixels and the template opacity at four sizes. Jitto Camera uses the 96 px launcher asset. Jitto Lab builds its icon from the aligned disc and uses the two-tone template for its menu bar item.
 
 ## Earlier studies
 

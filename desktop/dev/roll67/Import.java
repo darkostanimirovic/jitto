@@ -85,7 +85,7 @@ public final class Import {
 
     private void card(Path root) throws IOException {
         Path rolls = root.resolve("ROLL67");
-        if (!Files.isDirectory(rolls, NOFOLLOW_LINKS)) throw new IOException("Expected a Roll67 folder");
+        if (!Files.isDirectory(rolls, NOFOLLOW_LINKS)) throw new IOException("Expected a ROLL67 folder");
         try (DirectoryStream<Path> folders = Files.newDirectoryStream(rolls)) {
             for (Path dir : folders) {
                 Path roll = dir.getFileName();
@@ -117,7 +117,7 @@ public final class Import {
         }
         System.out.printf("%d saved, %d identical, %d failed%n", store.added, store.identical, failed);
         if (failed != 0) throw new IOException("Some frames could not be imported");
-        if (store.added + store.identical == 0) throw new IOException("No Roll67 frames found");
+        if (store.added + store.identical == 0) throw new IOException("No Jitto Camera frames found");
     }
 
     public static void main(String[] args) throws IOException {

@@ -1,9 +1,9 @@
 import SwiftUI
 
 enum Finish {
-    static let paper = Color(red: 0.96, green: 0.93, blue: 0.85)
-    static let steel = Color(red: 0.74, green: 0.73, blue: 0.69)
-    static let brass = Color(red: 0.99, green: 0.71, blue: 0.35)
+    static let paper = Color(red: 0.98, green: 0.976, blue: 0.945)
+    static let steel = Color(red: 0.73, green: 0.75, blue: 0.76)
+    static let silver = Color(red: 0.87, green: 0.89, blue: 0.9)
     static let enamel = Color(white: 0.075)
     static let texture: NSImage? = {
         guard let url = Bundle.main.url(forResource: "back", withExtension: "png"),
@@ -25,7 +25,7 @@ struct TactileButton: ButtonStyle {
         configuration.label
             .foregroundStyle(light ? Color.black : hover ? Finish.paper : Finish.steel)
             .background {
-                let base = light ? Finish.brass : Color.white.opacity(hover ? 0.14 : 0.045)
+                let base = light ? Finish.silver : Color.white.opacity(hover ? 0.14 : 0.045)
                 RoundedRectangle(cornerRadius: 7)
                     .fill(LinearGradient(colors: [base, base.opacity(0.79)], startPoint: .top, endPoint: .bottom))
                     .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(.white.opacity(0.11)))
@@ -68,7 +68,7 @@ struct FilmBack: View {
         }
         .foregroundStyle(Finish.paper)
         .preferredColorScheme(.dark)
-        .tint(Finish.brass)
+        .tint(Finish.silver)
         .onExitCommand {
             if settings { settings = false } else { NSApp.keyWindow?.performClose(nil) }
         }
@@ -81,8 +81,9 @@ struct FilmBack: View {
                 Text("Import settings").font(.system(size: 17, weight: .semibold))
                 Spacer()
             } else {
-                Image(systemName: "camera.aperture").font(.system(size: 19)).foregroundStyle(Finish.brass)
-                Text("Roll67").font(.system(size: 19, weight: .semibold)).tracking(-0.55)
+                Image(nsImage: LabMark.image).resizable().frame(width: 28, height: 28)
+                    .accessibilityHidden(true)
+                Text("Jitto Lab").font(.system(size: 19, weight: .bold)).tracking(-0.55)
                 Spacer()
                 if let frame = sheet.frame {
                     icon("slider.horizontal.3", "Develop frame") { DevelopWindow.show(frame) }
@@ -97,7 +98,7 @@ struct FilmBack: View {
                 Divider()
                 Button("Show Last Import Log", action: library.showLog)
                     .disabled(!FileManager.default.fileExists(atPath: library.log.path))
-                Button("Quit Roll67 Importer") { NSApp.terminate(nil) }
+                Button("Quit Jitto Lab") { NSApp.terminate(nil) }
                     .disabled(library.busy).keyboardShortcut("q")
             } label: {
                 Image(systemName: "ellipsis").frame(width: 28, height: 28)
@@ -119,7 +120,7 @@ struct FilmBack: View {
     private var footer: some View {
         HStack(spacing: 10) {
             Circle()
-                .fill(library.failed ? Color.orange : library.busy ? Finish.brass : Finish.steel.opacity(0.65))
+                .fill(library.failed ? Color.orange : library.busy ? Finish.silver : Finish.steel.opacity(0.65))
                 .frame(width: 7, height: 7)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
@@ -155,7 +156,7 @@ private struct Preferences: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
-                Image(systemName: "folder").font(.title2).foregroundStyle(Finish.brass)
+                Image(systemName: "folder").font(.title2).foregroundStyle(Finish.silver)
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Photo folder").fontWeight(.medium)
                     Text(library.destinationLabel).font(.callout).lineLimit(1)
@@ -167,7 +168,7 @@ private struct Preferences: View {
             }
             Divider()
             toggle("Import automatically", $library.auto)
-            Text("Connect via Mass Storage or use a card reader. Only Roll67 frames are imported.")
+            Text("Connect via Mass Storage or use a card reader. Only Jitto Camera frames are imported.")
                 .fixedSize(horizontal: false, vertical: true).foregroundStyle(Finish.steel).font(.callout)
             Divider()
             VStack(alignment: .leading, spacing: 8) {
@@ -182,7 +183,7 @@ private struct Preferences: View {
             toggle("Back up full Sony originals", $library.originals)
             VStack(alignment: .leading, spacing: 4) {
                 let mb = library.raw.megabytes + (library.originals ? 25 : 0)
-                Text("About \(mb) MB per RAW shot").fontWeight(.medium).foregroundStyle(Finish.brass)
+                Text("About \(mb) MB per RAW shot").fontWeight(.medium).foregroundStyle(Finish.silver)
                 Text("JPEG crops are always kept. Existing files and the card stay unchanged.")
                     .font(.callout).foregroundStyle(Finish.steel).fixedSize(horizontal: false, vertical: true)
             }

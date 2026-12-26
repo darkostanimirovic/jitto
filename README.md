@@ -1,91 +1,57 @@
-# Roll67
-
-A **7:6 landscape / 6:7 portrait** finder and a ten-frame roll for the Sony α6300 (ILCE-6300). Compose through the finder. Lower the camera to see the film back. Turn the top dial 12 clicks clockwise between shots. After frame ten, wait two minutes before winding the next roll.
-
-**[Signed 0.4.2 APK](https://github.com/darkostanimirovic/roll67/releases/download/v0.4.2/Roll67-0.4.2.apk)** · [Ubuntu installation](docs/INSTALL.md) · [Import photos](docs/IMPORT.md) · [Acceptance test](docs/INSTALL.md#one-roll-acceptance-test) · [Engineering notes](docs/ENGINEERING.md)
-
-**Experimental.** An A6300 on firmware 1.00 accepted the signed 0.4.2 update from 0.4.1. The shorter wind and the self-timer still need a physical test. Test the controls, metering, framing and save timing before relying on it. PlayMemories apps use undocumented interfaces. Back up your card.
-
-<p>
-  <img src="docs/ready.png" alt="Six amber lamps, ready" width="48%">
-  <img src="docs/process.png" alt="A small red lamp shows the write is in progress. Double arrows and the brass pointer show the winding state." width="48%">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/identity/silver/jitto-light.svg">
+    <img src="docs/identity/silver/jitto.svg" width="210" alt="Jitto">
+  </picture>
 </p>
 
-## Shooting
-
-Use **FINDER/MONITOR → Auto**, **Single Shooting**, **3:2**, **L (24M)**, **sRGB** and **Auto Review → Off**. Choose RAW, RAW & JPEG or JPEG. Start in A with Auto ISO. Set the local clock. Open **MENU → Application → Application List → Roll67**.
-
-For recognized sizes and ratios the setup screen offers temporary changes. Press center to try them. If Sony declines, use **MENU → Camera Settings**. Roll67 keeps your chosen Quality and tries to restore temporary changes on normal exit.
-
-| Control | Action |
-| --- | --- |
-| Rear screen, press Up | Switch the three-second self-timer on or off. An amber clock means on. |
-| During the countdown, press OK | Cancel this shot. The timer stays enabled for the next press. |
-| Rear screen, press Down | Open the crop switch. Left selects **Camera**, Right selects **Import** (default). Press OK to save or Down to cancel. |
-| Finder, half-press / full press | Focus, then request one exposure. Release before winding. |
-| Top-right dial | Wind 12 clockwise clicks. A reverse click resets a partial wind. You may start while the processing lamp is on. |
-| Finder, press Left / Right | In P, A or S, request one camera step darker / brighter. In M, adjust aperture. |
-| Finder, turn rear wheel | Adjust aperture in A or shutter speed in S and M. |
-| Finder, press Up | Toggle Sony center spot metering and the previous pattern if supported. If the session started in spot, toggle with multi. |
-| Finder, center / OK | Toggle the native center loupe when armed. OK or half-press returns to the full image. A crossed loupe indicates a failed request. |
-| MENU or Delete | Exit to Sony's normal interface. |
-
-One rectangular lamp lights for each verified exposure. **▶▶** asks for winding. A blocked shutter press flashes the icon. The small round processing lamp goes out when the save finishes. Both saving and winding must finish before the next shutter press. Extra turns cannot wind two frames. Partial winding clears on exit. The tenth save starts a 120-second cooldown. Only fresh clicks after the countdown can load a new roll.
-
-<p>
-  <img src="docs/FILM.png" width="48%" alt="7:6 finder with a brightness needle and a highlight warning">
-  <img src="docs/saving.png" width="48%" alt="One processing lamp on black">
+<p align="center">
+  <strong>Ten frames at a time on the Sony α6300. A small darkroom on your Mac.</strong>
 </p>
 
-Hold the camera level for 7:6 and upright for 6:7. The mask turns with the body. Files keep Sony’s orientation tag. An editor that honors it displays upright shots at 3840 × 4480. An editor that ignores it needs a 90° rotation.
-
-The grid is an emulator test scene. The center of the finder is clear. The bottom reading gives shutter, aperture, ISO, exposure compensation (or M), spot status when active, and the number of completed frames. **−0.7 EV** asks Sony for about two thirds of a stop less exposure than its automatic reading. **LOCK** means the control was refused or is at its limit.
-
-The brass needle follows the median brightness of Sony's live preview. **HI** warns of values near white and **LO** near black. Try Left in A to protect bright detail. **Y —** means no recent brightness data. **SPOT** changes Sony's metering at the center. The needle and warnings still use the whole preview, including areas outside the mask. Picture style and live-view effects influence the reading. A warning cannot establish RAW clipping.
-
-## Tripod shooting
-
-With the rear panel active, press **Up** once. A small clock and **3s** appear above the lamps and in the black finder margin. The switch starts off and remembers your last choice. Leave Sony drive mode on **Single Shooting**.
-
-Compose through the finder, focus and press the shutter fully. Release it and step away. The clock counts **3 → 2 → 1** before Roll67 requests one exposure. The selected shutter speed still controls how long the exposure lasts. Press **OK** during the countdown to cancel. **MENU** cancels and exits. Only a successful save lights the next lamp. Press **Up** on the rear panel again for immediate shooting.
-
-<p>
-  <img src="docs/timer.png" alt="Rear film back with the three-second timer enabled" width="48%">
-  <img src="docs/timer-finder.png" alt="Amber timer in the right finder margin" width="48%">
+<p align="center">
+  <a href="docs/INSTALL.md">Install Jitto Camera</a> &nbsp;·&nbsp;
+  <a href="docs/IMPORT.md#build-the-mac-app">Set up Jitto Lab</a> &nbsp;·&nbsp;
+  <a href="docs/GUIDE.md">Field guide</a>
 </p>
 
-## Mac menu bar
-
-[Build Roll67 Importer](docs/IMPORT.md#build-the-mac-app) from this repository. Connect the camera in **Mass Storage** mode or insert a card. It imports only Roll67 exposures. Click **67** in the menu bar and pick a frame with the arrows or amber lamps. The gear opens folder, automatic import and storage settings.
-
-<p>
-  <img src="docs/mac-frames.png" alt="Recent frames on the Mac with seven amber lamps" width="44%">
-  <img src="docs/mac-settings.png" alt="RAW choices, full original backup and per-frame storage" width="44%">
+<p align="center">
+  <img src="docs/finder.png" width="42%" alt="Rooftops framed in the 7×6 finder, with exposure and frame count in the black margin">
+  <img src="docs/ready.png" width="56%" alt="The rear screen shows six lit frame indicators on a black leather back">
 </p>
 
-Click a photograph to **Develop** it. Pick a [film stock](docs/FILM.md), adjust exposure, warmth, highlights, shadows and local contrast, then **Save JPEG** (⌘S). The full-size rendering appears beside the imported crop. Mac 0.4.1 [remembers adjustments](docs/IMPORT.md#reopen-an-edit) even if you close without making a JPEG. The default RAW workflow keeps the full Sony ARW and a cropped DNG. Use the DNG in another editor at any time. [Storage options and editing](docs/IMPORT.md#mac-menu-bar).
+I made Jitto for a walk through Japan. With a digital camera I kept catching myself taking a quick picture, looking down at the screen and moving on. With a 6×7, I’d spend that time deciding where to stand. I wanted some of that feeling back.
 
-<img src="docs/mac-develop.png" alt="Develop with Portra 400, Structure and Save JPEG" width="90%">
+## <img src="docs/identity/silver/camera-96.png" width="34" alt="" align="absmiddle"> Jitto Camera
 
-The Mac screenshots use the public [A6300 test image 979](docs/ENGINEERING.md#validation-for-042) and a disposable library.
+Lift the camera to your eye. The frame is nearly square, a little wider than it is tall. Turn the camera upright and it becomes a 6×7 portrait. Exposure and light readings sit outside the picture.
 
-## On the card
+After a shot, the back lights up one more lamp. There’s no photograph to check. Wind the top dial with your thumb when you’re ready to take another. After ten exposures, there’s a two-minute pause before you can wind on a fresh roll.
 
-<img src="docs/advanced.png" alt="Down opens the rear crop selector" width="48%">
+[Camera controls](docs/GUIDE.md#shooting) · [Three-second timer](docs/GUIDE.md#tripod-shooting) · [RAW and JPEG](docs/GUIDE.md#on-the-card)
 
-**Sony playback and MTP show the full originals in DCIM.** Use a card reader or Mass Storage to see the separate `ROLL67` folder. Back up **both folders together** before erasing anything.
+## <img src="docs/identity/silver/lab-1024.png" width="34" alt="" align="absmiddle"> Jitto Lab
 
-| Quality | DCIM originals | 4480 × 3840 camera or CLI crop |
-| --- | --- | --- |
-| RAW | ARW | Cropped ARW |
-| RAW & JPEG | ARW and JPG | Cropped ARW and JPG |
-| JPEG | JPG | Cropped JPG |
+The first look at the roll comes when you get home. Connect the camera in Mass Storage mode or put the card in a reader. Jitto Lab brings just your Jitto frames into a folder you choose. Open the little silver circle in the menu bar to see them in order.
 
-- **Crop on import** saves a small `F01.R67` record linking the frame to its originals. The [Mac and Ubuntu importer](docs/IMPORT.md) does the crop later. This avoids the extra on-camera image processing and most additional writes.
-- **Crop on camera** writes files like `ROLL67/R0000001/F01.ARW` directly. A small `F01.SRC` record identifies the originals for backup. A worker handles the crop while you wind. The shutter stays locked until both files in a pair have been verified.
+<img src="docs/mac-develop.png" alt="Frame seven in Jitto Lab, with the Portra 400 preset and five adjustments beside the photograph" width="100%">
 
-The RAW crop copies complete compressed sensor blocks and replaces both embedded previews. LibRaw reads the result. Apple's image reader rejected the altered ARW dimensions in testing. Use the [DNG option](docs/IMPORT.md#dng-for-mac-and-other-editors) for a standard uncompressed RAW copy. JPEG crops are encoded at quality 96 with orientation. **Keep the originals** for metadata, later editing and recovery.
+Pick a frame. Try one of [six film presets](docs/FILM.md), or keep the original color. Adjust exposure, warmth, highlights, shadows and local contrast. **Save JPEG** places the finished photograph beside the crop. Reopen the frame another day and your adjustments are still there.
 
-Keep the same card inserted throughout the roll and cooldown. After a battery change, reopen Roll67 with the same card before taking other photos. Wait for the access light to go out before powering off. Changing or formatting the card changes the roll history.
+By default, a RAW shot gives you a cropped DNG to edit and the full Sony original to keep. [Choose what to store](docs/IMPORT.md#what-to-keep).
 
-Read the [contributor guide](CONTRIBUTING.md) and [naming study](docs/NAMING.md). Explore [Jitto Camera and Jitto Lab artwork](docs/identity/README.md). See [build and test instructions](docs/ENGINEERING.md#build-on-ubuntu-x86-64). This software is based in part on the work of the Independent JPEG Group.
+## Take it for a walk
+
+Jitto Camera is an experimental PlayMemories app for the **Sony α6300**. It installs over USB without changing camera firmware. Press **MENU** to return to Sony’s regular camera. Back up your card and [try one roll](docs/INSTALL.md#one-roll-acceptance-test) before taking it on a trip.
+
+- **[Jitto Camera 0.5.0](https://github.com/darkostanimirovic/jitto/releases/tag/v0.5.0)** · Signed APK and [Ubuntu installation](docs/INSTALL.md)
+- **[Jitto Lab for Mac](docs/IMPORT.md#build-the-mac-app)** · Build locally with Xcode
+- **[Import on Linux](docs/IMPORT.md#desktop-setup)** · Crop the same frames from the command line
+
+Upgrading from Roll67? Your card, library and saved edits still work. [Upgrade notes](docs/INSTALL.md)
+
+---
+
+[How it works](docs/ENGINEERING.md) · [Contributing](CONTRIBUTING.md) · [The name](docs/NAMING.md) · [The mark](docs/identity/README.md)
+
+<sub>The finder preview uses the Android app with a test scene. Jitto Lab shows the same public <a href="docs/ENGINEERING.md#validation-for-042">α6300 photograph</a>. Jitto is independent of Sony. This software is based in part on the work of the Independent JPEG Group.</sub>

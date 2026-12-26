@@ -1,19 +1,21 @@
-# Install Roll67 on Ubuntu
+# Install Jitto Camera from Ubuntu
 
 Use the [Sony-PMCA-RE app installer](https://github.com/ma1co/Sony-PMCA-RE#app-installer). It transfers the APK over USB. This procedure makes no firmware changes and needs no account, Tweak app, camera-side ADB server, service mode or updater mode.
 
-**Risk.** This is an unofficial prototype. The 12-click wind and the timer still need an on-camera test. A6300 firmware 1.00 accepted an update from 0.4.1 to 0.4.2. A different project's author [reported an unrecoverable α7 II boot failure](https://github.com/szabadkai/pan65/blob/f956a7883306285b5001237e8cd615addbd34f46/docs/RECOVERY.md) with an unconfirmed cause. Roll67 has no boot receiver, power-on resume keys or custom camera sequence. This does not establish safety. Use a spare body if available. Keep a way to shoot without the app.
+**Risk.** This is an unofficial prototype. The 12-click wind and the timer still need an on-camera test. A6300 firmware 1.00 accepted Roll67 0.4.2. The update to Jitto Camera 0.5.0 passed an emulator upgrade test and awaits a physical check. A different project's author [reported an unrecoverable α7 II boot failure](https://github.com/szabadkai/pan65/blob/f956a7883306285b5001237e8cd615addbd34f46/docs/RECOVERY.md) with an unconfirmed cause. Jitto Camera has no boot receiver, power-on resume keys or custom camera sequence. This does not establish safety. Use a spare body if available. Keep a way to shoot without the app.
+
+**Updating from Roll67?** Leave the old app installed. Jitto Camera uses the same Android package, signing key, settings and `ROLL67` card folder. Use the same card and let the installer update the app in place. A self-signed build must use its original key.
 
 ## 1. Download and verify
 
-Use a new folder on your Ubuntu computer. The two download links are also on the [release page](https://github.com/darkostanimirovic/roll67/releases/tag/v0.4.2).
+Use a new folder on your Ubuntu computer. The two download links are also on the [release page](https://github.com/darkostanimirovic/jitto/releases/tag/v0.5.0).
 
 ```bash
 sudo apt install git curl python3-venv libusb-1.0-0
-mkdir -p ~/roll67-install
-cd ~/roll67-install
-release=https://github.com/darkostanimirovic/roll67/releases/download/v0.4.2
-curl -fLO "$release/Roll67-0.4.2.apk"
+mkdir -p ~/jitto-install
+cd ~/jitto-install
+release=https://github.com/darkostanimirovic/jitto/releases/download/v0.5.0
+curl -fLO "$release/Jitto-Camera-0.5.0.apk"
 curl -fLO "$release/SHA256SUMS"
 sha256sum -c SHA256SUMS
 ```
@@ -40,16 +42,16 @@ python3 -m venv .venv
 4. For **ILCE-6300**, install the local file.
 
 ```bash
-.venv/bin/python Sony-PMCA-RE/pmca-console.py install -d libusb -f Roll67-0.4.2.apk
+.venv/bin/python Sony-PMCA-RE/pmca-console.py install -d libusb -f Jitto-Camera-0.5.0.apk
 ```
 
 Wait for `Task completed successfully` and the camera to finish. Disconnect USB. If the device is busy, close other USB clients and reconnect. If access is denied, check Ubuntu USB access for the camera. Stop if PMCA reports that apps are unsupported. Do not use firmware or service tools as a fallback.
 
 ## 3. Start, exit and remove
 
-Set the shooting options in the [README](../README.md#shooting). Under **MENU → Camera Settings**, choose [Aspect Ratio → 3:2](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000818692.html), [Image Size → L (24M)](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000823199.html), and [Quality → RAW](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000818693.html) for a cropped ARW. Choose RAW & JPEG for both types. See the [import guide](IMPORT.md) for the default workflow. Open **MENU → Application → Application List → Roll67**. Press **MENU** to leave. Wait for the access light to turn off before removing the battery or card.
+Set the shooting options in the [shooting guide](GUIDE.md#shooting). Under **MENU → Camera Settings**, choose [Aspect Ratio → 3:2](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000818692.html), [Image Size → L (24M)](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000823199.html), and [Quality → RAW](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000818693.html) for a cropped ARW. Choose RAW & JPEG for both types. See the [import guide](IMPORT.md) for the default workflow. Open **MENU → Application → Application List → Jitto Camera**. Press **MENU** to leave. Wait for the access light to turn off before removing the battery or card.
 
-To uninstall, open **MENU → Application → Application List → Application Management → Manage and Remove**, select **Roll67** and confirm removal. See the [Sony guide, sections 262–263](https://helpguide.sony.net/ilc/1540/v1/en/print.pdf#page=260). Back up the SD folders separately. If a setting looks different after an interruption, check Auto Review and your shooting settings in Sony's menus.
+To uninstall, open **MENU → Application → Application List → Application Management → Manage and Remove**, select **Jitto Camera** and confirm removal. See the [Sony guide, sections 262–263](https://helpguide.sony.net/ilc/1540/v1/en/print.pdf#page=260). Back up the SD folders separately. If a setting looks different after an interruption, check Auto Review and your shooting settings in Sony's menus.
 
 ## One-roll acceptance test
 
@@ -60,11 +62,11 @@ Use a spare, backed-up card and a static scene with visible edge markers. Record
 3. **Tripod.** After winding, lower the camera and press Up. Check for the amber clock. Press the shutter from the rear panel and confirm it stays locked. In the finder press fully, then press OK before the countdown ends. Wait four seconds and confirm no file or new lamp. Repeat without cancelling. Release the button, step back and check for a single shutter release after three seconds, a fully opaque rear panel and one new lamp. Verify focus and a timed exposure such as 2 seconds. Wind normally. After relaunch, check the timer is still enabled, then press Up on the rear panel to turn it off. Confirm the next finder shot has no added delay.
 4. **Recovery.** After a completed save exit with MENU. Verify any temporary changes reverted. Reopen with the same card and check the number of lit lamps and wind lock. Test both crop options with Down → Left or Right → OK on the monitor. Shoot one upright and one level frame. Test RAW, JPEG and RAW & JPEG across sessions. Continue to ten.
 5. **Roll change.** Start a stopwatch when the tenth save completes. Wind early and try the shutter. Neither action should advance the roll. While the card is idle, power off normally, swap the battery and reopen. Check the remaining time. At 120 seconds the shutter must still be locked. Wind 12 fresh clicks. Expect the next roll with ten unlit lamps. Take one frame.
-6. **Check files and exit.** Press MENU. Confirm normal Sony shooting works. On Ubuntu, inspect both SD folders. Use the [importer](IMPORT.md). Expect 11 exposures with the extensions listed in the [output table](../README.md#on-the-card) and all full originals. Compare the 4480 × 3840 landscape crops and 3840 × 4480 displayed portraits with finder edge markers. Open each ARW in your usual RAW editor at full resolution, including the cropped copies.
+6. **Check files and exit.** Press MENU. Confirm normal Sony shooting works. On Ubuntu, inspect both SD folders. Use the [importer](IMPORT.md). Expect 11 exposures with the extensions listed in the [output table](GUIDE.md#on-the-card) and all full originals. Compare the 4480 × 3840 landscape crops and 3840 × 4480 displayed portraits with finder edge markers. Open each ARW in your usual RAW editor at full resolution, including the cropped copies.
 7. **Failure.** With power off, lock the test card or remove it. The camera or app must block capture. Power off, restore the same writable card and confirm the count did not change. Never interrupt a card write to test recovery.
 
 If any shutter press bypasses a lock, the finder crop disagrees with the saved image, or either display shows a review, exit and use Sony's regular camera mode.
 
 ## An interrupted shot
 
-Reopen Roll67 with the same card **before shooting anything else**. The app checks the pending save. If no new source exists, the rear monitor offers the center button to clear the empty request. A verified capture is recorded once in the selected workflow. A damaged file, missing expected ARW, conflicting crop or several new files can keep the app locked. Exit, back up both folders and check them on Ubuntu. Restore free space if needed, then retry. Keep the original card unchanged for diagnosis if the error remains. There is no forced counter reset.
+Reopen Jitto Camera with the same card **before shooting anything else**. The app checks the pending save. If no new source exists, the rear monitor offers the center button to clear the empty request. A verified capture is recorded once in the selected workflow. A damaged file, missing expected ARW, conflicting crop or several new files can keep the app locked. Exit, back up both folders and check them on Ubuntu. Restore free space if needed, then retry. Keep the original card unchanged for diagnosis if the error remains. There is no forced counter reset.

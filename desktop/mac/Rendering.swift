@@ -37,7 +37,7 @@ enum PhotoError: LocalizedError {
         switch self {
         case .decode: return "Couldn’t read the full image. Check the imported file."
         case .conversion: return "Couldn’t open this ARW. Check the DNG converter and try again."
-        case .stock: return "Couldn’t load the film profile. Rebuild Roll67 with its film resources."
+        case .stock: return "Couldn’t load the film profile. Rebuild Jitto Lab with its film resources."
         }
     }
 }

@@ -126,7 +126,7 @@ final class SonyBody {
                     && original.frame.size.equals(restored.frame.size)) original = null;
         } catch (RuntimeException ignored) { /* Always release the camera. */ }
         catch (LinkageError ignored) {}
-        if (original != null) android.util.Log.w("Roll67", "Check Sony settings after exit");
+        if (original != null) android.util.Log.w("JittoCamera", "Check Sony settings after exit");
     }
 
     String output() { return display == null ? null : display.getActiveDevice(); }

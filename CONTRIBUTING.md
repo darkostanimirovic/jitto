@@ -1,4 +1,4 @@
-# Contributing to Roll67
+# Contributing to Jitto
 
 The camera and Mac importer share the crop code. A change to a frame boundary can affect the finder, both saved formats, existing cards and later imports. Start with the smallest check that can show the difference.
 

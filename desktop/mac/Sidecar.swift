@@ -19,7 +19,7 @@ enum SidecarError: LocalizedError {
     case invalid, changed, unavailable
     var errorDescription: String? {
         switch self {
-        case .invalid: return "Unreadable or newer Roll67 settings. The file is unchanged."
+        case .invalid: return "Unreadable or newer Jitto Lab settings. The file is unchanged."
         case .changed: return "Settings changed elsewhere. Reopen this frame before editing."
         case .unavailable: return "Check the photo folder and its write permissions."
         }
@@ -82,7 +82,7 @@ final class Sidecar {
             if current != next { try Self.publish(next, to: xmp, replacing: current) }
             notice = nil
         } catch {
-            notice = "Edits saved in Roll67. Camera Raw XMP unchanged."
+            notice = "Edits saved in Jitto Lab. Camera Raw XMP unchanged."
         }
     }
 

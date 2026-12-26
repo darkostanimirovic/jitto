@@ -8,10 +8,20 @@ enum Screens {
         try FilmChecks.run()
         let source = URL(fileURLWithPath: CommandLine.arguments[1])
         let target = URL(fileURLWithPath: CommandLine.arguments[2])
+        precondition(LabMark.image.isTemplate && LabMark.image.isValid)
+        precondition(LabMark.image.representations.contains { $0.pixelsWide == 32 })
+        let pictures = target.appendingPathComponent("Pictures")
+        let legacy = pictures.appendingPathComponent("Roll67")
+        precondition(Library.defaultFolder(in: pictures).lastPathComponent == "Jitto")
+        try FileManager.default.createDirectory(at: legacy, withIntermediateDirectories: true)
+        precondition(Library.defaultFolder(in: pictures).path == legacy.path)
         let suite = "dev.roll67.tests." + UUID().uuidString
         let preferences = UserDefaults(suiteName: suite)!
         defer { preferences.removePersistentDomain(forName: suite) }
+        let displayFolder = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Pictures/Jitto")
+        preferences.set(displayFolder.path, forKey: "library")
         let library = Library(preferences)
+        precondition(library.destination.path == displayFolder.path)
         precondition(library.raw == .dng && library.originals && library.auto)
         library.raw = .arw
         library.originals = false

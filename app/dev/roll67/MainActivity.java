@@ -94,14 +94,14 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         panel.live = false;
         panel.invalidate();
         try { if (body != null) body.close(); }
-        catch (LinkageError failure) { Log.w("Roll67", "Camera teardown", failure); }
+        catch (LinkageError failure) { Log.w("JittoCamera", "Camera teardown", failure); }
         body = null;
         capture = null;
         super.onPause();
     }
 
     void error(String message, Throwable cause) {
-        Log.e("Roll67", message, cause);
+        Log.e("JittoCamera", message, cause);
         if (capture != null) capture.stopTimer();
         panel.advanced = false;
         panel.problem = message;
@@ -287,7 +287,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             } else if (code == 572 || code == 624 || (code >= 534 && code <= 551)) {
                 return true;
             } else return super.dispatchKeyEvent(e);
-        } catch (RuntimeException failure) { Log.w("Roll67", "Control refused", failure); }
+        } catch (RuntimeException failure) { Log.w("JittoCamera", "Control refused", failure); }
         catch (LinkageError failure) { error("Control API unavailable", failure); }
         return true;
     }

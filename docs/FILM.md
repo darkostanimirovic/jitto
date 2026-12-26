@@ -13,7 +13,7 @@ Open **67**, click a photo, choose **Film** and adjust **Exposure** for that sto
 
 ## What the model represents
 
-[Jan Lohse’s Spectral Film LUT](https://github.com/JanLohse/spectral_film_lut) uses digitized film data and models spectral response, layer densities and the print or transparency. Roll67 uses version 0.20.1 offline to generate its own tables. The [MIT notice](../desktop/mac/Stocks/LICENSE.txt) accompanies them. Stock names identify the references. Manufacturers have not certified the presets.
+[Jan Lohse’s Spectral Film LUT](https://github.com/JanLohse/spectral_film_lut) uses digitized film data and models spectral response, layer densities and the print or transparency. Jitto Lab uses version 0.20.1 offline to generate its own tables. The [MIT notice](../desktop/mac/Stocks/LICENSE.txt) accompanies them. Stock names identify the references. Manufacturers have not certified the presets.
 
 For RAW inputs, the Mac uses [Core Image RAW](https://developer.apple.com/documentation/coreimage/cirawfilter) with global and supported local tone boosts off when a stock is active. The source still depends on the DNG matrix, demosaicing and white balance. JPEG inputs already carry a camera rendering. For the closest fit start with a correctly exposed RAW and compare with **Show original**.
 

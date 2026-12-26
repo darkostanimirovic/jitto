@@ -160,7 +160,7 @@ final class Capture {
                 waitStart = SystemClock.elapsedRealtime();
                 boolean permitted = false;
                 try { permitted = panel.timer.permits(body.output(), delayed); }
-                catch (RuntimeException failure) { Log.w("Roll67", "Unknown display", failure); }
+                catch (RuntimeException failure) { Log.w("JittoCamera", "Unknown display", failure); }
                 stopTimer();
                 if (!permitted || activity.isFinishing() || !activity.hasSurface() || !body.live || panel.problem != null) {
                     cancel();
@@ -174,7 +174,7 @@ final class Capture {
                     buttonOwned = !delayed && controls.held();
                     if (!buttonOwned) body.releaseButton();
                 } catch (RuntimeException e) {
-                    Log.w("Roll67", "Uncertain shutter result", e);
+                    Log.w("JittoCamera", "Uncertain shutter result", e);
                 }
                 ui.postDelayed(poll, 2000);
             }

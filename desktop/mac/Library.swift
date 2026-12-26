@@ -49,12 +49,18 @@ final class Library: NSObject, ObservableObject {
     init(_ preferences: UserDefaults = .standard) {
         settings = preferences
         let path = preferences.string(forKey: "library")
-        destination = path.map { URL(fileURLWithPath: $0) }
-            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Pictures/Roll67")
+        let pictures = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Pictures")
+        destination = path.map { URL(fileURLWithPath: $0) } ?? Self.defaultFolder(in: pictures)
         auto = preferences.object(forKey: "automatic") as? Bool ?? true
         originals = preferences.object(forKey: "archive") as? Bool ?? true
         raw = RawChoice(rawValue: preferences.string(forKey: "croppedRAW") ?? "") ?? .dng
         super.init()
+    }
+
+    static func defaultFolder(in pictures: URL) -> URL {
+        // An upgrade may have a library but no saved preference for its location.
+        let legacy = pictures.appendingPathComponent("Roll67")
+        return FileManager.default.fileExists(atPath: legacy.path) ? legacy : pictures.appendingPathComponent("Jitto")
     }
 
     func start() {
@@ -86,7 +92,7 @@ final class Library: NSObject, ObservableObject {
     }
 
     func chooseDestination() {
-        guard !busy, let url = choose("Choose a Roll67 photo folder", destination, create: true), !busy else { return }
+        guard !busy, let url = choose("Choose a Jitto Lab photo folder", destination, create: true), !busy else { return }
         if isCard(url) || url.path == "/" { report("Choose a folder outside the card"); return }
         settings.set(url.path, forKey: "library")
         destination = url
@@ -98,7 +104,7 @@ final class Library: NSObject, ObservableObject {
     func chooseSource() {
         guard !busy else { return }
         if let url = choose("Choose the folder containing ROLL67 and DCIM", URL(fileURLWithPath: "/Volumes"), create: false) {
-            if isCard(url) { enqueue(url) } else { report("Select a Roll67 card or backup") }
+            if isCard(url) { enqueue(url) } else { report("Select a Jitto Camera card or backup") }
         }
     }
 

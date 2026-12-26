@@ -33,10 +33,10 @@ struct Finder: View {
                 } else if !sheet.loading {
                     VStack(spacing: 11) {
                         Image(systemName: "sdcard").font(.system(size: 31, weight: .light))
-                            .foregroundStyle(Finish.brass)
+                            .foregroundStyle(Finish.silver)
                         Text(sheet.issue ?? "No frames yet").font(.headline)
                         Text(sheet.issue == nil
-                             ? "Connect your camera in Mass Storage mode or insert a Roll67 card."
+                             ? "Connect your camera in Mass Storage mode or use a card reader."
                              : "Choose a readable folder in settings.")
                             .font(.callout).foregroundStyle(Finish.steel).multilineTextAlignment(.center)
                             .frame(width: 224)
@@ -115,7 +115,8 @@ private struct Lamp: View {
     let selected: Bool
     var body: some View {
         let glass: [Color] = lit
-            ? [Color(red: 0.73, green: 0.39, blue: 0.13), Finish.brass, Color(red: 0.84, green: 0.47, blue: 0.16)]
+            ? [Color(red: 0.73, green: 0.39, blue: 0.13), Color(red: 0.99, green: 0.71, blue: 0.35),
+               Color(red: 0.84, green: 0.47, blue: 0.16)]
             : [Color(white: 0.11), Color(white: 0.24), Color(white: 0.13)]
         ZStack {
             RoundedRectangle(cornerRadius: 2)
@@ -125,7 +126,7 @@ private struct Lamp: View {
                 .brightness(selected ? 0.12 : 0)
             if selected {
                 Image(systemName: "arrowtriangle.up.fill")
-                    .font(.system(size: 5)).foregroundStyle(Finish.brass).offset(y: 9)
+                    .font(.system(size: 5)).foregroundStyle(Finish.silver).offset(y: 9)
             }
         }
     }

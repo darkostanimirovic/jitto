@@ -27,7 +27,7 @@ final class DevelopWindow: NSObject, NSWindowDelegate {
         window.isReleasedWhenClosed = false
         window.delegate = self
         window.appearance = NSAppearance(named: .darkAqua)
-        window.title = "Roll67   ·   \(frame.rollLabel)   /   \(frame.label)"
+        window.title = "Jitto Lab   ·   \(frame.rollLabel)   /   \(frame.label)"
         window.contentViewController = NSHostingController(rootView: Develop(session: session))
         window.setContentSize(Develop.size)
         window.contentMinSize = NSSize(width: 730, height: 600)
@@ -100,7 +100,7 @@ struct Develop: View {
                     .toggleStyle(.checkbox).help("Compare with the unadjusted crop")
                 Group {
                     if let message = session.editError ?? session.notice {
-                        Text(message).foregroundStyle(Finish.brass)
+                        Text(message).foregroundStyle(Finish.silver)
                     } else if session.unsaved {
                         Text("Saving adjustments…")
                     } else if session.remembered != nil {
@@ -113,7 +113,7 @@ struct Develop: View {
                 .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
                 if let error = session.error {
-                    Text(error).font(.callout).foregroundStyle(Finish.brass).fixedSize(horizontal: false, vertical: true)
+                    Text(error).font(.callout).foregroundStyle(Finish.silver).fixedSize(horizontal: false, vertical: true)
                 } else if let url = session.saved {
                     Button("Show JPEG in Finder") { NSWorkspace.shared.activateFileViewerSelecting([url]) }
                         .buttonStyle(.link)
@@ -131,7 +131,7 @@ struct Develop: View {
             .padding(22).frame(width: 268)
             .background(Finish.enamel)
         }
-        .foregroundStyle(Finish.paper).tint(Finish.brass).preferredColorScheme(.dark)
+        .foregroundStyle(Finish.paper).tint(Finish.silver).preferredColorScheme(.dark)
     }
 
     private func control(_ label: String, _ value: Binding<Double>, _ range: ClosedRange<Double>,
@@ -141,7 +141,7 @@ struct Develop: View {
                 Text(label)
                 Spacer()
                 Text(value.wrappedValue == 0 ? "0" : String(format: format, value.wrappedValue))
-                    .monospacedDigit().foregroundStyle(Finish.brass)
+                    .monospacedDigit().foregroundStyle(Finish.silver)
             }
             Slider(value: Binding(get: { value.wrappedValue }, set: {
                 value.wrappedValue = ($0 / step).rounded() * step

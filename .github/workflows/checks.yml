@@ -26,7 +26,7 @@ jobs:
         with:
           persist-credentials: false
       - run: plutil -lint desktop/mac/Info.plist
-      - run: xcrun swiftc desktop/mac/*.swift -o "$RUNNER_TEMP/Roll67Importer"
+      - run: xcrun swiftc desktop/mac/*.swift -o "$RUNNER_TEMP/JittoLab"
       - name: Check the Mac test suite and render on Metal-capable hosts
         run: |
           xcrun swiftc -typecheck -D SNAPSHOT desktop/mac/*.swift tests/mac/*.swift
