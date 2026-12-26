@@ -1,39 +1,66 @@
-# Naming the camera and its Mac companion
+# Odoka
 
-**Tenth Lamp** is the lead candidate. Each exposure lights one lamp. When the tenth lights, the camera asks you to wait. That is a story a photographer can tell by pointing to the back of the camera. Roll67 remains the shipping name.
+**Proposed name for the camera and Mac apps.** The installed names remain Roll67 and Roll67 Importer.
 
-## What the name needs to do
+A photographer waits for someone to step into a patch of light. When it happens, the shutter needs to be quick. If you look down to check the photograph, you might miss the person’s expression as they turn.
 
-A documentary photographer goes out walking, makes ten deliberate exposures and sees the photographs together later. The name should recall that rhythm, fit the camera's short application list and sound natural when someone says “Open ___ on the Mac.”
+## What the name should stand for
 
-Start with details a photographer can see, feel or do. Keep the 6×7 format in the description so the name can work for both the finder and the importer.
+The photographer makes the decision in the finder. Framing, focus and exposure get attention before the shot. Afterwards the camera shows the state of the roll and leaves the photograph alone. On the Mac, the companion imports those photographs when you connect the card. You see the pictures together and can adjust and save one without opening another editor.
 
-| Starting point | Candidates | What it suggests |
+The name should hold up if the next version shoots squares, takes twelve frames or runs on a different camera. That rules out **Roll67** and the [previous favorite, Tenth Lamp](https://github.com/darkostanimirovic/roll67/blob/004caf0c3c3ec55eae5839da1985c005c559b101/docs/NAMING.md). A lamp still makes a useful status indicator.
+
+## Why Odoka
+
+In Serbian, *odoka* can mean judging a quantity [by eye](https://znaci.hr/rjecnik/odoka). Think of [a cook who knows how much flour to add](https://balkanwise.com/blog/cooking-with-baba-krofne/) after years of making the same dough. A photographer can take just as much care deciding where the edge of a picture belongs.
+
+The word can also mean [roughly or approximately](https://kakosepise.net/odoka-ili-od-oka/). That is the strongest reason to decline it. If a photographer hears “close enough,” the name describes the habit this camera is meant to break.
+
+## How we chose
+
+We used Alexandra Watkins’s [SMILE & SCRATCH test](https://eatmywords.com/free-name-evaluation-test/), then tried the finalists in camera and Mac mockups and read them in spoken instructions. The judgments below are hypotheses until photographers try them.
+
+| SMILE test | How Odoka fares |
+| --- | --- |
+| Suggestion | A Serbian speaker may hear trust in the eye. English speakers need a plain description of the product. |
+| Memory | Five letters, three syllables and a repeated O. Check whether people remember the first O after hearing it once. |
+| Imagery | The familiar gesture of judging an amount by eye. This association depends on knowing the word. |
+| Legs | “Odoka” fits both app lists and survives changes to the format, camera and number of frames. |
+| Emotion | The pleasure of knowing when you have the shot. The risk is sounding careless. |
+
+The SCRATCH checks raised two concerns. The meaning needs language knowledge, and someone hearing the word may spell it differently. The Serbian [one-word spelling](https://kakosepise.net/odoka-ili-od-oka/) is conventional. The name avoids mimicry and leaves the format open. Ask listeners to repeat it to catch pronunciation problems and tell you if it feels bland or contrived.
+
+### Independent review
+
+Two independent AI readers screened each of two mixed lists without a preferred name or a pitch. A fresh reviewer assessed the three finalists separately for generic AI-style branding and fit. These were editorial checks. No photographers have been interviewed.
+
+We cut names that simply tell the photographer to slow down, words paired for atmosphere, borrowed nostalgia and names that need a clever story to explain them. We also tried saying “I use ___ on my camera” and “Open ___ on the Mac.”
+
+| Finalist | Final review | Deciding objection |
 | --- | --- | --- |
-| Watch the roll fill | Tenth Lamp, Tenth Light, Last Light | The last exposure and the pause that follows |
-| Turn the dial | Brass Ten, Thumbwind, Latch 67 | The weight and action of a mechanical camera |
-| Walk and observe | Field Ten, Ten Paces, Still Mile, Wayside 67 | A day spent looking for photographs |
-| Return to the pictures | Dayroll, Frame Ten, Footnote 67 | Seeing a sequence together on the Mac |
+| **Odoka** | Passed both checks | An earlier bilingual reader rejected the “roughly” association. That disagreement matters more than a vote count. |
+| **By Sight** | Passed for natural language only | In “I shoot by sight” the name disappears. It could describe almost any visual tool. |
+| **Long Look** | Failed both checks | The alliteration makes the words easy to say. On a camera they suggest long exposures. On a Mac they suggest a viewer. |
 
-## Shortlist
+### Existing names
 
-The strongest names have a specific connection to the camera, a useful visual cue on the Mac and an obvious spelling when spoken. These are editorial judgments. The next step is to test recall with photographers.
+On 26 December 2026 we checked web results, GitHub repository names and up to 50 titles per query in each of Apple's US Mac and mobile software searches. No exact Odoka title surfaced in those samples. Searching for Odoka did return [Doka Cam](https://apps.apple.com/us/app/doka-cam/id6751240418), an iPhone camera. Test whether people confuse the two. Trademark and domain availability remain open.
 
-| Name | Reason to choose it | Weak point |
-| --- | --- | --- |
-| **Tenth Lamp** | A distinctive event in the product. Ten small amber marks can carry the identity on both screens. | “Tenth” can be hard to pronounce. A newcomer may expect a lighting tool. |
-| **Field Ten** | Short, easy to dictate and at home on a field camera. A roll reads like a page from a field notebook. | “Field” alone gives little clue that this is photography software. |
-| **Brass Ten** | Sounds like a piece of equipment. Connects the brass pointer in the finder to the ten frame lights. | Could suggest a musical ensemble. It ties the identity to one finish. |
-| **Roll67** | Existing users know it. “Roll” and “67” describe the mechanism and format immediately. | People may search for “Roll 67”, “Roll six seven” or “Roll six by seven”. |
+Both readers chose **By Eye** in the first round. [ByEye](https://apps.apple.com/us/app/byeye/id6444069493?platform=mac) already checks display color on the Mac. Both second-round readers picked **Eye Level**, which already names a [Mac menu-bar app that uses the camera](https://github.com/orshih6/eyelevel). Other cuts included [Lightproof](https://heliopeak.app/lightproof/), [Halfpress](https://apps.apple.com/us/app/halfpress-y2k-digicam-camera/id6825818314) and [Second Look](https://apps.apple.com/us/app/second-look-photo-cleaner/id6807852923) because each already names photography software.
 
-Try **Tenth Lamp** in the camera list and **Tenth Lamp Importer** in Applications. Keep the menu-bar mark compact. In the popover, put the latest photograph and import status ahead of the name. A possible one-line description is “Ten frames. Two minutes between rolls.”
+## How it would appear
 
-## Collision screen
+| Place | Proposed wording |
+| --- | --- |
+| Camera application list | Odoka |
+| Finder and rear panel | Keep the name off both shooting displays. |
+| Mac Applications and popover | Odoka |
+| Mac import result | 8 photos imported |
+| Develop window | Odoka · Roll 03 / Frame 06 |
+| Product description | Odoka skips playback while you shoot and imports the photographs when you connect the card to your Mac. |
 
-On 26 December 2026, searches for the three new finalists covered spaced and joined spellings, photography products, GitHub, and up to 50 results per name in each of Apple’s US Mac and mobile software searches. No exact title match surfaced in those results. The shared word in [Redlamp, a Mac RAW editor](https://redlamp.app/), makes visual differentiation worth testing for Tenth Lamp.
+The Mac can keep its aperture symbol in the menu bar and drop the 67. “Import” and “Develop” describe actions inside Odoka. A name change can preserve the app identifiers, card paths, receipts and existing libraries.
 
-The search changed the shortlist. [Dayroll](https://apps.apple.com/us/app/dayroll-film-camera/id6848970088) already names a film camera app. [Tenth Light Digital](https://tenthlight.com/post/company-name/) uses that phrase for software. [StillMile](https://still-mile.com/) is in use. [Ten Paces at High Noon](https://apps.apple.com/us/app/ten-paces-at-high-noon/id6847828280) reinforces the duel association in “Ten Paces”. These checks leave trademark, domain and international availability open.
+## The deciding test
 
-## Before a rename
-
-Show photographers the candidates alongside Roll67 in random order on a camera menu and a Mac import screen. Ask what each does, have them say the names aloud, then ask them to type the one they remember the next day. Favor a name people can recall, spell and associate with the right task. If Roll67 wins that test, keep it. A display-name change can preserve the package identifiers, existing card paths and receipts.
+Give a Serbian-speaking photographer the name without the explanation. Ask what kind of photographer would use it. Listen for trained judgment or cutting corners. Tell an English-speaking photographer the name once, then ask them to find it the next day. Watch for “Doka.” If either problem recurs, reopen the shortlist before changing the apps.
