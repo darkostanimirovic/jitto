@@ -5,21 +5,23 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.regex.Pattern;
 
-/** Only Sony DCF folders participate. Never count a callback, a RAW sidecar, or our own output. */
+/** Only Sony DCF folders participate. Count the requested source type, never a sidecar or our own output. */
 final class Photos {
     private static final Pattern DIRECTORY = Pattern.compile("[0-9]{3}[A-Za-z0-9_]{5}");
     private static final Pattern JPEG = Pattern.compile("[A-Za-z0-9_]{8}\\.JPG", Pattern.CASE_INSENSITIVE);
+    private static final Pattern ARW = Pattern.compile("[A-Za-z0-9_]{8}\\.ARW", Pattern.CASE_INSENSITIVE);
     private final ArrayList<String> paths = new ArrayList<String>();
     private final File dcim;
     long hash;
 
-    Photos(File card) throws IOException {
+    Photos(File card, boolean rawOnly) throws IOException {
+        Pattern kind = rawOnly ? ARW : JPEG;
         dcim = new File(card, "DCIM");
         if (!dcim.exists()) return;
         for (String folder : list(dcim)) {
             if (!DIRECTORY.matcher(folder).matches()) continue;
             for (String name : list(new File(dcim, folder))) {
-                if (!JPEG.matcher(name).matches()) continue;
+                if (!kind.matcher(name).matches()) continue;
                 String path = folder + "/" + name;
                 hash ^= fingerprint(path);
                 paths.add(path);

@@ -8,6 +8,15 @@ final class Controls {
 
     boolean held() { return held; }
 
+    // Scalar exposes opaque level IDs. Zero requests arbitrary magnification.
+    static int loupeLevel(java.util.List<Integer> supported) {
+        int level = 0;
+        if (supported != null) for (Integer id : supported) {
+            if (id != null && id > 0 && (level == 0 || id < level)) level = id;
+        }
+        return level;
+    }
+
     boolean shutter(boolean down, boolean repeat, boolean allowed) {
         boolean press = down && !held && !repeat && allowed;
         held = down;

@@ -45,6 +45,9 @@ public final class Checks {
         f.writeInt(Integer.reverseBytes(value));
     }
     private static void controls() {
+        check(Controls.loupeLevel(null) == 0, "no advertised loupe");
+        check(Controls.loupeLevel(java.util.Arrays.asList(-1, 0, null)) == 0, "invalid loupe IDs");
+        check(Controls.loupeLevel(java.util.Arrays.asList(0, 200, 100)) == 100, "first fixed magnification");
         Controls c = new Controls();
         check(c.shutter(true, false, true), "press");
         check(!c.shutter(true, false, true), "held");
@@ -58,11 +61,47 @@ public final class Checks {
         check(!c.turn(true, 2, r, 0, false), "first click");
         check(!c.turn(true, 2, r, 0, false) && c.clicks == 1, "duplicate dial event");
         check(!c.turn(false, 3, r, 0, false) && c.clicks == 0, "reverse");
-        check(!c.turn(true, 4, r, 0, false) && !c.turn(true, 5, r, 0, false)
-              && c.turn(true, 6, r, 0, false), "deliberate wind");
+        for (int i = 1; i <= 26; i++)
+            check(!c.turn(true, i + 3, r, 0, false) && c.clicks == i, "locked through notch " + i);
+        check(c.turn(true, 30, r, 0, false) && c.clicks == 0, "27 notches advance once");
+    }
+    private static void frames() {
+        StillFrame wideLarge = new StillFrame("16:9", "large", "6000x3376");
+        Setup setup = new Setup(wideLarge, "single", "raw");
+        String[] changes = setup.directions();
+        check(changes.length == 2 && changes[0].contains("16:9") && changes[0].contains("3:2")
+              && changes[1].contains("ARW only"),
+              "show both 16:9 and RAW on one screen");
+        check(!setup.ready() && setup.canApply() && setup.storage.equals("raw"), "keep RAW");
+        check(!new Setup(wideLarge, "burst", "raw").canApply(), "manual drive selection");
+        check(!new Setup(wideLarge, "single", null).canApply(), "unknown storage");
+        check(new Setup(wideLarge, "single", "jpeg").canApply(), "keep JPEG");
+        check(new Setup(new StillFrame("3:2", "large", "6000x4000"), "single", "rawjpeg").ready(), "confirmed setup");
+        check(!new Setup(new StillFrame("3:2", "large", "6000x3376"), "single", "rawjpeg").ready(), "reject stale labels");
+        check(!new Setup(new StillFrame(null, null, null), "single", "raw").canApply(), "avoid blind write");
+        check(new StillFrame(null, "large", "6000x4000").problem() == null, "3:2 from full dimensions");
+        check(new StillFrame(null, null, "6000x4000").problem() == null, "dimensions alone");
+        check(new StillFrame("3:2", "large", null).problem() == null, "Sony labels alone");
+        check(new StillFrame("3:2", "large", "6000x4000").problem() == null, "matching fields");
+        check(new StillFrame("3:2 ", "L", "6000x4000").problem() == null, "alternate size label");
+        check(new StillFrame(null, "large", null).problem() != null, "unconfirmed aspect");
+        check(new StillFrame("3:2", null, null).problem() != null, "unconfirmed size");
+        check(new StillFrame(null, null, null).problem() != null, "no settings");
+        check(new StillFrame("16:9", "large", "6000x4000").problem() != null, "conflicting aspect");
+        check(new StillFrame("3:2", "small", "6000x4000").problem() != null, "conflicting size");
+        for (String pixels : new String[]{"6000x3376", "4240x2400", "3008x1688"}) {
+            StillFrame wide = new StillFrame(null, null, pixels);
+            check(wide.problem().contains("3:2") && wide.readout().contains(pixels), "wide " + pixels);
+        }
+        for (String pixels : new String[]{"4240x2832", "3008x2000"}) {
+            check(new StillFrame("3:2", "large", pixels).problem().contains("24M"), "smaller " + pixels);
+        }
+        check(new StillFrame("3:2", "large", "640x480").problem() != null, "unexpected dimensions");
+        check(new StillFrame(null, null, "6000x4000,6000x3376").problem() != null, "list is not current size");
     }
     public static void main(String[] args) throws Exception {
         File root = new File(args[0]), fixture = new File(root, "small.jpg");
+        frames();
         controls();
         Time time = new Time();
         File card = card(root, "ROLL");
@@ -74,7 +113,7 @@ public final class Checks {
         s.cancelEmpty(stale);
         check(s.state().ready() && s.state().taken == 0, "failed capture");
         for (int n = 1; n <= 10; n++) {
-            s.format(1);
+            check(s.state().format == Roll.Format.FILM, "6:7 only");
             long id = s.reserve(false);
             check(id > stale && s.reserve(false) == 0, "one ticket");
             check(!s.finish(stale) && s.state().ticket == id, "stale callback");
@@ -87,20 +126,20 @@ public final class Checks {
             check(s.state().today(time.day) == (n < 5 ? n : n - 5), "local day " + n);
             s = new Session(card, time);
             check(s.reserve(false) == 0 && s.state().wind, "restart locked");
-            check(!s.advance(2).ready(), "partial wind");
-            if (n < 10) check(s.advance(3).ready(), "advance");
+            check(!s.advance(26).ready(), "partial wind");
+            if (n < 10) check(s.advance(27).ready(), "advance");
             stale = id;
         }
         Controls c = new Controls();
         time.ms += 119999;
         s = new Session(card, time);
         check(!c.turn(true, 1, s.state(), time.ms, false) && c.clicks == 0, "no pre-wind");
-        check(!s.advance(3).ready() && s.reserve(false) == 0, "119.999 s");
+        check(!s.advance(27).ready() && s.reserve(false) == 0, "119.999 s");
         time.ms++;
-        check(s.reserve(false) == 0 && !s.advance(2).ready(), "120 s still locked");
+        check(s.reserve(false) == 0 && !s.advance(26).ready(), "120 s still locked");
         Session coarse = new Session(card, time, 1000);
-        check(!coarse.advance(3).ready(), "coarse RTC cannot shorten cooldown");
-        check(s.advance(3).ready() && s.state().number == 2 && s.state().taken == 0, "next roll");
+        check(!coarse.advance(27).ready(), "coarse RTC cannot shorten cooldown");
+        check(s.advance(27).ready() && s.state().number == 2 && s.state().taken == 0, "next roll");
         check(s.state().today(time.day) == 5, "daily carries");
         long id = s.reserve(true);
         copy(fixture, photo(card, 11), Integer.MAX_VALUE);
@@ -138,7 +177,9 @@ public final class Checks {
         catch (IOException expected) { check(s.state().taken == 0 && s.target().isDirectory(), "collision"); }
         check(s.target().delete(), "clear clash");
         File temp = new File(s.target().getParentFile(), "CROP.TMP");
-        Crop.write(photo(card, 1), temp, s.state().format);
+        Crop.Progress progress = new Crop.Progress();
+        long crc = Crop.write(photo(card, 1), temp, s.state().format, progress);
+        check(crc == Crop.checksum(temp) && progress.percent == 100, "streaming CRC and completion");
         Journal journal = new Journal(new File(card, "ROLL67"));
         journal.save(s.state().prepared(id, temp.length(), Crop.checksum(temp)));
         check(temp.renameTo(s.target()), "power cut after rename");
@@ -174,17 +215,23 @@ public final class Checks {
 
         card = card(root, "BROKEN");
         s = new Session(card, time);
-        s.format(1);
+        Roll old = new Roll();
+        old.revision = 1;
+        old.format = Roll.Format.SQUARE;
+        new Journal(new File(card, "ROLL67")).save(old);
         File slot = new File(card, "ROLL67/STATE0.BIN");
         new FileOutputStream(slot).close();
-        check(new Session(card, time).state().format == Roll.Format.PORTRAIT, "surviving record");
+        Roll surviving = new Session(card, time).state();
+        check(surviving.revision == 1 && surviving.format == Roll.Format.FILM, "upgrade idle legacy record");
         new FileOutputStream(new File(card, "ROLL67/STATE1.BIN")).close();
         try { new Session(card, time); throw new AssertionError("silent reset"); }
         catch (IOException expected) { check(true, "corrupt records"); }
         System.out.println("PASS " + checks + " roll, input, recovery and file checks");
         for (Roll.Format f : Roll.Format.values()) {
             long start = System.nanoTime();
-            Crop.write(new File(root, "large.jpg"), new File(root, f.name() + ".JPG"), f);
+            File file = new File(root, f.name() + ".JPG");
+            long encoded = Crop.write(new File(root, "large.jpg"), file, f, progress);
+            if (encoded != Crop.checksum(file)) throw new AssertionError("full-size CRC");
             System.out.println("Cropped " + f + " in " + (System.nanoTime() - start) / 1000000 + " ms");
         }
     }

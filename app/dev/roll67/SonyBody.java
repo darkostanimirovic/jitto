@@ -15,9 +15,13 @@ final class SonyBody {
     private Camera camera;
     private CameraEx.AutoPictureReviewControl review;
     private int oldReview = -1;
-    boolean live, raw;
+    boolean live, raw, rawOnly;
+    private Setup original;
+    private boolean listening;
+    private volatile boolean magnifying, confirmed;
+    int compensation = Integer.MIN_VALUE;
 
-    void open(final Runnable switched, final Runnable stored) throws IOException {
+    Setup open(final Runnable switched, final Runnable stored) throws IOException {
         display = new DisplayManager();
         display.setDisplayStatusListener(new DisplayManager.DisplayEventListener() {
             public void onDeviceStatusChanged(int event) { switched.run(); }
@@ -30,23 +34,62 @@ final class SonyBody {
         oldReview = review.getPictureReviewTime();
         review.setPictureReviewTime(0);
         if (review.getPictureReviewTime() != 0) throw new IOException("Turn Auto Review off");
-        CameraEx.ParametersModifier p = parameters();
-        if (!"single".equals(p.getDriveMode())) throw new IOException("Set Single Shooting");
-        if (!"3:2".equals(p.getImageAspectRatio())) throw new IOException("Set 3:2 in Sony menu");
-        if (!"large".equals(p.getImageSize())) throw new IOException("Set image size to L");
-        String fmt = p.getPictureStorageFormat();
-        raw = "rawjpeg".equals(fmt);
-        if (!raw && !"jpeg".equals(fmt)) throw new IOException("Set RAW & JPEG or JPEG");
         ex.setStoreImageCompleteListener(new CameraEx.StoreImageCompleteListener() {
             public void onDone(int id, CameraEx.StoreImageInfo info, CameraEx source) {
                 // A receipt is a wake-up signal only. It cannot independently commit a shot.
                 if (source == ex && info != null) stored.run();
             }
         });
+        Setup current = readSetup();
+        raw = "rawjpeg".equals(current.storage);
+        rawOnly = "raw".equals(current.storage);
+        return current;
     }
 
-    private CameraEx.ParametersModifier parameters() {
-        return ex.createParametersModifier(camera.getParameters());
+    private Setup readSetup() {
+        Camera.Parameters settings = camera.getParameters();
+        CameraEx.ParametersModifier p = ex.createParametersModifier(settings);
+        return new Setup(new StillFrame(p.getImageAspectRatio(), p.getImageSize(), settings.get("picture-size")),
+                p.getDriveMode(), p.getPictureStorageFormat());
+    }
+
+    private void change(Setup before, boolean restore) {
+        Camera.Parameters settings = camera.getParameters();
+        CameraEx.ParametersModifier p = ex.createParametersModifier(settings);
+        if (before.aspect) p.setImageAspectRatio(restore ? before.frame.aspect : "3:2");
+        if (before.size) p.setImageSize(restore ? before.frame.size : "large");
+        camera.setParameters(settings);
+    }
+
+    // Only the center button can request changes. Refuse a partial readback.
+    boolean useForSession() {
+        try {
+            Setup before = readSetup();
+            if (!before.canApply()) return false;
+            original = before;
+            change(before, false);
+            Setup current = readSetup();
+            if (current.ready() && before.storage.equals(current.storage)) {
+                raw = "rawjpeg".equals(current.storage);
+                rawOnly = "raw".equals(current.storage);
+                return true;
+            }
+        } catch (RuntimeException ignored) { /* Fall back to Sony's menus. */ }
+        catch (LinkageError ignored) {}
+        restoreSettings();
+        return false;
+    }
+
+    private void restoreSettings() {
+        if (original == null) return;
+        try {
+            change(original, true);
+            Setup restored = readSetup();
+            if (original.storage.equals(restored.storage) && original.frame.aspect.equals(restored.frame.aspect)
+                    && original.frame.size.equals(restored.frame.size)) original = null;
+        } catch (RuntimeException ignored) { /* Always release the camera. */ }
+        catch (LinkageError ignored) {}
+        if (original != null) android.util.Log.w("Roll67", "Check Sony settings after exit");
     }
 
     boolean finder() {
@@ -73,7 +116,46 @@ final class SonyBody {
         live = true;
     }
 
+    boolean magnifying() { return magnifying; }
+
+    boolean toggleLoupe() {
+        if (!live) return false;
+        if (magnifying) { closeLoupe(); return true; }
+        try {
+            java.util.List<Integer> levels = ex.createParametersModifier(ex.getSupportedParameters())
+                    .getSupportedPreviewMagnification();
+            int level = Controls.loupeLevel(levels);
+            if (level == 0) return false;
+            if (!listening) {
+                ex.setPreviewMagnificationListener(new CameraEx.PreviewMagnificationListener() {
+                    public void onChanged(boolean active, int ratio, int step, Pair<Integer,Integer> center,
+                                          CameraEx source) {
+                        if (source != ex || !magnifying) return;
+                        if (active) confirmed = true;
+                        else if (confirmed) magnifying = false;
+                    }
+                    public void onInfoUpdated(boolean moving, Pair<Integer,Integer> center, CameraEx source) {}
+                });
+                listening = true;
+            }
+            confirmed = false;
+            magnifying = true;
+            ex.setPreviewMagnification(level, Pair.create(0, 0));
+            return true;
+        } catch (RuntimeException ignored) { /* Optional on some Sony bodies. */ }
+        catch (LinkageError ignored) {}
+        closeLoupe();
+        return false;
+    }
+
+    void closeLoupe() {
+        if (!magnifying) return;
+        ex.stopPreviewMagnification();
+        magnifying = false;
+    }
+
     void stop() {
+        closeLoupe();
         if (live) {
             live = false;
             camera.stopPreview();
@@ -87,6 +169,7 @@ final class SonyBody {
     }
 
     void shoot() {
+        closeLoupe();
         camera.takePicture(null, null, null);
         live = false;
     }
@@ -104,7 +187,11 @@ final class SonyBody {
     }
 
     String exposure() {
-        CameraEx.ParametersModifier p = parameters();
+        Camera.Parameters current = camera.getParameters();
+        float step = current.getExposureCompensationStep();
+        compensation = step > 0 && current.get("exposure-compensation") != null
+                ? Math.round(current.getExposureCompensation() * step * 3) : Integer.MIN_VALUE;
+        CameraEx.ParametersModifier p = ex.createParametersModifier(current);
         Pair<Integer, Integer> time = p.getShutterSpeed();
         String speed = "";
         if (time != null && time.first > 0 && time.second > 0) {
@@ -126,6 +213,10 @@ final class SonyBody {
             try { ex.setAutoPictureReviewControl(null); } catch (RuntimeException ignored) {}
             catch (LinkageError ignored) {}
             try { stop(); } catch (RuntimeException ignored) {}
+            catch (LinkageError ignored) {}
+            try { if (listening) ex.setPreviewMagnificationListener(null); } catch (RuntimeException ignored) {}
+            catch (LinkageError ignored) {}
+            restoreSettings();
             try { ex.release(); } catch (RuntimeException ignored) {}
             ex = null;
         }

@@ -44,7 +44,7 @@ final class Journal {
         d.writeInt(r.number); d.writeInt(r.taken);
         d.writeInt(r.day); d.writeInt(r.daily);
         d.writeBoolean(r.wind); d.writeLong(r.until); d.writeByte(r.format.ordinal());
-        d.writeLong(r.ticket); d.writeInt(r.shotDay); d.writeBoolean(r.raw);
+        d.writeLong(r.ticket); d.writeInt(r.shotDay); d.writeByte(r.rawOnly ? 2 : r.raw ? 1 : 0);
         d.writeInt(r.beforeCount); d.writeLong(r.beforeHash);
         d.writeLong(r.cropLength); d.writeLong(r.cropCrc);
         CRC32 crc = new CRC32();
@@ -71,7 +71,10 @@ final class Journal {
             int f = d.readUnsignedByte();
             if (f >= Roll.Format.values().length) return null;
             r.format = Roll.Format.values()[f];
-            r.ticket = d.readLong(); r.shotDay = d.readInt(); r.raw = d.readBoolean();
+            r.ticket = d.readLong(); r.shotDay = d.readInt(); int storage = d.readUnsignedByte();
+            if (storage > 2) return null;
+            r.rawOnly = storage == 2;
+            r.raw = storage == 1;
             r.beforeCount = d.readInt(); r.beforeHash = d.readLong();
             r.cropLength = d.readLong(); r.cropCrc = d.readLong();
             return d.readInt() == (int)crc.getValue() && d.available() == 0 && r.valid() ? r : null;

@@ -46,6 +46,8 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         controls = new Controls();
         issued = checking = recoverEmpty = buttonOwned = false;
         panel.roll = null;
+        panel.setup = null;
+        panel.applyFailed = panel.saving = false;
         panel.working = true;
         panel.problem = panel.message = null;
         panel.finder = panel.live = false;
@@ -59,7 +61,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             sendBroadcast(info);
             clock = new BodyClock();
             body = new SonyBody();
-            body.open(new Runnable() {
+            Setup setup = body.open(new Runnable() {
                 public void run() { ui.post(new Runnable() {
                     public void run() { if (generation == life) display(); }
                 }); }
@@ -68,30 +70,41 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                     public void run() { if (generation == life && issued) checkPhoto(); }
                 }); }
             });
-            final Session.Clock timer = clock;
-            final File card = Environment.getExternalStorageDirectory();
-            job(new Work() {
-                Roll run() throws IOException {
-                    if (!Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState()))
-                        throw new IOException("Insert writable SD card");
-                    loaded = new Session(card, timer, 1000);
-                    return loaded.state();
-                }
-                private Session loaded;
-                void done(Roll r) {
-                    session = loaded;
-                    panel.working = r.ticket != 0;
-                    if (panel.working) {
-                        waitStart = SystemClock.elapsedRealtime();
-                        checkPhoto();
-                    }
-                }
-            });
+            if (setup.ready()) loadCard();
+            else {
+                panel.working = false;
+                panel.setup = setup;
+            }
             ui.post(tick);
         } catch (ClassNotFoundException e) { error("Sony A6300 required", e); }
         catch (IOException e) { error(e.getMessage(), e); }
         catch (RuntimeException e) { error("Check camera and clock", e); }
         catch (LinkageError e) { error("Camera API unavailable", e); }
+    }
+
+    private void loadCard() {
+        panel.setup = null;
+        final Session.Clock timer = clock;
+        final boolean rawOnly = body.rawOnly;
+        final File card = Environment.getExternalStorageDirectory();
+        job(new Work() {
+            Roll run() throws IOException {
+                if (!Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState()))
+                    throw new IOException("Insert writable SD card");
+                loaded = new Session(card, timer, 1000, rawOnly);
+                return loaded.state();
+            }
+            private Session loaded;
+            void done(Roll r) {
+                session = loaded;
+                panel.working = r.ticket != 0;
+                if (panel.working) {
+                    panel.saving = true;
+                    waitStart = SystemClock.elapsedRealtime();
+                    checkPhoto();
+                }
+            }
+        });
     }
 
     @Override protected void onPause() {
@@ -110,7 +123,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     private void error(String message, Throwable cause) {
         Log.e("Roll67", message, cause);
         panel.problem = message;
-        panel.working = panel.live = false;
+        panel.working = panel.live = panel.saving = false;
         panel.invalidate();
     }
 
@@ -165,8 +178,12 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             }
             if (panel.roll != null) {
                 panel.seconds = (int)Math.max(0, (panel.roll.deadline() - clock.now() + 999) / 1000);
-                panel.today = panel.roll.today(clock.day());
                 panel.turns = controls.clicks;
+                panel.loupe = body.magnifying();
+                if (panel.saving) {
+                    panel.progress = session.progress.percent;
+                    panel.elapsed = (int)((SystemClock.elapsedRealtime() - waitStart) / 1000);
+                }
             }
             panel.invalidate();
         } catch (Exception e) { error("Check finder. Reopen app", e); }
@@ -177,7 +194,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         public void run() {
             display();
             if (panel.live && ticks % 3 == 0) {
-                try { panel.meter = body.exposure(); }
+                try { panel.meter = body.exposure(); panel.compensation = body.compensation; }
                 catch (RuntimeException e) { panel.meter = ""; }
                 catch (LinkageError e) { panel.meter = ""; }
             }
@@ -205,7 +222,8 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                         cancel();
                         return;
                     }
-                    issued = true;
+                    issued = panel.saving = true;
+                    panel.elapsed = 0; panel.progress = -1;
                     panel.live = false;
                     body.shoot();
                     buttonOwned = controls.held();
@@ -230,6 +248,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             Roll run() throws IOException { s.finish(id); return s.state(); }
             void done(Roll r) {
                 checking = false;
+                if (r.ticket == 0) panel.saving = false;
                 if (r.ticket == 0) {
                     issued = false;
                     panel.message = null;
@@ -239,6 +258,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 } else if (issued) {
                     error("No save. MENU then reopen", new IOException("Capture timeout"));
                 } else {
+                    panel.saving = false;
                     recoverEmpty = true;
                     panel.message = r.raw ? "Check JPG + ARW. Press center" : "Check card. Press center";
                 }
@@ -267,12 +287,17 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         final Session s = session;
         try {
             if (code == 518 || key == KeyEvent.KEYCODE_CAMERA) {
-                if (controls != null && controls.shutter(down, repeat, !busy && panel.live && panel.roll.ready())) take();
+                if (down && !repeat && !busy && panel.roll.wind) panel.blink();
+                boolean inspecting = body != null && body.magnifying();
+                if (down && inspecting) { body.closeLoupe(); display(); }
+                if (controls != null && controls.shutter(down, repeat,
+                        !busy && !inspecting && panel.live && panel.roll.ready())) take();
                 if (!down && buttonOwned && body != null) {
                     buttonOwned = false;
                     body.releaseButton();
                 }
             } else if (code == 516 || key == KeyEvent.KEYCODE_FOCUS) {
+                if (down && !busy && body.magnifying()) { body.closeLoupe(); display(); }
                 if (!repeat && !busy && panel.roll.ready()) body.focus(down);
             } else if (code == 517 || code == 207 || key == 207) {
                 return true; // Second focus contact and playback never launch a review.
@@ -286,12 +311,17 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             } else if (code == 528 || code == 529) {
                 if (!busy && down && panel.live) body.adjust(code == 528);
             } else if (code == 105 || code == 106 || key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                if (!busy && down && !repeat) {
-                    final int step = code == 105 || key == KeyEvent.KEYCODE_DPAD_LEFT ? -1 : 1;
-                    job(new Work() { Roll run() throws IOException { return s.format(step); } });
+                return true; // Fixed 6:7 frame.
+            } else if (code == 232 || key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
+                if (panel.finder && panel.live && !busy && down && !repeat && !controls.held() && panel.roll.ready()) {
+                    if (!body.toggleLoupe()) panel.loupeUnavailable();
+                    display();
+                } else if (!panel.finder && !panel.working && down && !repeat && resumed && panel.problem == null) {
+                    if (panel.setup != null && panel.setup.canApply() && !panel.applyFailed) {
+                        if (body.useForSession()) loadCard();
+                        else { panel.applyFailed = true; panel.invalidate(); }
+                    } else if (recoverEmpty) cancel();
                 }
-            } else if (code == 232 || key == KeyEvent.KEYCODE_DPAD_CENTER) {
-                if (recoverEmpty && !panel.finder && !panel.working && down && !repeat) cancel();
             } else if (code == 572 || code == 624 || (code >= 534 && code <= 551)) {
                 return true;
             } else return super.dispatchKeyEvent(e);

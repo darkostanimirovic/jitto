@@ -35,18 +35,24 @@ final class Raw {
     static boolean complete(File jpeg) throws IOException {
         String path = jpeg.getPath();
         File raw = new File(path.substring(0, path.length() - 3) + "ARW");
-        if (raw.length() < 6048L * 4024) return false;
+        return completeFile(raw);
+    }
+
+    static boolean completeFile(File raw) throws IOException { return strip(raw) > 0; }
+
+    static long strip(File raw) throws IOException {
+        if (raw.length() < 6048L * 4024) return -1;
         RandomAccessFile in = new RandomAccessFile(raw, "r");
         try {
             byte[] header = new byte[8];
             in.readFully(header);
-            if (u32(header, 0) != 0x002a4949) return false;
+            if (u32(header, 0) != 0x002a4949) return -1;
             byte[] root = entries(in, u32(header, 4));
             byte[] sensor = entries(in, tag(root, 330));
             long offset = tag(sensor, 273), bytes = tag(sensor, 279);
             return tag(sensor, 256) == 6048 && tag(sensor, 257) == 4024
                 && tag(sensor, 262) == 32803 && offset >= 8
-                && bytes == 6048L * 4024 && offset <= in.length() - bytes;
+                && bytes == 6048L * 4024 && offset <= in.length() - bytes ? offset : -1;
         } finally { in.close(); }
     }
 }
