@@ -18,9 +18,6 @@ struct job {
     int thumb, film;
     struct jpeg_destination_mgr dest;
     uLong crc;
-    JNIEnv *env;
-    jobject progress;
-    jfieldID percent;
     unsigned char read_buf[131072], write_buf[131072];
 };
 
@@ -147,8 +144,6 @@ static int convert(struct job *j, unsigned a, unsigned b) {
     JSAMPARRAY line = (*s->mem->alloc_sarray)((j_common_ptr)s, JPOOL_IMAGE, 3 * span, 1);
     while (s->output_scanline < s->output_height) {
         unsigned row = s->output_scanline;
-        if (!j->embedded && (row & 63) == 0)
-            (*j->env)->SetIntField(j->env, j->progress, j->percent, (jint)(100 * row / s->output_height));
         if (jpeg_read_scanlines(s, line, 1) != 1) return 0;
         if (row >= y && row < y + height) {
             JSAMPROW start = line[0] + 3 * (x - left);
@@ -161,12 +156,8 @@ static int convert(struct job *j, unsigned a, unsigned b) {
 }
 
 JNIEXPORT jlong JNICALL Java_dev_roll67_Crop_encode(
-    JNIEnv *env, jclass klass, jstring src, jstring tmp, jint a, jint b, jboolean film, jobject progress) {
+    JNIEnv *env, jclass klass, jstring src, jstring tmp, jint a, jint b, jboolean film) {
     (void)klass;
-    jclass status = (*env)->GetObjectClass(env, progress);
-    if (!status) return -1;
-    jfieldID percent = (*env)->GetFieldID(env, status, "percent", "I");
-    if (!percent) return -1;
     const char *in = (*env)->GetStringUTFChars(env, src, NULL);
     if (!in) return -1;
     const char *out = (*env)->GetStringUTFChars(env, tmp, NULL);
@@ -175,9 +166,6 @@ JNIEXPORT jlong JNICALL Java_dev_roll67_Crop_encode(
     jlong result = -1;
     if (j) {
         j->film = film;
-        j->env = env;
-        j->progress = progress;
-        j->percent = percent;
         j->in = fopen(in, "rb");
         if (j->in) j->out = fopen(out, "wb");
         if (j->out) {

@@ -21,6 +21,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     private Session session;
     private Controls controls;
     private boolean resumed, surface, issued, checking, recoverEmpty, buttonOwned;
+    private boolean deferred;
     private int generation;
     private long waitStart;
     private int ticks;
@@ -44,6 +45,10 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         final int life = ++generation;
         ticks = 0;
         controls = new Controls();
+        deferred = getPreferences(MODE_PRIVATE).getBoolean("cropOnImport", true);
+        panel.windingDuringSave = false;
+        panel.reading = null;
+        panel.meter = "";
         issued = checking = recoverEmpty = buttonOwned = false;
         panel.roll = null;
         panel.setup = null;
@@ -98,6 +103,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             void done(Roll r) {
                 session = loaded;
                 panel.working = r.ticket != 0;
+                if (!panel.working) showWorkflow();
                 if (panel.working) {
                     panel.saving = true;
                     waitStart = SystemClock.elapsedRealtime();
@@ -123,6 +129,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     private void error(String message, Throwable cause) {
         Log.e("Roll67", message, cause);
         panel.problem = message;
+        panel.windingDuringSave = false;
         panel.working = panel.live = panel.saving = false;
         panel.invalidate();
     }
@@ -163,16 +170,26 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         });
     }
 
-    private void display() {
+    private void showWorkflow() {
+        panel.hint(deferred ? "Crop on import" : "Crop on camera");
+    }
+
+    private void display() { display(true); }
+
+    private void display(boolean redraw) {
         if (!resumed || body == null) return;
         try {
             boolean eye = body.finder();
+            boolean previousLive = panel.live;
+            int previousSeconds = panel.seconds;
+            redraw |= eye != panel.finder;
             if (eye != panel.finder || ticks == 0) panel.aspect = body.aspect(eye);
             panel.finder = eye;
             if (!eye || !surface || panel.problem != null || recoverEmpty) {
                 panel.live = false;
+                panel.reading = null;
                 if (!issued) body.stop();
-            } else if (!issued && panel.roll != null && panel.roll.ticket == 0) {
+            } else if (!issued && !panel.saving && panel.roll != null && panel.roll.ticket == 0) {
                 body.preview(holder);
                 panel.live = body.live;
             }
@@ -180,21 +197,20 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 panel.seconds = (int)Math.max(0, (panel.roll.deadline() - clock.now() + 999) / 1000);
                 panel.turns = controls.clicks;
                 panel.loupe = body.magnifying();
-                if (panel.saving) {
-                    panel.progress = session.progress.percent;
-                    panel.elapsed = (int)((SystemClock.elapsedRealtime() - waitStart) / 1000);
-                }
+                panel.windingDuringSave = issued && panel.saving && panel.roll.taken < Roll.FRAMES - 1;
             }
-            panel.invalidate();
+            if (redraw || previousLive != panel.live || previousSeconds != panel.seconds || panel.live)
+                panel.invalidate();
         } catch (Exception e) { error("Check finder. Reopen app", e); }
         catch (LinkageError e) { error("Display API unavailable", e); }
     }
 
     private final Runnable tick = new Runnable() {
         public void run() {
-            display();
+            display(false);
+            if (panel.live) panel.reading = body.reading();
             if (panel.live && ticks % 3 == 0) {
-                try { panel.meter = body.exposure(); panel.compensation = body.compensation; }
+                try { panel.meter = body.exposure(); }
                 catch (RuntimeException e) { panel.meter = ""; }
                 catch (LinkageError e) { panel.meter = ""; }
             }
@@ -209,10 +225,10 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
     private void take() {
         final Session s = session;
-        final boolean raw = body.raw;
+        final boolean raw = body.raw, later = deferred;
         job(new Work() {
             long id;
-            Roll run() throws IOException { id = s.reserve(raw); return s.state(); }
+            Roll run() throws IOException { id = s.reserve(raw, later); return s.state(); }
             void done(Roll r) {
                 if (id == 0) return;
                 panel.working = true;
@@ -223,7 +239,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                         return;
                     }
                     issued = panel.saving = true;
-                    panel.elapsed = 0; panel.progress = -1;
+                    panel.reading = null;
                     panel.live = false;
                     body.shoot();
                     buttonOwned = controls.held();
@@ -248,10 +264,11 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             Roll run() throws IOException { s.finish(id); return s.state(); }
             void done(Roll r) {
                 checking = false;
-                if (r.ticket == 0) panel.saving = false;
                 if (r.ticket == 0) {
                     issued = false;
                     panel.message = null;
+                    if (controls.saved(r)) advance();
+                    else panel.saving = false;
                 } else if (SystemClock.elapsedRealtime() - waitStart < (issued ? 65000L : 4000L)) {
                     panel.working = true;
                     ui.postDelayed(poll, 1200);
@@ -263,6 +280,14 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                     panel.message = r.raw ? "Check JPG + ARW. Press center" : "Check card. Press center";
                 }
             }
+        });
+    }
+
+    private void advance() {
+        final Session current = session;
+        job(new Work() {
+            Roll run() throws IOException { return current.advance(Roll.CLICKS); }
+            void done(Roll r) { panel.saving = false; }
         });
     }
 
@@ -284,10 +309,9 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             return true;
         }
         boolean busy = !resumed || panel.problem != null || panel.working || session == null || recoverEmpty;
-        final Session s = session;
         try {
             if (code == 518 || key == KeyEvent.KEYCODE_CAMERA) {
-                if (down && !repeat && !busy && panel.roll.wind) panel.blink();
+                if (down && !repeat && ((!busy && panel.roll.wind) || panel.windingDuringSave)) panel.blink();
                 boolean inspecting = body != null && body.magnifying();
                 if (down && inspecting) { body.closeLoupe(); display(); }
                 if (controls != null && controls.shutter(down, repeat,
@@ -302,16 +326,35 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             } else if (code == 517 || code == 207 || key == 207) {
                 return true; // Second focus contact and playback never launch a review.
             } else if (code == 525 || code == 526) {
-                if (down && !repeat && !busy) {
-                    if (controls.turn(code == 525, e.getEventTime(), panel.roll, clock.now(), false)) {
-                        job(new Work() { Roll run() throws IOException { return s.advance(Roll.CLICKS); } });
-                    }
+                if (down && !repeat && (!busy || panel.windingDuringSave)) {
+                    if (controls.turn(code == 525, e.getEventTime(), panel.roll, clock.now(),
+                                      panel.windingDuringSave)) advance();
                     display();
                 }
             } else if (code == 528 || code == 529) {
                 if (!busy && down && panel.live) body.adjust(code == 528);
             } else if (code == 105 || code == 106 || key == KeyEvent.KEYCODE_DPAD_LEFT || key == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                return true; // Fixed 6:7 frame.
+                if (!busy && down && !repeat && !controls.held()) {
+                    boolean right = code == 106 || key == KeyEvent.KEYCODE_DPAD_RIGHT;
+                    if (panel.live && !body.magnifying()) {
+                        try { if (!body.bias(right)) panel.hint("LOCK"); }
+                        catch (RuntimeException refused) { panel.hint("LOCK"); }
+                        catch (LinkageError refused) { panel.hint("LOCK"); }
+                        ticks = 0;
+                    } else if (!panel.finder) {
+                        if (getPreferences(MODE_PRIVATE).edit().putBoolean("cropOnImport", right).commit()) {
+                            deferred = right;
+                            showWorkflow();
+                        } else panel.hint("Setting unavailable");
+                    }
+                }
+            } else if (code == 103 || key == KeyEvent.KEYCODE_DPAD_UP) {
+                if (!busy && down && !repeat && panel.live && !controls.held() && !body.magnifying()) {
+                    try { if (!body.spot()) panel.hint("LOCK"); }
+                    catch (RuntimeException refused) { panel.hint("LOCK"); }
+                    catch (LinkageError refused) { panel.hint("LOCK"); }
+                    ticks = 0;
+                }
             } else if (code == 232 || key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) {
                 if (panel.finder && panel.live && !busy && down && !repeat && !controls.held() && panel.roll.ready()) {
                     if (!body.toggleLoupe()) panel.loupeUnavailable();

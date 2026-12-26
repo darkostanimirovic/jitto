@@ -25,7 +25,8 @@ final class Roll implements Cloneable {
     long ticket;
     int shotDay, beforeCount;
     long beforeHash, cropLength, cropCrc;
-    boolean raw, rawOnly;
+    boolean raw, rawOnly, deferred, pair;
+    long pairLength, pairCrc;
 
     private Roll next() {
         try {
@@ -56,6 +57,7 @@ final class Roll implements Cloneable {
         Roll r = next();
         r.format = Format.FILM;
         r.ticket = 0;
+        r.deferred = r.pair = false;
         return r;
     }
 
@@ -71,6 +73,8 @@ final class Roll implements Cloneable {
         if (id == 0 || id != ticket || cropLength <= 0) return this;
         Roll r = next();
         r.ticket = r.cropLength = r.cropCrc = 0;
+        r.pairLength = r.pairCrc = 0;
+        r.deferred = r.pair = false;
         r.taken++;
         r.format = Format.FILM;
         r.wind = true;
@@ -96,6 +100,7 @@ final class Roll implements Cloneable {
         return revision >= 0 && number > 0 && taken >= 0 && taken <= FRAMES && daily >= 0
             && (!wind || (ticket == 0 && taken > 0)) && ticket >= 0 && ticket <= revision
             && (taken == FRAMES ? wind && until > 0 : until == 0)
-            && cropLength >= 0 && (cropLength == 0 || ticket != 0);
+            && (!pair || (raw && !deferred && ticket != 0 && (pairLength > 0) == (cropLength > 0)))
+            && (!deferred || ticket != 0) && cropLength >= 0 && (cropLength == 0 || ticket != 0);
     }
 }

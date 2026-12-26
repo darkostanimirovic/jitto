@@ -40,16 +40,23 @@ public class PanelCheck extends Instrumentation {
                     render(p, "cooldown");
                     r.taken = 6;
                     r.wind = false;
+                    p.seconds = 0;
+                    p.saving = p.windingDuringSave = true;
+                    p.turns = 12;
+                    render(p, "process");
+                    p.saving = p.windingDuringSave = false;
                     p.finder = p.live = true;
                     p.aspect = 4f / 3;
                     p.saving = true;
                     p.live = false;
-                    p.progress = 61;
                     render(p, "saving");
                     p.saving = false;
                     p.live = true;
-                    p.compensation = 2;
-                    p.meter = "1/250  F5.6  ISO 400";
+                    short[] bins = new short[128];
+                    bins[68] = 1000;
+                    bins[127] = 20;
+                    p.reading = Meter.read(bins);
+                    p.meter = "1/250  F5.6  ISO 400  -0.7 EV";
                     render(p, "FILM");
                     p.loupe = true;
                     render(p, "loupe");
@@ -75,14 +82,10 @@ public class PanelCheck extends Instrumentation {
                 c.drawLine(n * 40, -240, n * 40, 240, pen);
                 c.drawLine(-320, n * 40, 320, n * 40, pen);
             }
-            pen.setColor(0xfff5f0de);
-            pen.setStyle(Paint.Style.STROKE);
-            pen.setStrokeWidth(2);
-            c.drawCircle(0, 0, 80, pen);
-            c.drawLine(-28, 0, 28, 0, pen);
-            c.drawLine(0, -28, 0, 28, pen);
             c.translate(-width / 2, -height / 2);
         }
+        int[] before = new int[140 * 140];
+        b.getPixels(before, 0, 140, 250, 170, 140, 140);
         p.layout(0, 0, width, height);
         p.draw(c);
         if (p.finder && b.getPixel(0, height / 2) != Color.BLACK) throw new IOException("uncovered margin");
@@ -97,9 +100,17 @@ public class PanelCheck extends Instrumentation {
                 if (lit == 0) throw new IOException("missing setup line " + baseline);
             }
         }
-        if (p.saving && b.getPixel(width / 2, 183) == Color.BLACK)
-            throw new IOException("no save indicator");
+        if (p.saving && p.finder) {
+            int lit = 0;
+            for (int y = 0; y < height; y++) for (int x = 0; x < width; x++)
+                if (b.getPixel(x, y) != Color.BLACK) lit++;
+            if (lit < 30 || lit > 220) throw new IOException("expected one processing lamp " + lit);
+        }
         if (p.finder && p.live) {
+            int[] after = new int[before.length];
+            b.getPixels(after, 0, 140, 250, 170, 140, 140);
+            if (!java.util.Arrays.equals(before, after)) throw new IOException("center covered");
+            if (!p.loupe && Color.red(b.getPixel(570, 153)) < 140) throw new IOException("missing HI");
             // Ignore the engraved marks in the black surround when measuring the aperture.
             int n = 0;
             for (int x = 0; x < width; x++)
@@ -119,7 +130,7 @@ public class PanelCheck extends Instrumentation {
                 if ((Color.red(sample) > 140) != (i < p.roll.taken))
                     throw new IOException("wrong lamp " + i + " on " + name);
             }
-            boolean winding = p.roll.wind && p.seconds == 0;
+            boolean winding = p.windingDuringSave || p.roll.wind && p.seconds == 0;
             if ((Color.red(b.getPixel(561, 223)) > 110) != winding)
                 throw new IOException("fast forward " + name);
             for (int x = 224; x < 538; x++)

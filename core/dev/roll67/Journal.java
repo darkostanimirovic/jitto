@@ -44,9 +44,13 @@ final class Journal {
         d.writeInt(r.number); d.writeInt(r.taken);
         d.writeInt(r.day); d.writeInt(r.daily);
         d.writeBoolean(r.wind); d.writeLong(r.until); d.writeByte(r.format.ordinal());
-        d.writeLong(r.ticket); d.writeInt(r.shotDay); d.writeByte(r.rawOnly ? 2 : r.raw ? 1 : 0);
+        d.writeLong(r.ticket); d.writeInt(r.shotDay);
+        // 0..2 are legacy / single output, 3..5 are import, 6 is a pair of crops.
+        int kind = r.rawOnly ? 2 : r.raw ? 1 : 0;
+        d.writeByte(r.pair ? 6 : r.deferred ? 3 + kind : kind);
         d.writeInt(r.beforeCount); d.writeLong(r.beforeHash);
         d.writeLong(r.cropLength); d.writeLong(r.cropCrc);
+        if (r.pair) { d.writeLong(r.pairLength); d.writeLong(r.pairCrc); }
         CRC32 crc = new CRC32();
         crc.update(bytes.toByteArray());
         d.writeInt((int)crc.getValue());
@@ -71,12 +75,17 @@ final class Journal {
             int f = d.readUnsignedByte();
             if (f >= Roll.Format.values().length) return null;
             r.format = Roll.Format.values()[f];
-            r.ticket = d.readLong(); r.shotDay = d.readInt(); int storage = d.readUnsignedByte();
-            if (storage > 2) return null;
+            r.ticket = d.readLong(); r.shotDay = d.readInt();
+            int storage = d.readUnsignedByte();
+            if (storage > 6) return null;
+            r.pair = storage == 6;
+            r.deferred = storage >= 3 && !r.pair;
+            storage = r.pair ? 1 : storage % 3;
             r.rawOnly = storage == 2;
             r.raw = storage == 1;
             r.beforeCount = d.readInt(); r.beforeHash = d.readLong();
             r.cropLength = d.readLong(); r.cropCrc = d.readLong();
+            if (r.pair) { r.pairLength = d.readLong(); r.pairCrc = d.readLong(); }
             return d.readInt() == (int)crc.getValue() && d.available() == 0 && r.valid() ? r : null;
         } catch (EOFException partial) { return null; }
     }

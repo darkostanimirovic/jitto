@@ -64,6 +64,25 @@ public final class Checks {
         for (int i = 1; i <= 26; i++)
             check(!c.turn(true, i + 3, r, 0, false) && c.clicks == i, "locked through notch " + i);
         check(c.turn(true, 30, r, 0, false) && c.clicks == 0, "27 notches advance once");
+        Roll pending = new Roll().reserve(20270112, false, 0, 0);
+        for (int n = 1; n <= 28; n++)
+            check(!c.turn(true, 30 + n, pending, 0, true), "dial cannot arm during save");
+        check(c.clicks == 27 && !pending.ready(), "bank one full wind while saving");
+        check(c.saved(pending.prepared(pending.ticket, 1, 2).commit(pending.ticket, 0)) && c.clicks == 0, "use banked wind once");
+        c.turn(true, 59, pending, 0, true);
+        check(!c.saved(pending.prepared(pending.ticket, 1, 2).commit(pending.ticket, 0)) && c.clicks == 1, "partial survives commit");
+        pending.taken = 9;
+        c.turn(true, 60, pending, 0, true);
+        check(c.clicks == 0, "no early wind on frame ten");
+        check(Meter.read(null) == null && Meter.read(new short[256]) == null, "no invented reading");
+        short[] bins = new short[256];
+        bins[128] = (short)40000;
+        Meter normal = Meter.read(bins);
+        check(!normal.high && !normal.low && normal.position == 128, "unsigned histogram");
+        bins[255] = 400;
+        check(Meter.read(bins).high && !Meter.read(bins).low, "bright warning");
+        bins[0] = 500;
+        check(Meter.read(bins).low && Meter.read(bins).high, "both extremes");
     }
     private static void frames() {
         StillFrame wideLarge = new StillFrame("16:9", "large", "6000x3376");
@@ -141,8 +160,9 @@ public final class Checks {
         check(!coarse.advance(27).ready(), "coarse RTC cannot shorten cooldown");
         check(s.advance(27).ready() && s.state().number == 2 && s.state().taken == 0, "next roll");
         check(s.state().today(time.day) == 5, "daily carries");
-        long id = s.reserve(true);
-        copy(fixture, photo(card, 11), Integer.MAX_VALUE);
+        s = new Session(card, time, 0, false);
+        long id = s.reserve(true, true);
+        copy(new File(root, "large.jpg"), photo(card, 11), Integer.MAX_VALUE);
         check(!s.finish(id) && s.state().taken == 0, "absent ARW");
         File raw = new File(card, "DCIM/100MSDCF/DSC00011.ARW");
         RandomAccessFile rf = new RandomAccessFile(raw, "rw");
@@ -163,8 +183,44 @@ public final class Checks {
         rf = new RandomAccessFile(raw, "rw");
         rf.setLength(6048L * 4024 + 128);
         rf.close();
+        check(!s.finish(id), "empty preallocated sensor tail");
+        rf = new RandomAccessFile(raw, "rw");
+        rf.seek(rf.length() - 16);
+        rf.write(123);
+        rf.close();
         check(s.finish(id) && raw.length() == 6048L * 4024 + 128, "RAW sidecar retained");
 
+        File receipt = new File(card, "ROLL67/R0000002/F01.R67");
+        check(receipt.length() > 0 && receipt.length() < 128 && Receipt.read(receipt, card).length == 2, "pair deferred");
+        rf = new RandomAccessFile(raw, "rw");
+        rf.seek(4096);
+        rf.writeInt(2);
+        rf.seek(raw.length() - 10);
+        rf.write(1);
+        rf.close();
+        try { Receipt.read(receipt, card); throw new AssertionError("replaced source"); }
+        catch (IOException expected) { check(true, "changed original refused"); }
+        card = card(root, "LATER");
+        s = new Session(card, time);
+        id = s.reserve(false, true);
+        File large = new File(root, "large.jpg");
+        copy(large, photo(card, 1), (int)large.length() - 10);
+        check(!s.finish(id), "short JPEG not counted in import mode");
+        copy(large, photo(card, 1), Integer.MAX_VALUE);
+        FileOutputStream padded = new FileOutputStream(photo(card, 1), true);
+        padded.write(new byte[512]);
+        padded.close();
+        check(Receipt.completeJpeg(photo(card, 1)), "padded JPEG");
+        s = new Session(card, time, 0, true);
+        receipt = s.target();
+        check(s.finish(id) && !s.finish(id) && receipt.getName().equals("F01.R67"), "deferred across restart");
+        check(Receipt.read(receipt, card)[0].equals(photo(card, 1)), "receipt links to original");
+        rf = new RandomAccessFile(receipt, "rw");
+        rf.seek(4);
+        rf.writeByte(1);
+        rf.close();
+        try { Receipt.read(receipt, card); throw new AssertionError("corrupt link accepted"); }
+        catch (IOException expected) { check(true, "receipt CRC"); }
         card = card(root, "SHORT");
         s = new Session(card, time);
         id = s.reserve(false);
@@ -177,9 +233,8 @@ public final class Checks {
         catch (IOException expected) { check(s.state().taken == 0 && s.target().isDirectory(), "collision"); }
         check(s.target().delete(), "clear clash");
         File temp = new File(s.target().getParentFile(), "CROP.TMP");
-        Crop.Progress progress = new Crop.Progress();
-        long crc = Crop.write(photo(card, 1), temp, s.state().format, progress);
-        check(crc == Crop.checksum(temp) && progress.percent == 100, "streaming CRC and completion");
+        long crc = Crop.write(photo(card, 1), temp, s.state().format);
+        check(crc == Crop.checksum(temp), "streaming CRC and completion");
         Journal journal = new Journal(new File(card, "ROLL67"));
         journal.save(s.state().prepared(id, temp.length(), Crop.checksum(temp)));
         check(temp.renameTo(s.target()), "power cut after rename");
@@ -230,7 +285,7 @@ public final class Checks {
         for (Roll.Format f : Roll.Format.values()) {
             long start = System.nanoTime();
             File file = new File(root, f.name() + ".JPG");
-            long encoded = Crop.write(new File(root, "large.jpg"), file, f, progress);
+            long encoded = Crop.write(new File(root, "large.jpg"), file, f);
             if (encoded != Crop.checksum(file)) throw new AssertionError("full-size CRC");
             System.out.println("Cropped " + f + " in " + (System.nanoTime() - start) / 1000000 + " ms");
         }

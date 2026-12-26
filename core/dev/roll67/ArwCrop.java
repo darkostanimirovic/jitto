@@ -82,8 +82,7 @@ final class ArwCrop {
         preview(offset(end(main), 2), true);
     }
 
-    static long write(File source, File tmp, Crop.Progress progress) throws IOException {
-        progress.percent = 0;
+    static long write(File source, File tmp) throws IOException {
         long strip = Raw.strip(source);
         require(strip >= 8 && strip <= 4 * 1024 * 1024);
         CRC32 crc = new CRC32();
@@ -105,7 +104,6 @@ final class ArwCrop {
                         System.arraycopy(rows, i * STRIDE + X, rows, i * WIDTH, WIDTH);
                     crc.update(rows, 0, n * WIDTH);
                     out.write(rows, 0, n * WIDTH);
-                    progress.percent = (row + n) * 100 / HEIGHT;
                 }
             } finally { out.close(); }
             require(tmp.length() == strip + WIDTH * HEIGHT);

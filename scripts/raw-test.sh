@@ -11,6 +11,7 @@ cb4d97c2691762545e6c9f7cbe3f7ecd8fffb7cebe9e8a5add5dd58ab2c86f6a  783.ARW
 d96dc154ed8811d52548dab52d32f9e25a654b574ce702325fae47c86e2a624a  979.ARW
 SUMS
 )
+java -Djava.awt.headless=true -cp "$out/test" Fixture make "$work"
 java -Xmx24m -Djava.library.path="$out/host" -cp "$out/test" dev.roll67.ArwChecks "$work"
 if [[ $# -gt 1 ]]; then
     serial=$2
@@ -21,7 +22,7 @@ if [[ $# -gt 1 ]]; then
     remote=/sdcard/$(basename "$work")
     "$bt/d8" --min-api 10 --lib "$platform" --classpath "$out/classes" --output "$work/checks.zip" "$out/test/dev/roll67/"ArwChecks*.class
     "${dev[@]}" shell mkdir "$remote"
-    "${dev[@]}" push "$work"/{783,979}.ARW "$remote/"
+    "${dev[@]}" push "$work/large.jpg" "$work"/{783,979}.ARW "$remote/"
     "${dev[@]}" push "$work/checks.zip" /data/local/tmp/roll67-raw.zip
     "${dev[@]}" shell "dalvikvm -Xmx24m -Djava.library.path=/data/data/dev.roll67/lib -cp $pkg:/data/local/tmp/roll67-raw.zip dev.roll67.ArwChecks $remote" | tee "$work/result"
     test "$(grep -c 'PASS RAW' "$work/result")" = 2

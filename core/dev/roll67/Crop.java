@@ -6,14 +6,12 @@ import java.util.zip.CRC32;
 final class Crop {
     static { System.loadLibrary("roll67"); }
     static void checkLibrary() { /* Force library loading before the shutter is available. */ }
-    static final class Progress { volatile int percent = -1; }
-    private static native long encode(String source, String temporary, int x, int y, boolean film, Progress progress);
+    private static native long encode(String source, String temporary, int x, int y, boolean film);
     static native int preview(byte[] header, int offset, int length, boolean thumb);
 
-    static long write(File jpeg, File tmp, Roll.Format format, Progress progress) throws IOException {
-        long crc = encode(jpeg.getPath(), tmp.getPath(), format.x, format.y, format == Roll.Format.FILM, progress);
+    static long write(File jpeg, File tmp, Roll.Format format) throws IOException {
+        long crc = encode(jpeg.getPath(), tmp.getPath(), format.x, format.y, format == Roll.Format.FILM);
         if (crc < 0) throw new IOException("Check JPEG and free space");
-        progress.percent = 100;
         flush(tmp);
         RandomAccessFile out = new RandomAccessFile(tmp, "r");
         try {

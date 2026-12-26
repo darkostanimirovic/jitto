@@ -32,13 +32,24 @@ final class Raw {
         return -1;
     }
 
-    static boolean complete(File jpeg) throws IOException {
+    static File companion(File jpeg) {
         String path = jpeg.getPath();
-        File raw = new File(path.substring(0, path.length() - 3) + "ARW");
-        return completeFile(raw);
+        return new File(path.substring(0, path.length() - 3) + "ARW");
     }
 
-    static boolean completeFile(File raw) throws IOException { return strip(raw) > 0; }
+    static boolean completeFile(File raw) throws IOException {
+        long start = strip(raw);
+        if (start <= 0) return false;
+        // FAT can report the final length while the last ARW2 blocks are still zero-filled.
+        RandomAccessFile in = new RandomAccessFile(raw, "r");
+        try {
+            byte[] tail = new byte[4096];
+            in.seek(start + 6048L * 4024 - tail.length);
+            in.readFully(tail);
+            for (byte b : tail) if (b != 0) return true;
+            return false;
+        } finally { in.close(); }
+    }
 
     static long strip(File raw) throws IOException {
         if (raw.length() < 6048L * 4024) return -1;

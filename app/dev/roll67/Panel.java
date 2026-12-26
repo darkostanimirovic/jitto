@@ -25,7 +25,20 @@ final class Panel extends View {
     boolean finder, live, working, saving, applyFailed;
     float aspect = 16f / 9;
     String meter = "", problem, message;
-    int seconds, turns, elapsed, progress = -1, compensation = Integer.MIN_VALUE;
+    int seconds, turns;
+    Meter reading;
+    boolean windingDuringSave;
+    private String hint;
+    private boolean finderHint;
+    private long hintUntil;
+
+    void hint(String text) {
+        hint = text;
+        finderHint = finder;
+        hintUntil = SystemClock.uptimeMillis() + 2200;
+        postInvalidateDelayed(2250);
+        invalidate();
+    }
 
     Panel(Context context) {
         super(context);
@@ -43,6 +56,7 @@ final class Panel extends View {
 
     void loupeUnavailable() {
         unavailableUntil = SystemClock.uptimeMillis() + 1500;
+        postInvalidateDelayed(1550);
         invalidate();
     }
 
@@ -80,7 +94,7 @@ final class Panel extends View {
             if (live && roll != null && problem == null) finder(c, w, h);
             else {
                 c.drawColor(Color.BLACK);
-                if (saving && problem == null) saveIndicator(c, w / 2, h / 2);
+                if (saving && problem == null) lamp(c, w - 34, h - 34);
                 else if (problem != null && roll != null) fit(c, "Check monitor", w, 186, 16, AMBER);
             }
             return;
@@ -110,28 +124,17 @@ final class Panel extends View {
         fit(c, "MENU  ·  Exit Roll67", w, 315, 17, SILVER);
     }
 
-    private String stage() {
-        if (progress < 0) return "Saving";
-        if (progress >= 100) return "Verifying";
-        return "Cropping";
-    }
-
-    private void saveIndicator(Canvas c, float x, float y) {
-        pen.setStyle(Paint.Style.STROKE);
-        pen.setStrokeWidth(2);
-        pen.setColor(0xff43423b);
-        c.drawCircle(x, y - 10, 32, pen);
-        if (progress >= 0) {
-            pen.setColor(AMBER);
-            arc.set(x - 32, y - 42, x + 32, y + 22);
-            c.drawArc(arc, -90, progress * 3.6f, false, pen);
-        }
-        pen.setStyle(Paint.Style.FILL);
-        pen.setTypeface(Typeface.MONOSPACE);
-        text(c, progress >= 0 && progress < 100 ? progress + "%" : elapsed + "s",
-                x, y - 4, 17, PAPER, CENTER);
-        pen.setTypeface(Typeface.DEFAULT);
-        text(c, stage(), x, y + 50, 17, SILVER, CENTER);
+    private void lamp(Canvas c, float x, float y) {
+        pen.setColor(0xff494138);
+        c.drawCircle(x, y, 5.5f, pen);
+        pen.setColor(0xff160e09);
+        c.drawCircle(x, y + .4f, 4.6f, pen);
+        pen.setColor(0xffc64822);
+        c.drawCircle(x, y, 3.9f, pen);
+        pen.setColor(0xffff9d50);
+        c.drawCircle(x - .5f, y - .7f, 2.7f, pen);
+        pen.setColor(0xffffde9b);
+        c.drawCircle(x - 1, y - 1.4f, 1, pen);
     }
 
     private void finder(Canvas c, float w, float h) {
@@ -147,31 +150,18 @@ final class Panel extends View {
         c.drawRect(0, top, left, h - top, pen);
         c.drawRect(right, top, w, h - top, pen);
         surround(c, left, right, top, height);
-        // Fine framing marks with a dark keyline remain readable on light and dark subjects.
-        float x = (left + right) / 2, y = h / 2, r = height * .073f;
-        pen.setStyle(Paint.Style.STROKE);
-        for (int i = 0; i < 2; i++) {
-            pen.setStrokeWidth(i == 0 ? 2.2f : .9f);
-            pen.setColor(i == 0 ? 0x77000000 : 0xbbfffbea);
-            c.drawCircle(x, y, r, pen);
-            for (int side = -1; side <= 1; side += 2) {
-                c.drawLine(x + side * (r - 4), y, x + side * (r + 6), y, pen);
-                c.drawLine(x, y + side * (r - 4), x, y + side * (r + 6), pen);
-                float edge = side == -1 ? left : right;
-                c.drawLine(edge, y, edge - side * 8, y, pen);
-            }
-        }
-        pen.setStyle(Paint.Style.FILL);
         pen.setTypeface(Typeface.MONOSPACE);
+        if (!loupe) light(c, (w + right) / 2, h / 2);
+        if (hintUntil > SystemClock.uptimeMillis() && finderHint)
+            text(c, hint, left / 2, h / 2 + 40, 11, AMBER, CENTER);
         int tint = roll.wind || working ? AMBER : PAPER;
         if (roll.wind && blinkUntil > SystemClock.uptimeMillis() && visible())
-            windIcon(c, (w + right) / 2, h / 2);
+            windIcon(c, (w + right) / 2, h / 2 + 96);
         if (top >= 15) {
             float baseline = h - top / 2 + 4;
-            text(c, meter, left + 1, baseline, 12, PAPER, Paint.Align.LEFT);
-            float start = right - 113;
-            if (compensation != Integer.MIN_VALUE && start > left + pen.measureText(meter) + 9)
-                scale(c, start, baseline - 4);
+            pen.setTextSize(12);
+            float size = 12 * Math.min(1, (right - left - 25) / Math.max(1, pen.measureText(meter)));
+            text(c, meter, left + 1, baseline, size, PAPER, Paint.Align.LEFT);
             text(c, two(roll.taken), right - 1, baseline, 13, tint, Paint.Align.RIGHT);
         } else {
             c.save();
@@ -220,17 +210,31 @@ final class Panel extends View {
         }
     }
 
-    // Exposure compensation in third stops. Do not substitute a made-up meter reading.
-    private void scale(Canvas c, float left, float y) {
-        text(c, "−", left, y + 3, 11, SILVER, CENTER);
-        text(c, "+", left + 84, y + 3, 11, SILVER, CENTER);
-        for (int i = -6; i <= 6; i++) {
-            float x = left + 42 + 5 * i;
-            boolean selected = i == Math.max(-6, Math.min(6, compensation));
-            pen.setColor(selected ? PAPER : 0xff868980);
-            float h = selected ? 5 : i % 3 == 0 ? 3 : 1.5f;
-            c.drawRect(x - 1, y - h, x + 1, y + h, pen);
+    // A reflected-light scale in the mask. The brass index tracks the median preview tone.
+    private void light(Canvas c, float x, float y) {
+        if (reading == null) {
+            text(c, "Y —", x, y + 4, 11, SILVER, CENTER);
+            return;
         }
+        text(c, "HI", x, y - 48, 12, reading.high ? AMBER : SILVER, CENTER);
+        text(c, "LO", x, y + 57, 12, reading.low ? AMBER : SILVER, CENTER);
+        pen.setColor(0xff605b50);
+        c.drawRect(x - .55f, y - 40, x + .55f, y + 40, pen);
+        for (int i = -4; i <= 4; i++) {
+            float tick = y + i * 10;
+            pen.setColor(i % 2 == 0 ? SILVER : 0xff817a6b);
+            c.drawRect(x - (i % 2 == 0 ? 6 : 3), tick - .6f, x + 1, tick + .6f, pen);
+        }
+        float level = y + 40 - reading.position * 80f / 255;
+        index.reset();
+        index.moveTo(x - 5, level);
+        index.lineTo(x + 11, level - 3);
+        index.lineTo(x + 11, level + 3);
+        index.close();
+        pen.setColor(0xffe9b16b);
+        c.drawPath(index, pen);
+        if (reading.high) lamp(c, x, y - 65);
+        if (reading.low) lamp(c, x, y + 65);
     }
 
     private void windIcon(Canvas c, float x, float y) {
@@ -255,8 +259,8 @@ final class Panel extends View {
     }
 
     private void back(Canvas c, float w) {
-        boolean winding = roll.wind && seconds == 0;
-        float fraction = working ? 1 : (float)turns / Roll.CLICKS;
+        boolean winding = (roll.wind && seconds == 0) || (windingDuringSave && turns < Roll.CLICKS);
+        float fraction = (float)turns / Roll.CLICKS;
         if (plate != null) {
             c.save();
             c.translate(w / 2, 180);
@@ -287,8 +291,10 @@ final class Panel extends View {
         }
         String note = problem != null ? problem : message;
         if (note != null) fit(c, note, w, 254, 20, AMBER);
-        else if (saving) saveIndicator(c, w / 2, 83);
+        else if (saving) lamp(c, w / 2 - 146, 178);
         else if (seconds > 0)
             fit(c, two(seconds / 60) + ":" + two(seconds % 60), w, 243, 18, AMBER);
+        else if (hintUntil > SystemClock.uptimeMillis() && !finderHint)
+            fit(c, hint, w, 244, 16, SILVER);
     }
 }

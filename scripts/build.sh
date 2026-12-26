@@ -22,7 +22,7 @@ keys=${ROLL67_KEYS:-"$HOME/.local/share/roll67"}
             -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Roll67" -storepass:file "$keys/pass"
     fi
 )
-apk="$out/Roll67-0.2.0.apk"
+apk="$out/Roll67-0.3.0.apk"
 "$bt/apksigner" sign --ks "$keys/camera.p12" --ks-pass "file:$keys/pass" --min-sdk-version 10 \
     --v1-signing-enabled true --v2-signing-enabled false --v3-signing-enabled false \
     --v4-signing-enabled false --out "$apk" "$out/aligned.apk"
@@ -30,4 +30,4 @@ apk="$out/Roll67-0.2.0.apk"
 "$bt/zipalign" -c 4 "$apk"
 "$bt/aapt" dump badging "$apk" | grep -E '^(package|sdkVersion|targetSdkVersion|launchable-activity|native-code)'
 test "$(head -c 7 "$out/package/classes.dex" | tail -c 3)" = 035
-(cd "$out" && sha256sum Roll67-0.2.0.apk | tee SHA256SUMS)
+(cd "$out" && sha256sum Roll67-0.3.0.apk | tee SHA256SUMS)

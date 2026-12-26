@@ -12,7 +12,6 @@ final class Session {
     private Photos baseline;
     private final boolean rawOnly;
     private Roll state;
-    final Crop.Progress progress = new Crop.Progress();
 
     Session(File card, Clock clock) throws IOException {
         this(card, clock, 0);
@@ -51,20 +50,28 @@ final class Session {
 
     Roll advance(int clicks) throws IOException { return persist(state.advance(clock.now(), clicks)); }
 
-    File target() {
+    private File frame(String extension) {
         File roll = new File(root, String.format(Locale.US, "R%07d", state.number));
-        boolean arw = state.ticket != 0 ? state.rawOnly : rawOnly;
-        return new File(roll, String.format(Locale.US, arw ? "F%02d.ARW" : "F%02d.JPG", state.taken + 1));
+        return new File(roll, String.format(Locale.US, "F%02d.", state.taken + 1) + extension);
     }
 
-    long reserve(boolean raw) throws IOException {
+    File target() {
+        boolean arw = state.ticket != 0 ? state.rawOnly : rawOnly;
+        return frame(state.deferred ? "R67" : arw ? "ARW" : "JPG");
+    }
+
+    long reserve(boolean raw) throws IOException { return reserve(raw, false); }
+
+    long reserve(boolean raw, boolean deferred) throws IOException {
         if (!state.ready()) return 0;
-        progress.percent = -1;
         File dir = target().getParentFile();
         if (!dir.isDirectory() && !dir.mkdir()) throw new IOException("Check card space");
-        if (target().exists()) throw new IOException("Crop already exists");
+        if (frame("JPG").exists() || frame("ARW").exists() || frame("R67").exists())
+            throw new IOException("Frame already exists");
         Roll next = state.reserve(clock.day(), raw && !rawOnly, baseline.count(), baseline.hash);
         next.rawOnly = rawOnly;
+        next.deferred = deferred;
+        next.pair = next.raw && !deferred;
         return persist(next).ticket;
     }
 
@@ -74,7 +81,7 @@ final class Session {
     void cancelEmpty(long id) throws IOException {
         if (!pending(id)) return;
         Photos photos = new Photos(card, state.rawOnly);
-        if (photos.added(state) != null || state.cropLength != 0 || target().exists())
+        if (photos.added(state) != null || state.cropLength != 0 || target().exists() || (state.pair && frame("ARW").exists()))
             throw new IOException("Recover saved photo first");
         persist(state.abort(id));
         if (state.rawOnly == rawOnly) baseline = photos;
@@ -83,27 +90,51 @@ final class Session {
     /** May be called repeatedly after a store signal, on a timer, or on restart. */
     boolean finish(long id) throws IOException {
         if (!pending(id)) return false;
-        File out = target();
-        File tmp = new File(out.getParentFile(), "CROP.TMP");
         Photos after = new Photos(card, state.rawOnly);
         File source = after.added(state);
-        if (source == null || source.length() == 0 || (state.raw && !Raw.complete(source))) return false;
+        if (source == null || source.length() == 0) return false;
+        File raw = state.raw ? Raw.companion(source) : null;
+        if (raw != null && !Raw.completeFile(raw)) return false;
         if (state.rawOnly && !Raw.completeFile(source)) return false;
-        if (!out.exists()) {
-            // A partial temp can always be recreated from the untouched Sony original.
-            long bytes = source.length();
-            long crc = state.rawOnly ? ArwCrop.write(source, tmp, progress)
-                                     : Crop.write(source, tmp, state.format, progress);
-            if (bytes != source.length()) { progress.percent = -1; return false; }
-            persist(state.prepared(id, tmp.length(), crc));
-            if (out.exists() || !tmp.renameTo(out)) throw new IOException("Cannot publish crop");
+        if (state.deferred && !state.rawOnly && !Receipt.completeJpeg(source)) return false;
+
+        File out = target(), second = frame("ARW");
+        File tmp = new File(out.getParentFile(), "CROP.TMP");
+        File pairTmp = new File(out.getParentFile(), "PAIR.TMP");
+        if (state.cropLength == 0) {
+            if (out.exists() || (state.pair && second.exists())) throw new IOException("Frame already exists");
+            long bytes = source.length(), rawBytes = raw == null ? 0 : raw.length();
+            long crc = encode(source, raw, tmp);
+            Roll next = state.prepared(id, tmp.length(), crc);
+            if (state.pair) {
+                next.pairCrc = ArwCrop.write(raw, pairTmp);
+                next.pairLength = pairTmp.length();
+            }
+            if (source.length() != bytes || (raw != null && raw.length() != rawBytes)) return false;
+            persist(next);
         }
-        progress.percent = 100;
-        // A battery removal between rename and commit arrives here with a prepared record.
-        if (state.cropLength == 0 || out.length() != state.cropLength || Crop.checksum(out) != state.cropCrc)
-            throw new IOException("Crop verification failed");
+        // Recovery may find zero, one or both renames complete. Only publish a matching temp.
+        if (!out.exists() && !tmp.exists()) encode(source, raw, tmp);
+        publish(tmp, out, state.cropLength, state.cropCrc);
+        if (state.pair) {
+            if (!second.exists() && !pairTmp.exists()) ArwCrop.write(raw, pairTmp);
+            publish(pairTmp, second, state.pairLength, state.pairCrc);
+        }
         persist(state.commit(id, clock.now()));
         if (state.rawOnly == rawOnly) baseline = after;
         return true;
+    }
+
+    private long encode(File source, File raw, File tmp) throws IOException {
+        if (state.deferred) return Receipt.write(source, raw, tmp);
+        return state.rawOnly ? ArwCrop.write(source, tmp) : Crop.write(source, tmp, state.format);
+    }
+
+    private static void publish(File tmp, File out, long length, long crc) throws IOException {
+        File written = out.exists() ? out : tmp;
+        if (length <= 0 || written.length() != length || Crop.checksum(written) != crc)
+            throw new IOException("Frame verification failed");
+        if (written == tmp && (out.exists() || !tmp.renameTo(out) || out.length() != length))
+            throw new IOException("Cannot publish frame");
     }
 }

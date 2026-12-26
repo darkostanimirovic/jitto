@@ -23,6 +23,10 @@ public class CameraEx {
     public native void incrementShutterSpeed();
     public native void decrementShutterSpeed();
 
+    public static class AnalizedData { public com.sony.scalar.meta.Histogram hist; }
+    public interface PreviewAnalizeListener { void onAnalizedData(AnalizedData data, CameraEx camera); }
+    public native void setPreviewAnalizeListener(PreviewAnalizeListener listener);
+
     public static class StoreImageInfo { public String DirectoryName, FileName; }
     public interface StoreImageCompleteListener { void onDone(int id, StoreImageInfo info, CameraEx ex); }
     public native void setStoreImageCompleteListener(StoreImageCompleteListener listener);
@@ -35,6 +39,9 @@ public class CameraEx {
     public static class ParametersModifier {
         public native java.util.List<Integer> getSupportedPreviewMagnification();
         public native String getDriveMode();
+        public native String getMeteringMode();
+        public native java.util.List<String> getSupportedMeteringModes();
+        public native void setMeteringMode(String value);
         public native String getImageSize();
         public native String getPictureStorageFormat();
         public native String getImageAspectRatio();

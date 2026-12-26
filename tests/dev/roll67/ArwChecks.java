@@ -10,8 +10,50 @@ public final class ArwChecks {
         public int day() { return 20270112; }
     };
 
+    private static void workflow(File root, boolean rawOnly, boolean later) throws Exception {
+        String mode = (rawOnly ? "RAW" : "PAIR") + (later ? "-import" : "-camera");
+        File card = new File(root, mode);
+        File dir = new File(card, "DCIM/100MSDCF");
+        if (!dir.mkdirs()) throw new IOException("fresh directory required");
+        Session s = new Session(card, CLOCK, 0, rawOnly);
+        long id = s.reserve(!rawOnly, later);
+        File raw = new File(root, "979.ARW"), jpeg = new File(root, "large.jpg");
+        File target = s.target(), parent = target.getParentFile();
+        File arw = new File(dir, "DSC00001.ARW"), jpg = new File(dir, "DSC00001.JPG");
+        if (!raw.renameTo(arw) || (!rawOnly && !jpeg.renameTo(jpg))) throw new IOException("move");
+        s = new Session(card, CLOCK, 0, !rawOnly);
+        long start = System.nanoTime();
+        if (!s.finish(id) || s.finish(id) || !s.state().wind || s.state().taken != 1)
+            throw new AssertionError("workflow commit");
+        long elapsed = System.nanoTime() - start;
+        long bytes = target.length();
+        if (later) {
+            if (bytes >= 128 || Receipt.read(target, card).length != (rawOnly ? 1 : 2))
+                throw new AssertionError("invalid receipt");
+        } else {
+            File second = new File(parent, "F01.ARW");
+            if (!rawOnly) bytes += second.length();
+            if (!second.isFile() || second.length() != Raw.strip(arw) + 3360 * 3920)
+                throw new AssertionError("missing raw");
+            if (!rawOnly) {
+                // Simulate power loss after JPEG rename, before RAW publication.
+                File last = new File(card, "ROLL67/STATE1.BIN");
+                if (!last.delete() || !second.renameTo(new File(parent, "PAIR.TMP"))) throw new IOException("simulate");
+                s = new Session(card, CLOCK);
+                if (!s.finish(id) || s.finish(id) || s.state().taken != 1 || !second.isFile())
+                    throw new AssertionError("pair recovery");
+            }
+        }
+        System.out.println("BENCH " + mode + " finish " + elapsed / 1000000 + " ms, " + bytes + " bytes");
+        if (!arw.renameTo(raw) || (!rawOnly && !jpg.renameTo(jpeg))) throw new IOException("restore");
+    }
+
     public static void main(String[] args) throws Exception {
         File root = new File(args[0]);
+        for (boolean rawOnly : new boolean[]{true, false}) {
+            workflow(root, rawOnly, false);
+            workflow(root, rawOnly, true);
+        }
         for (String sample : new String[]{"783", "979"}) {
             File card = new File(root, "card" + sample);
             File dir = new File(card, "DCIM/100MSDCF");

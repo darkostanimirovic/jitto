@@ -1,0 +1,71 @@
+"""Make a standard uncompressed DNG from a physically cropped A6300 ARW on the desktop."""
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+import numpy as np
+import rawpy
+import tifffile
+
+
+def convert(source: Path, target: Path):
+    with tifffile.TiffFile(source) as arw:
+        tags = arw.pages[0].tags
+        if tags[272].value != "ILCE-6300":
+            raise ValueError("Expected Sony ILCE-6300")
+        orientation = int(tags[274].value)
+        taken = tags[306].value if 306 in tags else None
+    with rawpy.imread(str(source)) as raw:
+        pixels = raw.raw_image.copy()
+        if pixels.shape != (3920, 3360) or not np.array_equal(raw.raw_pattern, [[0, 1], [3, 2]]):
+            raise ValueError("Expected a cropped 3360 × 3920 RGGB mosaic")
+        black = tuple(raw.black_level_per_channel[i] for i in (0, 1, 3, 2))
+        white = raw.white_level
+        matrix = tuple(v for x in raw.rgb_xyz_matrix[:3].flat for v in (round(float(x) * 10000), 10000))
+        wb = raw.camera_whitebalance
+        neutral = tuple(v for x in wb[:3] for v in (int(wb[1]), int(x)))
+        if min(neutral) <= 0 or not any(matrix[::2]):
+            raise ValueError("Missing A6300 color data")
+    # DNG 1.2, single CFA image, XYZ to camera under D65. No demosaicing or tone curve.
+    fields = [
+        (271, "s", 0, "SONY", False),
+        (272, "s", 0, "ILCE-6300", False),
+        (274, "H", 1, orientation, False),
+        (33421, "H", 2, (2, 2), False),
+        (33422, "B", 4, (0, 1, 1, 2), False),
+        (50706, "B", 4, (1, 2, 0, 0), False),
+        (50707, "B", 4, (1, 1, 0, 0), False),
+        (50708, "s", 0, "Sony ILCE-6300 Roll67", False),
+        (50710, "B", 3, (0, 1, 2), False),
+        (50711, "H", 1, 1, False),
+        (50713, "H", 2, (2, 2), False),
+        (50714, "H", 4, black, False),
+        (50717, "I", 1, white, False),
+        (50719, "I", 2, (0, 0), False),
+        (50720, "I", 2, (3360, 3920), False),
+        (50721, "2i", 9, matrix, False),
+        (50728, "2I", 3, neutral, False),
+        (50778, "H", 1, 21, False),
+    ]
+    with tempfile.TemporaryDirectory(dir=target.parent) as stage:
+        temp = Path(stage) / target.name
+        tifffile.imwrite(temp, pixels, subfiletype=0, photometric=32803, metadata=None, datetime=taken,
+                         software="Roll67", extratags=fields, byteorder="<")
+        with rawpy.imread(str(temp)) as result:
+            if not np.array_equal(result.raw_image, pixels) or result.white_level != white:
+                raise ValueError("DNG verification failed")
+        if target.exists():
+            import filecmp
+            if not filecmp.cmp(temp, target, shallow=False):
+                raise FileExistsError(f"Conflicting DNG {target}")
+            return
+        os.link(temp, target)
+        print(f"Saved {target}")
+
+
+if __name__ == "__main__":
+    root = Path(sys.argv[1]).resolve(strict=True)
+    for source in sorted(root.glob("R[0-9][0-9][0-9][0-9][0-9][0-9][0-9]/F[0-9][0-9].ARW")):
+        if not source.is_symlink() and not source.parent.is_symlink():
+            convert(source, source.with_suffix(".DNG"))
