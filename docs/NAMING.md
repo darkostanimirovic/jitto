@@ -1,66 +1,51 @@
-# Odoka
+# A name for the camera and Mac apps
 
-**Proposed name for the camera and Mac apps.** The installed names remain Roll67 and Roll67 Importer.
+**Nodoka, Mabuta and Jitto** are candidates. The installed names are still Roll67 and Roll67 Importer.
 
-A photographer waits for someone to step into a patch of light. When it happens, the shutter needs to be quick. If you look down to check the photograph, you might miss the person’s expression as they turn.
+A photographer waits for someone to step into a patch of light. When it happens, the shutter needs to be quick. Look down to check the picture and you might miss the person's expression as they turn.
 
-## What the name should stand for
+The photographer should be able to make that decision in the finder and keep watching. The rear display shows the roll. The first look at the pictures comes when the card mounts on the Mac, where a small companion handles import, adjustments and saving.
 
-The photographer makes the decision in the finder. Framing, focus and exposure get attention before the shot. Afterwards the camera shows the state of the roll and leaves the photograph alone. On the Mac, the companion imports those photographs when you connect the card. You see the pictures together and can adjust and save one without opening another editor.
+We retired [Odoka](https://github.com/darkostanimirovic/roll67/blob/b190753f754e1d7ade8ee0e921432c08f5633336/docs/NAMING.md). Its suggestion of doing something roughly was exactly the habit the photographer wanted to change. The appealing part was how it sounded.
 
-The name should hold up if the next version shoots squares, takes twelve frames or runs on a different camera. That rules out **Roll67** and the [previous favorite, Tenth Lamp](https://github.com/darkostanimirovic/roll67/blob/004caf0c3c3ec55eae5839da1985c005c559b101/docs/NAMING.md). A lamp still makes a useful status indicator.
+## Three names to try aloud
 
-## Why Odoka
+### Nodoka · のどか · no-do-ka
 
-In Serbian, *odoka* can mean judging a quantity [by eye](https://znaci.hr/rjecnik/odoka). Think of [a cook who knows how much flour to add](https://balkanwise.com/blog/cooking-with-baba-krofne/) after years of making the same dough. A photographer can take just as much care deciding where the edge of a picture belongs.
+The closest match in sound. The Japanese word can describe [a peaceful scene](https://dictionary.cambridge.org/dictionary/japanese-english/長閑) or [having time to spare](https://kotobank.jp/word/長閑-597101). It fits the freedom to wait on a corner for another five minutes, even on a busy street.
 
-The word can also mean [roughly or approximately](https://kakosepise.net/odoka-ili-od-oka/). That is the strongest reason to decline it. If a photographer hears “close enough,” the name describes the habit this camera is meant to break.
+The risk is that it sets a mood for the photographs themselves. It would be easy to mistake it for the name of a pastel film preset. There is already a [Nodoka day planner](https://apps.apple.com/jp/app/nodoka-calm-day-planner/id6820634527).
 
-## How we chose
+### Mabuta · まぶた · ma-bu-ta
 
-We used Alexandra Watkins’s [SMILE & SCRATCH test](https://eatmywords.com/free-name-evaluation-test/), then tried the finalists in camera and Mac mockups and read them in spoken instructions. The judgments below are hypotheses until photographers try them.
+The word means [eyelid](https://www.japandict.com/瞼). The expression [まぶたに浮かぶ](https://kotobank.jp/jeword/浮かぶ) describes an image coming back to mind. It fits a very particular part of shooting without playback. On the walk home, you can still picture the frame you most want to see. At import you find out how close you came.
 
-| SMILE test | How Odoka fares |
-| --- | --- |
-| Suggestion | A Serbian speaker may hear trust in the eye. English speakers need a plain description of the product. |
-| Memory | Five letters, three syllables and a repeated O. Check whether people remember the first O after hearing it once. |
-| Imagery | The familiar gesture of judging an amount by eye. This association depends on knowing the word. |
-| Legs | “Odoka” fits both app lists and survives changes to the format, camera and number of frames. |
-| Emotion | The pleasure of knowing when you have the shot. The risk is sounding careless. |
+The literal meaning can also suggest sleep. Try it without explaining the expression first.
 
-The SCRATCH checks raised two concerns. The meaning needs language knowledge, and someone hearing the word may spell it differently. The Serbian [one-word spelling](https://kakosepise.net/odoka-ili-od-oka/) is conventional. The name avoids mimicry and leaves the format open. Ask listeners to repeat it to catch pronunciation problems and tell you if it feels bland or contrived.
+### Jitto · じっと · jit-to
 
-### Independent review
+The word describes [staying still or looking intently](https://www.tkgje.jp/entries/01500/01571_jitto). It fits the moment when the composition is right and the photographer is waiting for a gesture. It also applies to looking closely at a photograph on the Mac.
 
-Two independent AI readers screened each of two mixed lists without a preferred name or a pitch. A fresh reviewer assessed the three finalists separately for generic AI-style branding and fit. These were editorial checks. No photographers have been interviewed.
+Two readers independently flagged a risk in English. The sound recalls “jitter” or camera shake. [A Tokyo visual effects studio](https://jitto.jp/) and [a budgeting app](https://apps.apple.com/fr/app/jitto-bill-reminder-budget/id687451140) already use the name.
 
-We cut names that simply tell the photographer to slow down, words paired for atmosphere, borrowed nostalgia and names that need a clever story to explain them. We also tried saying “I use ___ on my camera” and “Open ___ on the Mac.”
+## How we judged them
 
-| Finalist | Final review | Deciding objection |
-| --- | --- | --- |
-| **Odoka** | Passed both checks | An earlier bilingual reader rejected the “roughly” association. That disagreement matters more than a vote count. |
-| **By Sight** | Passed for natural language only | In “I shoot by sight” the name disappears. It could describe almost any visual tool. |
-| **Long Look** | Failed both checks | The alliteration makes the words easy to say. On a camera they suggest long exposures. On a Mac they suggest a viewer. |
+Japanese was one direction prompted by a photographic walk in Japan. The brief leaves language, camera brand, roll length and aspect ratio open.
 
-### Existing names
+We used [Alexandra Watkins’s SMILE & SCRATCH framework](https://eatmywords.com/free-name-evaluation-test/) to weigh meaning, recall, imagery, room to grow and emotional response against spelling, imitation, narrowness, annoyance, blandness, insider knowledge and pronunciation. We tried each finalist in mockups of the camera application list and Mac import panel. All three work as a single name on both devices. The finder and film back can stay free of branding.
 
-On 26 December 2026 we checked web results, GitHub repository names and up to 50 titles per query in each of Apple's US Mac and mobile software searches. No exact Odoka title surfaced in those samples. Searching for Odoka did return [Doka Cam](https://apps.apple.com/us/app/doka-cam/id6751240418), an iPhone camera. Test whether people confuse the two. Trademark and domain availability remain open.
+| Test | Nodoka | Mabuta | Jitto |
+| --- | --- | --- | --- |
+| What sticks after hearing it? | Three open syllables | The physical image of an eyelid | Short, emphatic sound |
+| Where does it fit best? | Choosing to wait | Remembering a shot until import | Watching the scene closely |
+| What could go wrong? | Generic calm branding | The association with memory needs explaining | Sounds like camera shake |
 
-Both readers chose **By Eye** in the first round. [ByEye](https://apps.apple.com/us/app/byeye/id6444069493?platform=mac) already checks display color on the Mac. Both second-round readers picked **Eye Level**, which already names a [Mac menu-bar app that uses the camera](https://github.com/orshih6/eyelevel). Other cuts included [Lightproof](https://heliopeak.app/lightproof/), [Halfpress](https://apps.apple.com/us/app/halfpress-y2k-digicam-camera/id6825818314) and [Second Look](https://apps.apple.com/us/app/second-look-photo-cleaner/id6807852923) because each already names photography software.
+Two independent AI reviewers screened mixed lists without pitches. A third reader judged seven finalists with short dictionary glosses and no preferred answer. They looked for forced Japanese styling, invented symbolism and names that could sell any lifestyle product. The final reader passed all three names above and preferred Jitto. The earlier English-language reader questioned both Jitto and Nodoka. These are editorial judgments. The shortlist still needs a conversation with a native Japanese speaker.
 
-## How it would appear
+A web search and a sample of up to 50 Mac and mobile titles per name and storefront in the US and Japanese Apple catalogs on 26 December 2026 found no photography app with the exact name of any of the three finalists. Nearby candidates already included [Hitokoma](https://apps.apple.com/us/app/hitokoma-family-photo-frame/id6780748272) and [KoroAI Camera](https://play.google.com/store/apps/details?id=ke.co.neta.koroai.camera). Domain and trademark availability remain open.
 
-| Place | Proposed wording |
-| --- | --- |
-| Camera application list | Odoka |
-| Finder and rear panel | Keep the name off both shooting displays. |
-| Mac Applications and popover | Odoka |
-| Mac import result | 8 photos imported |
-| Develop window | Odoka · Roll 03 / Frame 06 |
-| Product description | Odoka skips playback while you shoot and imports the photographs when you connect the card to your Mac. |
+## Before a rename
 
-The Mac can keep its aperture symbol in the menu bar and drop the 67. “Import” and “Develop” describe actions inside Odoka. A name change can preserve the app identifiers, card paths, receipts and existing libraries.
+Show the names in a different order to each photographer. Ask what kind of product each suggests before explaining it. Ask a Japanese speaker which sounds natural in everyday use. Try “Open ___ on the Mac” over the phone and see what the listener types. Check which name they remember the next day.
 
-## The deciding test
-
-Give a Serbian-speaking photographer the name without the explanation. Ask what kind of photographer would use it. Listen for trained judgment or cutting corners. Tell an English-speaking photographer the name once, then ask them to find it the next day. Watch for “Doka.” If either problem recurs, reopen the shortlist before changing the apps.
+A display name change can keep the app identifiers, card paths, receipts and existing libraries intact.
