@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <strong>Ten frames at a time on the Sony α6300. A small darkroom on your Mac.</strong>
+  <strong>A 6×7 shooting mode for the Sony α6300 and a RAW developer for Mac.</strong>
 </p>
 
 <p align="center">
@@ -20,27 +20,48 @@
   <img src="docs/ready.png" width="56%" alt="The rear screen shows six lit frame indicators on a black leather back">
 </p>
 
-I made Jitto for a walk through Japan. With a digital camera I kept catching myself taking a quick picture, looking down at the screen and moving on. With a 6×7, I’d spend that time deciding where to stand. I wanted some of that feeling back.
-
 ## <img src="docs/identity/silver/camera-96.png" width="34" alt="" align="absmiddle"> Jitto Camera
 
-Lift the camera to your eye. The frame is nearly square, a little wider than it is tall. Turn the camera upright and it becomes a 6×7 portrait. Exposure and light readings sit outside the picture.
+Each roll gives you **ten exposures**. The finder switches between 7×6 in landscape and 6×7 in portrait as you turn the camera. The rear LCD shows roll status, with one lamp for each saved frame. There’s no live view on the back or image review after a shot.
 
-After a shot, the back lights up one more lamp. There’s no photograph to check. Wind the top dial with your thumb when you’re ready to take another. After ten exposures, there’s a two-minute pause before you can wind on a fresh roll.
+**Winding on.** When ▶▶ appears, release the shutter button and turn the top-right dial **12 clicks clockwise**. You can wind while the red save lamp is on. The shutter unlocks once you’ve wound on and the lamp goes out. Turning the dial backwards resets a partial advance.
 
-[Camera controls](docs/GUIDE.md#shooting) · [Three-second timer](docs/GUIDE.md#tripod-shooting) · [RAW and JPEG](docs/GUIDE.md#on-the-card)
+**Changing rolls.** Saving frame ten starts a **two-minute cooldown**. The shutter stays locked and the LCD shows the time remaining. Once it reaches zero, wind 12 clicks to start the next roll. Winding early has no effect. You can change batteries without losing your place if you keep the same card.
+
+**Self-timer.** With the rear LCD active, press **Up** to toggle the three-second delay. A clock appears on the back and in the finder. Press **OK** during the countdown to cancel that shot. The timer stays on until you switch it off.
+
+### Viewfinder controls
+
+| Control | With the EVF active |
+| --- | --- |
+| Rear wheel | Aperture in **A**, shutter speed in **S** or **M** |
+| Left / Right | In **P**, **A** or **S**, press Left for −EV or Right for +EV. In **M**, adjust aperture. |
+| Up | Toggle center spot metering |
+| Center / OK | Magnify the center to check focus. Press **OK** again or half-press the shutter to return to the full frame. |
+
+The needle shows the median brightness of the live preview. **HI** warns of highlights near white and **LO** of shadows near black. Even in spot mode, the needle and warnings cover the whole preview, including the area outside the crop. They can’t tell you whether the RAW file has clipped.
 
 ## <img src="docs/identity/silver/lab-1024.png" width="34" alt="" align="absmiddle"> Jitto Lab
 
-The first look at the roll comes when you get home. Connect the camera in Mass Storage mode or put the card in a reader. Jitto Lab brings just your Jitto frames into a folder you choose. Open the little silver circle in the menu bar to see them in order.
+### Importing RAW and JPEG
+
+Connect the camera in **Mass Storage** mode or use a card reader. Jitto Lab imports only Jitto frames into the folder you choose.
+
+By default, **Jitto Lab crops the Sony ARW to the finder frame during import** and converts it to an uncompressed DNG. The DNG preserves the exact sensor values within the 4480 × 3840 crop. Lab also keeps a copy of the full ARW. If you shoot JPEG or RAW + JPEG, Lab applies the same crop to the JPEG.
+
+To conserve battery, Jitto Camera leaves the crop to the Mac. It saves the full 3:2 original in `DCIM` and a small frame record in `ROLL67`, avoiding the work of processing and writing a second image. Keep both folders together when backing up the card.
+
+**Importing directly from `DCIM` always gives you uncropped originals.** To get cropped files without Lab, press **Down → Left (Camera) → OK** with the rear LCD active. Jitto Camera then saves separate cropped ARWs or JPEGs in `ROLL67`. Press **Down → Right (Import) → OK** to switch back.
+
+[RAW storage options](docs/IMPORT.md#what-to-keep) · [Files on the card](docs/GUIDE.md#on-the-card)
+
+### Develop
 
 <img src="docs/mac-develop.png" alt="Frame seven in Jitto Lab, with the Portra 400 preset and five adjustments beside the photograph" width="100%">
 
-Pick a frame. Try one of [six film presets](docs/FILM.md), or keep the original color. Adjust exposure, warmth, highlights, shadows and local contrast. **Save JPEG** places the finished photograph beside the crop. Reopen the frame another day and your adjustments are still there.
+Open a frame from the Mac menu bar to adjust exposure, warmth, highlights, shadows and local contrast. [Six film presets](docs/FILM.md) include Portra 400 and Tri-X. Lab remembers your edits. **Save JPEG** (⌘S) writes a full-size JPEG beside the crop.
 
-By default, a RAW shot gives you a cropped DNG to edit and the full Sony original to keep. [Choose what to store](docs/IMPORT.md#what-to-keep).
-
-## Take it for a walk
+## Installation
 
 Jitto Camera is an experimental PlayMemories app for the **Sony α6300**. It installs over USB without changing camera firmware. Press **MENU** to return to Sony’s regular camera. Back up your card and [try one roll](docs/INSTALL.md#one-roll-acceptance-test) before taking it on a trip.
 
