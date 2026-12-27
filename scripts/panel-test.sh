@@ -8,7 +8,7 @@ keys=${JITTO_KEYS:-"$HOME/.local/share/jitto"}
 t="$out/panel"
 mkdir -p "$t/classes"
 javac -Xlint:-options -source 7 -target 7 -bootclasspath "$platform" -classpath "$out/classes" \
-    -d "$t/classes" tests/android/PanelCheck.java
+    -d "$t/classes" tests/android/*.java
 "$bt/d8" --min-api 10 --lib "$platform" --classpath "$out/classes" --output "$t" $(find "$t/classes" -name '*.class')
 "$bt/aapt" package -f -M tests/android/AndroidManifest.xml -I "$platform" -F "$t/test.apk"
 (cd "$t" && zip -q test.apk classes.dex)
@@ -17,6 +17,6 @@ javac -Xlint:-options -source 7 -target 7 -bootclasspath "$platform" -classpath 
 "${adb_cmd[@]}" push tests/android/finder-scene.png /sdcard/finder-scene.png
 "${adb_cmd[@]}" shell am instrument -w dev.jitto.camera.test/dev.jitto.camera.PanelCheck | tee "$t/log"
 grep -q 'status=PASS' "$t/log"
-for name in settings advanced empty unmatched confirm plain thirds thirds-meter hidden finder-thirds start wind last ready cooldown saving process wound FILM grid finder-clear finder-grid loupe timer timer-running timer-finder; do
+for name in finder-wind finder-rest settings advanced empty unmatched confirm plain thirds thirds-meter hidden finder-thirds start wind last ready cooldown saving process wound FILM grid finder-clear finder-grid loupe timer timer-running timer-finder; do
     "${adb_cmd[@]}" pull "/sdcard/$name.png" "$t/"
 done

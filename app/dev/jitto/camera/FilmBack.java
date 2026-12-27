@@ -10,7 +10,7 @@ final class FilmBack {
     private final Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final RectF arc = new RectF();
     private final Bitmap rubber, badge, window, on, off;
-    private final WindDial dial = new WindDial();
+    final WindDial dial = new WindDial();
     FilmBack(Context context) {
         Bitmap texture = null;
         try {
@@ -139,10 +139,6 @@ final class FilmBack {
         place(c, window, w / 2, 216);
         for (int i = 0; i < Roll.FRAMES; i++)
             place(c, i < taken ? on : off, w / 2 + (i - 4.5f) * 28, 216);
-    }
-
-    void wind(Canvas c, float w, int clicks, boolean winding, boolean saving, boolean hint, boolean visible) {
-        dial.draw(c, w - 70, 68, clicks, winding, saving, hint, visible);
     }
 
     // Small mechanical self-timer mark. Count down outside the finder aperture.

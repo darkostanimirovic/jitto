@@ -21,7 +21,7 @@ body:
     attributes:
       label: Jitto version
       description: Give the app version, APK filename or source revision you tried. Include Lab if you imported.
-      placeholder: "Camera 0.6.1, Lab 0.6.0"
+      placeholder: "Camera 0.6.2, Lab 0.6.0"
   - type: dropdown
     id: test
     attributes:

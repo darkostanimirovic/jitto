@@ -33,6 +33,7 @@ final class Session {
             state.uncertainty = clockResolution;
             if (state.until - clock.now() > Roll.REST + clockResolution)
                 throw new IOException("Check camera clock");
+            startNextRoll();
         }
         interrupted = state.ticket;
     }
@@ -47,7 +48,8 @@ final class Session {
         return state;
     }
 
-    Roll advance(int clicks) throws IOException { return persist(state.advance(clock.now(), clicks)); }
+    Roll advance(int clicks) throws IOException { return persist(state.advance(clicks)); }
+    Roll startNextRoll() throws IOException { return persist(state.afterCooldown(clock.now())); }
 
     private File frame(String extension) {
         File roll = new File(root, String.format(Locale.US, "R%07d", state.number));

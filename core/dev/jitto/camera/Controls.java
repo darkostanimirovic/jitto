@@ -17,7 +17,7 @@ final class Controls {
     boolean turn(boolean clockwise, long eventTime, Roll r, long now, boolean saving) {
         boolean bank = saving && r != null && r.ticket != 0 && r.taken < Roll.FRAMES - 1;
         if (bank && clicks == Roll.CLICKS) return false;
-        if (held || r == null || (!r.wind && !bank) || now < r.deadline() || !clockwise) {
+        if (held || r == null || (!r.needsWind() && !bank) || now < r.deadline() || !clockwise) {
             clicks = 0;
             return false;
         }
@@ -29,7 +29,7 @@ final class Controls {
     }
 
     boolean saved(Roll r) {
-        if (!r.wind || r.taken == Roll.FRAMES || clicks != Roll.CLICKS) return false;
+        if (!r.needsWind() || clicks != Roll.CLICKS) return false;
         clicks = 0;
         return true;
     }

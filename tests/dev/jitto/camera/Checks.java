@@ -6,7 +6,7 @@ import java.util.Locale;
 /** Also runs on API 10 against the installed ARM library. No mocks of the card or codec. */
 public final class Checks {
     private static int checks;
-    private static final class Time implements Session.Clock {
+    static final class Time implements Session.Clock {
         int day = 20270112;
         long ms = 1800000000000L;
         public long now() { return ms; }
@@ -153,17 +153,8 @@ public final class Checks {
             if (n < 10) check(s.advance(Roll.CLICKS).ready(), "advance");
             stale = id;
         }
-        Controls c = new Controls();
-        time.ms += 119999;
-        s = new Session(card, time);
-        check(!c.turn(true, 1, s.state(), time.ms, false) && c.clicks == 0, "no pre-wind");
-        check(!s.advance(Roll.CLICKS).ready() && s.reserve(false) == 0, "119.999 s");
-        time.ms++;
-        check(s.reserve(false) == 0 && !s.advance(Roll.CLICKS - 1).ready(), "120 s still locked");
-        Session coarse = new Session(card, time, 1000);
-        check(!coarse.advance(Roll.CLICKS).ready(), "coarse RTC cannot shorten cooldown");
-        check(s.advance(Roll.CLICKS).ready() && s.state().number == 2 && s.state().taken == 0, "next roll");
-        check(s.state().today(time.day) == 5, "daily carries");
+        ChecksCamera.cooldown(card, time);
+        ChecksCamera.rollWrite(card(root, "REST"));
         s = new Session(card, time, 0, false);
         long id = s.reserve(true, true);
         copy(new File(root, "large.jpg"), photo(card, 11), Integer.MAX_VALUE);

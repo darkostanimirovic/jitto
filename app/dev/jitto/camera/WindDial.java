@@ -58,6 +58,19 @@ final class WindDial {
         c.drawCircle(0, 0, r, pen);
     }
 
+    void lamp(Canvas c, float x, float y) {
+        pen.setColor(0xff494138);
+        c.drawCircle(x, y, 5.5f, pen);
+        pen.setColor(0xff160e09);
+        c.drawCircle(x, y + .4f, 4.6f, pen);
+        pen.setColor(0xffc64822);
+        c.drawCircle(x, y, 3.9f, pen);
+        pen.setColor(0xffff9d50);
+        c.drawCircle(x - .5f, y - .7f, 2.7f, pen);
+        pen.setColor(0xffffde9b);
+        c.drawCircle(x - 1, y - 1.4f, 1, pen);
+    }
+
     void draw(Canvas c, float x, float y, int clicks, boolean winding, boolean saving,
               boolean hint, boolean visible) {
         c.save();

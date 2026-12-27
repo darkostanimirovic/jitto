@@ -31,6 +31,8 @@ final class Roll implements Cloneable {
 
     boolean paired() { return ticket != 0 && raw && !deferred; }
     boolean ready() { return !wind && ticket == 0 && taken < FRAMES; }
+    // Existing journals use the same shutter lock for winding and a finished roll.
+    boolean needsWind() { return wind && taken < FRAMES; }
     int today(int date) { return date == day ? daily : 0; }
 
     Roll reserve(int date, boolean withRaw, int count, long hash) {
@@ -74,14 +76,19 @@ final class Roll implements Cloneable {
         return r;
     }
 
-    Roll advance(long now, int clicks) {
-        if (!wind || now < deadline() || clicks < CLICKS) return this;
+    Roll advance(int clicks) {
+        if (!needsWind() || clicks < CLICKS) return this;
         Roll r = next();
-        if (taken == FRAMES) {
-            r.number++;
-            r.taken = 0;
-            r.until = r.uncertainty = 0;
-        }
+        r.wind = false;
+        return r;
+    }
+
+    Roll afterCooldown(long now) {
+        if (taken != FRAMES || now < deadline()) return this;
+        Roll r = next();
+        r.number++;
+        r.taken = 0;
+        r.until = r.uncertainty = 0;
         r.wind = false;
         return r;
     }

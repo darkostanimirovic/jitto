@@ -14,6 +14,8 @@ public class PanelCheck extends Instrumentation {
             public void run() {
                 try {
                     Panel p = new Panel(getTargetContext());
+                    SonySessionCheck.run();
+                    FinderLockCheck.run(new Panel(getTargetContext()));
                     StillFrame wide = new StillFrame("16:9", "large", "6000x3376");
                     p.setup = new Setup(wide, "single", "raw");
                     render(p, "settings");

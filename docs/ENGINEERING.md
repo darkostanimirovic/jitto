@@ -25,7 +25,7 @@ Sony documents the required 3:2 Large size for the five bodies below. The [OpenM
 
 | Sony image size reference | Scalar API | Evidence still needed |
 | --- | --- | --- |
-| [α6300](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000823199.html) | 2.15 | Complete the 0.6.1 roll check on firmware 1.00. Report other firmware separately. |
+| [α6300](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000823199.html) | 2.15 | Complete the 0.6.2 roll check on firmware 1.00. Report other firmware separately. |
 | [α6500](https://helpguide.sony.net/ilc/1640/v1/en/contents/TP0001297221.html) | 2.17 | Check the eye sensor, top dial, shutter lock and saved frame edges. |
 | [α6000](https://helpguide.sony.net/gbmig/45349331/v1/en/contents/TP0000522845.html) | 2.4 | Check the older display and capture interfaces. [Another camera app](https://github.com/EnglandLobster/sony-lut-camera/blob/4346d5fa6416924fbe009f266eafdccd90e83d01/android/capture/ControlLayout.java#L5-L11) records the same top dial event as the α6300. |
 | [α7](https://helpguide.sony.net/gbmig/44840601/v1/eng/contents/TP0000222131.html) | 2.3 | Use a full-frame lens with APS-C capture off. The same project maps Jitto’s wind input (`DIAL1`) to the front dial here. |
@@ -34,6 +34,12 @@ Sony documents the required 3:2 Large size for the five bodies below. The [OpenM
 **RAW is a separate check.** [Raw.java](../core/dev/jitto/camera/Raw.java) checks the compressed strip during capture. [ArwCrop.java](../core/dev/jitto/camera/ArwCrop.java) and [dng.py](../scripts/dng.py) check the model and bit depth against [tested originals](#raw-file-tests). Selecting Import defers cropping but still requires a valid source. An unsupported RAW can leave a pending shot locked or fail later in Lab. The automatic [exposure preview](#exposure-preview) override stays specific to the α6300.
 
 When adding a [test report](../CONTRIBUTING.md#test-a-camera), link the evidence and record the model, firmware, Jitto version, file type and last step verified. Keep a desktop crop, installation, two shots and a complete roll distinct. A JPEG test never establishes RAW support.
+
+## Auto power-off
+
+After Jitto opens the camera, `SonySession` asks `com.android.server.DAConnectionManagerService.apo` to suspend auto power-off with `apo_info=APO/NO`. It requests `APO/NORMAL` on pause or a session error. See [Digital Filter’s power wrapper](https://github.com/up209d/open-memories-app-ai/blob/f2c77da5ab181f8159c2c7c1e2c68c4023297c20/reference-apps/digital-filter/app/src/main/java/com/sony/imaging/app/util/ApoWrapper.java) and the [foreground request in Cube LUT](https://github.com/up209d/open-memories-app-ai/blob/f2c77da5ab181f8159c2c7c1e2c68c4023297c20/cube-lut-app/app/src/main/java/com/github/up209d/cubelut/BaseActivity.java#L171-L180).
+
+The broadcast has no acknowledgement. Firmware may ignore it. Keeping the camera awake costs battery. Jitto leaves Sony’s saved interval alone and has no power-on receiver or resume key. If the camera shuts down, reopen the app manually. Check both idle behavior and normal exit [on battery power](INSTALL.md#power-saving-check).
 
 ## Tripod self-timer
 
@@ -86,7 +92,7 @@ All six originals have landscape orientation. Rotated test copies exercise EXIF 
 2. A [Sony store callback](https://github.com/ma1co/OpenMemories-Framework/blob/f8df3504d8684433a331ee869e64f67cc8be9730/stubs/src/main/jasmin/com/sony/scalar/hardware/CameraEx%24StoreImageCompleteListener.j) wakes the worker. Its integer is never treated as a success code. Polling also covers missed notifications. Only one new DCF source of the requested type can match. A stale ticket, duplicated event, missing source or ambiguous directory cannot increment a count. The RAW check reads TIFF strip bounds for the A6300 compressed 6048 × 4024 sensor payload. This structural check cannot prove pixel integrity.
 3. The native codec decodes single-scan, 8-bit YCbCr JPEGs in rows. It avoids decoding exterior columns and rejects decoder warnings and short input. The output is a quality-96 4:2:2 JPEG with orientation. Use sRGB since the profile is omitted. Both paths calculate CRC32 while writing, journal the temporary length and checksum, read the files back and verify the renames before committing. An unrecognized existing target stops the operation. Every capture uses a 7:6 mask in sensor coordinates.
 4. Two alternating checksummed records keep one prior revision during writes. Unsupported sync operations on [Sony's card layer](https://github.com/EnglandLobster/sony-lut-camera/blob/4346d5fa6416924fbe009f266eafdccd90e83d01/android/storage/RunFiles.java) use close and read-back. Media, close and verification errors stop progress. A hot battery pull during a write can still destroy cached data. On reopen, an interrupted ticket is reconciled against the card. A prepared crop can be counted once after a crash between rename and commit.
-5. Turning during a save can accumulate up to 12 clicks on frames one through nine. The verified commit precedes the separate advance record. An interruption can require winding again. Frame ten sets a 120-second deadline **from the verified save**. Early turns do nothing. The timer alone never unlocks the shutter. The camera calendar supplies the launch time and the monotonic Android clock measures elapsed time. A restored deadline adds one second for the whole-second camera clock. An unexpected large backwards jump blocks the roll. A forward clock change across launches can shorten a wait. The camera clock and card are trusted.
+5. Turning during a save can accumulate up to 12 clicks on frames one through nine. The verified commit precedes the separate advance record. An interruption can require winding again. Frame ten sets a 120-second deadline **from the verified save**. Early turns do nothing. At expiry, the display tick schedules one card write to start the next roll. Opening a card with an expired deadline does the same. The shutter stays locked until the new roll is saved and read back. No dial turn is required. The camera calendar supplies the launch time and the monotonic Android clock measures elapsed time. A restored deadline adds one second for the whole-second camera clock. An unexpected large backwards jump blocks the roll. A forward clock change across launches can shorten a wait. The camera clock and card are trusted.
 
 **Interrupted RAW releases.** In 0.6.0, clearing the pending RAW flag before updating the cached directory count left an earlier RAW in the next shot’s file changes. On reopening an unprepared RAW ticket, the app checks the preceding frame’s single-RAW record and verifies its original. When there are two extra paths, subtracting that known path from the difference must identify one distinct source. A previous RAW alone cannot count twice. A confirmed skip requires an interrupted, still ambiguous ticket and no prepared, temporary or published frame. It only clears that ticket.
 
@@ -107,7 +113,7 @@ scripts/build.sh
 scripts/test.sh
 ```
 
-Use a path without spaces. The build creates a per-user private key under `~/.local/share/jitto/` and writes `build/Jitto-Camera-0.6.1.apk` and `build/SHA256SUMS`. Back up the key privately. A self-built APK needs the same signer for in-place updates. Never commit credentials.
+Use a path without spaces. The build creates a per-user private key under `~/.local/share/jitto/` and writes `build/Jitto-Camera-0.6.2.apk` and `build/SHA256SUMS`. Back up the key privately. A self-built APK needs the same signer for in-place updates. Never commit credentials.
 
 ## App and file identities
 
@@ -118,6 +124,8 @@ Jitto Lab (`dev.jitto.lab`) defaults to `~/Pictures/Jitto`. The editor writes `.
 ## Finder controls
 
 [ScalarInput](https://github.com/ma1co/OpenMemories-Framework/blob/f8df3504d8684433a331ee869e64f67cc8be9730/stubs/src/main/jasmin/com/sony/scalar/sysutil/ScalarInput.j#L129) maps Fn to scan code 520. [PMCADemo](https://github.com/ma1co/PMCADemo/blob/12f34e49d48a1d9496ea3c2792911867ea4c985b/app/src/main/java/com/github/ma1co/pmcademo/app/BaseActivity.java#L52) handles it separately from Down. Jitto requests Sony’s preview histogram only while enabled. Meter settings, spot metering and the exposure readout remain available with it off. Verify the physical key on the body.
+
+The finder masks the scene during reservation, self-timer, save, winding and cooldown, even if the last preview frame is still on the surface. The camera stops the preview while waiting for the dial or the next roll. The finder and rear panel draw the same `WindDial` at the same click position.
 
 ## Exposure preview
 
@@ -131,11 +139,11 @@ On macOS 26.6.2, Core Image gave the original α6300 ARWs +0.4 EV of baseline ex
 
 On an ILCE-6300 running firmware 1.00, Jitto Camera 0.6.0 captured two consecutive RAW files. The second stalled at “DCIM changed. Check card”. The 0.6.1 recovery check used a copy of that card. The MTP installer and a separate app list query on macOS confirmed 0.6.1 on the camera. Recovery on the body and the [one-roll test](INSTALL.md#one-roll-acceptance-test) still need confirmation.
 
-- **Ubuntu and ARM Android 2.3.7** each passed 289 checks under a 24 MB Java heap. These cover the ten-frame cycle, 119.999 and 120 seconds, the lock through click 11 and advance on click 12, winding during saves, midnight, duplicate and stale events, missing or truncated originals, an incomplete RAW strip fixture, failed journal writes, conflicts, ambiguous captures, restarts and recovery after publication.
+- **Ubuntu and ARM Android 2.3.7** each passed 302 checks under a 24 MB Java heap. These cover the ten-frame cycle, automatic roll change at 120 seconds, lock at 119.999 seconds, failure to save the new roll, the lock through click 11 and advance on click 12, winding during saves, midnight, duplicate and stale events, missing or truncated originals, an incomplete RAW strip fixture, failed journal writes, conflicts, ambiguous captures, restarts and recovery after publication.
 - **Recovery checks** cover consecutive RAW exposures, a stale count after either crop workflow, duplicate delivery, a missing second file, changing quality on restart, and refusing an unsafe skip. The Android view tests check the line count for both grids, the histogram in both states, and the stored selections.
 - **JPEG checks** used a generated 6000 × 4000 calibration image. Java ImageIO independently decoded the 4480 × 3840 result. Mean absolute green-channel error against the expected rectangle was 0.91 on an 8-bit scale.
 - **RAW checks** used two CC0 A6300 files from [raw.pixls.us](https://raw.pixls.us/), sample [783, 12-bit](https://raw.pixls.us/getfile.php/783/nice/Sony%20-%20ILCE-6300%20-%2012bit%2012bit%20compressed%20%283%3A2%29.ARW) and [979, 14-bit](https://raw.pixls.us/getfile.php/979/nice/Sony%20-%20ILCE-6300%20-%2014bit%2014bit%20compressed%20%283%3A2%29.ARW). The host and emulator outputs matched byte for byte. Every cropped row matched its source byte range. LibRaw through rawpy 0.28.0 decoded both files at 4480 × 3840 with matching sensor samples, black and white levels. Import tests verified both orientations, repeat imports, conflicting outputs, unlinked images and unknown records.
-- **APK checks** verified the v1 signature, zip alignment, launcher, DEX version and ARM ABI. The API 10 emulator loaded the app and its native library. Instrumentation verified the back panel, finder, timer, loupe states, histogram and grid. The Sony driver tests use a simulated camera.
+- **APK checks** verified the v1 signature, zip alignment, launcher, DEX version and ARM ABI. The API 10 emulator loaded the app and its native library. The 0.6.1 → 0.6.2 upgrade passed on the emulator. Instrumentation checked the back panel, all 12 finder dial positions, an opaque countdown, the timer, loupe states, histogram and grid. A test context recorded both power requests and simulated a permission refusal. Sony’s response needs a physical camera. The Sony driver tests use a simulated camera.
 - **Screenshots** show the Android overlay on the embedded JPEG of sample 979 with test exposure readings. They illustrate framing. Only a physical test can establish finder calibration.
 
 ### Mac app

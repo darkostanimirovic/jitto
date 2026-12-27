@@ -205,7 +205,7 @@ final class Capture {
                     return;
                 }
                 if (r.ticket == 0) {
-                    if (!issued) panel.hint("Jitto 0.6.1   ·   Shot recovered");
+                    if (!issued) panel.hint("Jitto 0.6.2   ·   Shot recovered");
                     issued = false;
                     panel.message = null;
                     if (controls.saved(r)) advance();
@@ -246,6 +246,15 @@ final class Capture {
                     panel.hint("Shot skipped   ·   Originals kept");
                 }
             }
+        });
+    }
+
+    // Called by the display tick. job() marks us busy before releasing the UI thread.
+    void cooldownExpired() {
+        if (busy()) return;
+        final Session current = session;
+        job(new Work() {
+            Roll run() throws IOException { return current.startNextRoll(); }
         });
     }
 

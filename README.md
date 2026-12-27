@@ -35,9 +35,11 @@ I gave myself **ten exposures** per roll and a dial to wind between frames. That
 
 The finder switches between 7×6 in landscape and 6×7 in portrait as you turn the camera. The rear LCD shows roll status only, with one lamp for each saved frame.
 
-**Winding on.** Release the shutter and turn the top-right dial **12 clicks clockwise**. The amber light on the dial turns with your thumb. You can wind while the camera saves. If the light turns red, give it a moment to finish writing. A reverse click resets a partial wind.
+**Winding on.** After each of the first nine shots the finder goes black and shows the same amber dial as the back, with **WIND ON** below it. Release the shutter and turn the top-right dial **12 clicks clockwise**. You can wind while the camera saves. A reverse click resets a partial wind. The scene returns once the wind and save are complete.
 
-**Changing rolls.** Saving frame ten starts a **two-minute cooldown**. The shutter stays locked and the LCD shows the time remaining. Once it reaches zero, wind 12 clicks to start the next roll. Winding early has no effect. You can change batteries without losing your place if you keep the same card.
+**Changing rolls.** Saving frame ten starts a **two-minute cooldown**. Both displays show the time remaining. At zero, the next roll loads automatically. The countdown survives a battery change on the same card.
+
+**Between shots.** Jitto asks the camera to stay awake while the app is open. This can use more battery. Press **MENU** to exit and return to normal power saving. [Check this on your camera](docs/INSTALL.md#power-saving-check).
 
 **Self-timer.** With the rear LCD active, press **Up** to toggle the three-second delay. A clock appears on the back and in the finder. Press **OK** during the countdown to cancel that shot. The timer stays on until you switch it off.
 
@@ -91,7 +93,7 @@ I’ve shot with Jitto on the **α6300**. I’ve also tested the RAW crop and DN
 | α7R, α7R II, α7S, α7S II, NEX and PlayMemories compacts | Incompatible | Their image sizes don’t match the cropper. |
 | α6100, α6400, α6600, α6700, α7 III and later | Incompatible | These bodies lack [PlayMemories Camera Apps](https://www.sony.com/electronics/support/e-mount-body-ilce-6000-series/ilce-6000/articles/00289030). |
 
-[Try a RAW file on your computer](docs/IMPORT.md#crop-a-single-original) with the current source. The published Camera 0.6.1 and Lab 0.6.0 builds still require the α6300 for RAW. Use JPEG for first tests on another body.
+[Try a RAW file on your computer](docs/IMPORT.md#crop-a-single-original) with the current source. The published Lab 0.6.0 build still requires the α6300 for RAW. Use JPEG for first tests on another body.
 
 [How we checked the models](docs/ENGINEERING.md#camera-compatibility) · [Try a JPEG or report a camera test](CONTRIBUTING.md#test-a-camera)
 
@@ -99,7 +101,7 @@ I’ve shot with Jitto on the **α6300**. I’ve also tested the RAW crop and DN
 
 Jitto Camera is an experimental PlayMemories app for the **Sony α6300**. It installs over USB without changing camera firmware. Press **MENU** to return to Sony’s regular camera. Back up your card and [try one roll](docs/INSTALL.md#one-roll-acceptance-test) before taking it on a trip.
 
-- **[Jitto Camera 0.6.1](https://github.com/darkostanimirovic/jitto/releases/tag/v0.6.1)** · Signed test APK and [Ubuntu installation](docs/INSTALL.md)
+- **[Jitto Camera 0.6.2](https://github.com/darkostanimirovic/jitto/releases/tag/v0.6.2)** · Signed test APK and [Ubuntu installation](docs/INSTALL.md)
 - **[Jitto Lab for Mac](docs/IMPORT.md#build-the-mac-app)** · Build locally with Xcode
 - **[Import on Linux](docs/IMPORT.md#desktop-setup)** · Crop the same frames from the command line
 

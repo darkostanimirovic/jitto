@@ -1,7 +1,6 @@
 package dev.jitto.camera;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.os.*;
 import android.util.Log;
 import android.view.*;
@@ -9,6 +8,7 @@ import android.widget.FrameLayout;
 import java.io.IOException;
 
 public final class MainActivity extends Activity implements SurfaceHolder.Callback {
+    private final SonySession sony = new SonySession();
     private final Handler ui = new Handler();
     private Panel panel;
     private SurfaceHolder holder;
@@ -51,6 +51,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         panel.reading = null;
         panel.meter = "";
         panel.roll = null;
+        panel.seconds = panel.turns = 0;
         panel.setup = null;
         panel.applyFailed = panel.saving = false;
         panel.working = true;
@@ -60,10 +61,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         try {
             Class.forName("com.sony.scalar.hardware.CameraEx");
             Crop.checkLibrary();
-            Intent info = new Intent("com.android.server.DAConnectionManagerService.AppInfoReceive");
-            info.putExtra("package_name", getPackageName());
-            info.putExtra("class_name", getComponentName().getClassName());
-            sendBroadcast(info);
+            sony.announce(this);
             clock = new BodyClock();
             body = new SonyBody();
             meter = new FinderMeter(ui, body, panel);
@@ -77,6 +75,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                     public void run() { if (generation == life) capture.stored(); }
                 }); }
             }, meter);
+            sony.hold(this, true);
             if (setup.ready()) capture.loadCard();
             else {
                 panel.working = false;
@@ -91,6 +90,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
     @Override protected void onPause() {
         resumed = false;
+        sony.hold(this, false);
         generation++;
         if (capture != null) capture.pause();
         if (meter != null) meter.close();
@@ -106,6 +106,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
     void error(String message, Throwable cause) {
         Log.e("JittoCamera", message, cause);
+        sony.hold(this, false);
         if (capture != null) capture.stopTimer();
         panel.advanced = false;
         panel.problem = message;
@@ -115,7 +116,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     }
 
     void showWorkflow() {
-        panel.hint("Jitto 0.6.1   ·   ↓   Crop on " + (deferred ? "import" : "camera"));
+        panel.hint("Jitto 0.6.2   ·   ↓   Crop on " + (deferred ? "import" : "camera"));
     }
 
     boolean hasSurface() { return surface; }
@@ -133,12 +134,13 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             panel.finder = eye;
             if (eye) panel.advanced = false;
             boolean wasLive = panel.live;
-            if (!eye || !surface || panel.problem != null || capture.recoverEmpty || panel.unmatched) {
+            if (!eye || !surface || panel.problem != null || capture.recoverEmpty || panel.unmatched
+                    || (panel.roll != null && panel.roll.wind)) {
                 panel.live = false;
                 panel.reading = null;
                 // An already-armed tripod shot still needs the preview running behind the opaque back.
                 if (!capture.issued && body.live && !panel.timer.active()) body.stop();
-            } else if (!capture.issued && !panel.saving && panel.roll != null && panel.roll.ticket == 0) {
+            } else if (!capture.issued && !panel.saving && !panel.working && panel.roll != null && panel.roll.ready()) {
                 if (!body.live) body.preview(holder, panel.options.histogram);
                 panel.live = body.live;
             }
@@ -147,7 +149,8 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 int seconds = deadline == 0 ? 0 : (int)Math.max(0, (deadline - clock.now() + 999) / 1000);
                 if (body.loupeTimedOut() && eye) panel.loupeUnavailable();
                 boolean loupe = body.loupeActive();
-                redraw |= (!eye && seconds != panel.seconds) || loupe != panel.loupe;
+                if (deadline != 0 && seconds == 0) capture.cooldownExpired();
+                redraw |= seconds != panel.seconds || loupe != panel.loupe;
                 panel.seconds = seconds;
                 panel.turns = controls.clicks;
                 panel.loupe = loupe;
@@ -239,7 +242,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 return true;
             }
             if (code == 518 || key == KeyEvent.KEYCODE_CAMERA) {
-                if (down && !repeat && ((!busy && panel.roll.wind) || panel.windingDuringSave)) panel.blink();
+                if (down && !repeat && ((!busy && panel.roll.needsWind()) || panel.windingDuringSave)) panel.blink();
                 boolean inspecting = body != null && body.magnifying();
                 if (down && inspecting) { body.closeLoupe(); display(); }
                 if (controls != null && controls.shutter(down, repeat,

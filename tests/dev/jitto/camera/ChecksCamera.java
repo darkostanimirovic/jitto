@@ -45,8 +45,56 @@ final class ChecksCamera {
         saved.taken = 10;
         saved.until = press + Roll.REST;
         check(!timer.start(press, saved, true), "cooldown blocks timer");
-        check(!timer.start(saved.until, saved, true), "new roll still needs winding");
-        check(timer.start(saved.until, saved.advance(saved.until, Roll.CLICKS), true), "next roll after winding");
+        check(saved.advance(Roll.CLICKS) == saved, "dial cannot change rolls");
+        check(saved.afterCooldown(saved.until - 1) == saved, "no early change");
+        Roll next = saved.afterCooldown(saved.until);
+        check(next.ready() && next.taken == 0 && next.number == 2, "automatic roll at 120 seconds");
+        check(next.afterCooldown(saved.until + 1) == next, "late ticks leave the new roll alone");
+        check(timer.start(saved.until, next, true), "timer available without winding the new roll");
+    }
+
+    static void cooldown(File card, Checks.Time time) throws IOException {
+        Controls c = new Controls();
+        time.ms += 119999;
+        Session s = new Session(card, time);
+        check(!c.turn(true, 1, s.state(), time.ms, false) && c.clicks == 0, "no pre-wind");
+        check(!s.advance(Roll.CLICKS).ready() && s.reserve(false) == 0, "119.999 s");
+        time.ms++;
+        Session coarse = new Session(card, time, 1000);
+        check(!coarse.startNextRoll().ready(), "coarse RTC cannot shorten cooldown");
+        check(!s.advance(Roll.CLICKS).ready(), "dial ignored even after expiry");
+        s = new Session(card, time);
+        check(s.state().ready() && s.state().number == 2 && s.state().taken == 0, "still locked after 120 s without winding");
+        long nextRevision = s.state().revision;
+        s = new Session(card, time);
+        check(s.state().revision == nextRevision && s.state().number == 2, "automatic roll persisted once");
+        check(s.state().today(time.day) == 5, "daily carries");
+    }
+
+    static void rollWrite(File card) throws IOException {
+        Checks.Time t = new Checks.Time();
+        Roll full = new Roll();
+        full.taken = Roll.FRAMES;
+        full.wind = true;
+        full.until = t.ms + Roll.REST;
+        File root = new File(card, "JITTO");
+        check(root.mkdir(), "roll test card");
+        new Journal(root).save(full);
+        Session session = new Session(card, t, 1000);
+        t.ms = full.until + 999;
+        check(!session.startNextRoll().ready(), "restored clock waits the final millisecond");
+        t.ms++;
+        File blocked = new File(root, "STATE1.BIN");
+        check(blocked.mkdir(), "prevent automatic roll write");
+        try { session.startNextRoll(); throw new AssertionError("armed before journal write"); }
+        catch (IOException expected) {
+            check(session.state().number == 1 && session.reserve(false) == 0, "failed roll change stays locked");
+        }
+        check(blocked.delete(), "allow automatic roll write");
+        Roll loaded = session.startNextRoll();
+        check(loaded.ready() && loaded.number == 2 && loaded.taken == 0, "timer starts roll without dial");
+        check(session.startNextRoll() == loaded, "duplicate expiry event");
+        check(new Session(card, t).state().number == 2, "saved next roll");
     }
 
     static void loupe() {

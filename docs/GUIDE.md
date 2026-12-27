@@ -21,7 +21,7 @@ For recognized sizes and ratios the setup screen offers temporary changes. Press
 | During the countdown, press OK | Cancel this shot. The timer stays enabled for the next press. |
 | Rear screen, press Down | Open the crop switch. Left selects **Camera**, Right selects **Import** (default). Press OK to save or Down to cancel. |
 | Finder, half-press / full press | Focus, then request one exposure. Release before winding. |
-| Top-right dial | Wind 12 clockwise clicks. You can start during the save. A reverse click resets a partial wind. |
+| Top-right dial | Wind 12 clockwise clicks after shots 1–9. You can start during the save. A reverse click resets a partial wind. |
 | Finder, press Left / Right | In P, A or S, request one camera step darker / brighter. In M, adjust aperture. |
 | Finder, turn rear wheel | Adjust aperture in A or shutter speed in S and M. |
 | Finder, press Down | Cycle through a rule-of-thirds grid, an 8 × 6 grid and a clear frame. |
@@ -34,14 +34,23 @@ One rectangular lamp lights for each verified exposure. The dial in the upper ri
 
 - **Amber** means wind on. The light turns with the dial. If you press the shutter early, it blinks.
 - **Red** means the camera is still saving and there’s no winding to do yet. This can happen after click 12 or while saving frame ten.
-- **Dark** means the dial is idle. After frame ten, wait for the two-minute countdown to finish. When the dial lights up, wind 12 fresh clicks to load the next roll.
+- **Dark** means the dial is idle. After frame ten, the next roll loads automatically when the two-minute countdown ends.
 
 <p>
   <img src="wind.png" alt="Amber light halfway through the wind" width="48%">
   <img src="process.png" alt="Red light while the camera finishes saving" width="48%">
 </p>
 
-Extra turns cannot advance two frames. Exiting clears a partial wind. The completed frame count and cooldown stay on the card.
+While the shutter is locked, the finder hides the scene. **WIND ON** shows the same dial as the back. Turn the top dial 12 clicks clockwise. If the save is still in progress, a small red lamp stays on. After shot ten, **NEXT ROLL** shows the time left. Leave the dial alone.
+
+<p>
+  <img src="finder-wind.png" alt="Black finder with the winding dial and WIND ON" width="48%">
+  <img src="finder-rest.png" alt="Finder countdown with one minute and twelve seconds until the next roll" width="48%">
+</p>
+
+Extra turns cannot advance two frames. Exiting clears a partial wind. The completed frame count and cooldown stay on the card. If the wait ends while Jitto is closed, it loads the next roll when you reopen it.
+
+Jitto asks Sony to keep the camera awake between shots. Press **MENU** during longer breaks to save battery. If the camera still wakes in Sony’s shooting screen, try a longer [Pwr Save Start Time](INSTALL.md#power-saving-check).
 
 <p>
   <img src="FILM.png" width="48%" alt="Test distribution with 2 percent of the preview near black and 10 percent near white">
@@ -83,7 +92,7 @@ With a frame ready, point at fine detail and press **OK**. The amber loupe requi
 
 With the rear panel active, press **Up** once. A small clock and **3s** appear above the lamps and in the black finder margin. The switch starts off and remembers your last choice. Leave Sony drive mode on **Single Shooting**.
 
-Compose through the finder, focus and press the shutter fully. Release it and step away. The clock counts **3 → 2 → 1** before Jitto Camera requests one exposure. The selected shutter speed still controls how long the exposure lasts. Press **OK** during the countdown to cancel. **MENU** cancels and exits. Only a successful save lights the next lamp. Press **Up** on the rear panel again for immediate shooting.
+Compose through the finder, focus and press the shutter fully. Release it and step away. The finder goes black and the clock counts **3 → 2 → 1** before Jitto Camera requests one exposure. The selected shutter speed still controls how long the exposure lasts. Press **OK** during the countdown to cancel. **MENU** cancels and exits. Only a successful save lights the next lamp. Press **Up** on the rear panel again for immediate shooting.
 
 <p>
   <img src="timer.png" alt="Rear film back with the three-second timer enabled" width="48%">
@@ -107,7 +116,7 @@ The finder preview in the README and Mac screenshots use the public [A6300 test 
 
 ## Recover a shot
 
-If you saw **DCIM changed. Check card** after a RAW shot, leave the card intact. Open **Jitto Camera 0.6.1** on the same card before taking another photo. If the previous frame record identifies the extra RAW, the app finishes the pending shot once. Check the lamps and wind on.
+If you saw **DCIM changed. Check card** after a RAW shot, leave the card intact. Open **Jitto Camera 0.6.2** on the same card before taking another photo. If the previous frame record identifies the extra RAW, the app finishes the pending shot once. Check the lamps and wind on.
 
 If the rear screen still says it cannot match a photo, press **OK** to rescan. Back up the card before using **Down → OK** to skip an unmatched shot. Skipping leaves the originals in `DCIM` and the roll count unchanged. Lab will not import a skipped shot automatically. Press **Down** again instead of OK to go back.
 

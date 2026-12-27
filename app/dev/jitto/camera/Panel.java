@@ -81,11 +81,28 @@ final class Panel extends View {
         c.scale(getWidth() / w, getHeight() / h);
         pen.setTypeface(Typeface.DEFAULT);
         if (finder) {
-            if (live && roll != null && problem == null) finder(c, w, h);
-            else {
+            if (problem != null || unmatched || message != null || setup != null) {
                 c.drawColor(Color.BLACK);
-                if (saving && problem == null) lamp(c, w - 34, h - 34);
-                else if ((problem != null || unmatched) && roll != null) fit(c, "Check monitor", w, 186, 16, AMBER);
+                fit(c, "Check monitor", w, 186, 16, AMBER);
+            } else if (live && roll != null && roll.ready() && !working && !saving && !timer.active()) {
+                finder(c, w, h);
+            } else {
+                // Mask the surface even if Sony delivers one more preview frame after the shutter.
+                c.drawColor(Color.BLACK);
+                if (timer.active()) {
+                    back.timer(c, w / 2, h / 2, timer.seconds(SystemClock.elapsedRealtime()), false);
+                } else if (roll != null && winding()) {
+                    c.save();
+                    c.translate(w / 2, 157);
+                    c.scale(1.25f, 1.25f);
+                    back.dial.draw(c, 0, 0, turns, true, saving, firstWind, visible());
+                    c.restore();
+                    fit(c, "WIND ON", w, 250, 17, SILVER);
+                } else if (seconds > 0) {
+                    pen.setTypeface(Typeface.MONOSPACE);
+                    fit(c, remaining(), w, 179, 32, AMBER);
+                    fit(c, "NEXT ROLL", w, 212, 14, SILVER);
+                } else if (saving) back.dial.lamp(c, w - 34, h - 34);
             }
             return;
         }
@@ -119,18 +136,7 @@ final class Panel extends View {
         fit(c, "MENU  ·  Exit Jitto Camera", w, 315, 17, SILVER);
     }
 
-    private void lamp(Canvas c, float x, float y) {
-        pen.setColor(0xff494138);
-        c.drawCircle(x, y, 5.5f, pen);
-        pen.setColor(0xff160e09);
-        c.drawCircle(x, y + .4f, 4.6f, pen);
-        pen.setColor(0xffc64822);
-        c.drawCircle(x, y, 3.9f, pen);
-        pen.setColor(0xffff9d50);
-        c.drawCircle(x - .5f, y - .7f, 2.7f, pen);
-        pen.setColor(0xffffde9b);
-        c.drawCircle(x - 1, y - 1.4f, 1, pen);
-    }
+    private String remaining() { return two(seconds / 60) + ":" + two(seconds % 60); }
 
     private void finder(Canvas c, float w, float h) {
         // Fit the same 4480 x 3840 window used by both encoders.
@@ -164,21 +170,18 @@ final class Panel extends View {
         if (timer.enabled) back.timer(c, (w + right) / 2, 58, timer.seconds(SystemClock.elapsedRealtime()), true);
         if (hintUntil > SystemClock.uptimeMillis() && finderHint)
             text(c, hint, left / 2, h / 2 + 40, 11, AMBER, CENTER);
-        int tint = roll.wind || working ? AMBER : PAPER;
-        if (winding() && blinkUntil > SystemClock.uptimeMillis() && visible())
-            lamp(c, left / 2, h / 2 + 96);
         if (top >= 15) {
             float baseline = top / 2 + 4;
             pen.setTextSize(12);
             float size = 12 * Math.min(1, (right - left - 25) / Math.max(1, pen.measureText(meter)));
             text(c, meter, left + 1, baseline, size, PAPER, Paint.Align.LEFT);
-            text(c, two(roll.taken), right - 1, baseline, 13, tint, Paint.Align.RIGHT);
+            text(c, two(roll.taken), right - 1, baseline, 13, PAPER, Paint.Align.RIGHT);
         } else {
             c.save();
             c.rotate(-90, left / 2, h / 2);
             text(c, meter, left / 2, h / 2 + 5, 13, PAPER, CENTER);
             c.restore();
-            text(c, two(roll.taken), w - left / 2, h - 16, 15, tint, CENTER);
+            text(c, two(roll.taken), w - left / 2, h - 16, 15, PAPER, CENTER);
         }
     }
 
@@ -276,19 +279,19 @@ final class Panel extends View {
     }
 
     private boolean winding() {
-        return (!working && roll.wind && seconds == 0) || (windingDuringSave && turns < Roll.CLICKS);
+        return (!working && roll.needsWind()) || (windingDuringSave && turns < Roll.CLICKS);
     }
 
     private void back(Canvas c, float w) {
         boolean winding = winding();
         back.draw(c, w, roll.taken);
-        back.wind(c, w, turns, winding, saving, firstWind, !winding || visible());
+        back.dial.draw(c, w - 70, 68, turns, winding, saving, firstWind, !winding || visible());
         if (timer.enabled && problem == null)
             back.timer(c, w / 2, 132, timer.seconds(SystemClock.elapsedRealtime()), false);
         String note = problem != null ? problem : message;
         if (note != null) fit(c, note, w, 279, 20, AMBER);
         else if (seconds > 0)
-            fit(c, two(seconds / 60) + ":" + two(seconds % 60), w, 278, 18, AMBER);
+            fit(c, remaining(), w, 278, 18, AMBER);
         else if (hintUntil > SystemClock.uptimeMillis() && !finderHint)
             fit(c, hint, w, 278, 16, SILVER);
     }
