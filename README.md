@@ -15,6 +15,12 @@
   <a href="docs/GUIDE.md">Field guide</a>
 </p>
 
+## Motivation
+
+With my α6300, I tend to rush the shot, check the screen and move on. When I shoot 6×7, I spend more time deciding what belongs in the frame and when to press the shutter.
+
+I built Jitto for a walking trip in Japan. I wanted to shoot that way with the Sony, trust what I saw in the finder and wait until import to review the photographs. I also wanted one small Mac app where I could import a roll, develop the RAW files and save JPEGs.
+
 <p align="center">
   <img src="docs/finder.png" width="42%" alt="Rooftops framed in the 7×6 finder, with exposure and frame count in the black margin">
   <img src="docs/ready.png" width="56%" alt="The rear screen shows six lit frame indicators on a black leather back">
