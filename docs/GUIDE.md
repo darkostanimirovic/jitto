@@ -9,7 +9,7 @@
 
 ## Shooting
 
-These screens show the 0.5.2 test build. The 0.5.0 release uses double arrows for winding and a brightness needle in a clear finder.
+These screens show the finder and film back in 0.5.2 and 0.5.3. The 0.5.0 release uses double arrows for winding and a brightness needle in a clear finder.
 
 Use **FINDER/MONITOR → Auto**, **Single Shooting**, **3:2**, **L (24M)**, **sRGB** and **Auto Review → Off**. Choose RAW, RAW & JPEG or JPEG. Start in A with Auto ISO. Set the local clock. Open **MENU → Application → Application List → Jitto Camera**.
 
@@ -57,9 +57,13 @@ Read the lights below the frame from black on the left to white on the right. Ta
 
 ### When the finder looks brighter than the file
 
-Start with **MENU → Custom Settings → [Live View Display](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000808632.html) → Setting Effect ON**. With effects off, Sony can brighten the preview independently of exposure. Set **MENU → Setup → [Viewfinder Bright.](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000818606.html) → Manual → 0** for a repeatable comparison. Jitto leaves both settings alone.
+Jitto Camera 0.5.3 checks **MENU → Custom Settings → [Live View Display](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000808632.html)** on supported α6300 bodies. If Setting Effect is off, Jitto requests **ON** for the session and restores the original value on normal exit. Earlier builds leave it alone. If the camera declines the request, you can still shoot. Set it to **ON** in Sony’s menu to see the effects of exposure compensation in live view.
 
-In A, set compensation to **0 EV**. Frame an evenly lit wall and change to **−1 EV**. Check that shutter speed or ISO changes, the image darkens and the lit columns shift left. Return to zero. If only the numbers change, compare with Sony’s normal shooting mode. A live preview and a developed RAW can still differ, especially in the shadows.
+**MENU → Setup → [Viewfinder Bright.](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000818606.html)** controls how brightly the eyepiece displays that image. Jitto leaves this alone. Try **Manual → 0** for a repeatable comparison.
+
+In A, frame an evenly lit wall. Change compensation from **0 EV** to **−1 EV**. Check that shutter speed or ISO changes, the image darkens and the lit columns shift left. Return to zero. If only the numbers change, compare with Sony’s normal shooting mode.
+
+With a bright window behind a subject, [center-weighted metering](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000808573.html) can leave the subject dark. Use **Right** in A to brighten it. Watch how much of the histogram moves to the right edge and check shutter speed for motion blur. The correct tradeoff depends on which detail you want to keep.
 
 ### Finder grid and loupe
 

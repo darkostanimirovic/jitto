@@ -76,6 +76,10 @@ Use a static subject with small print in the center for steps 1–3. Step 4 uses
 3. Follow the [finder brightness check](GUIDE.md#when-the-finder-looks-brighter-than-the-file). Watch the light distribution change between 0 EV and −1 EV. Include a bright window and deep shadow in the same frame. Check the percentages at both ends. **Y —** means there is no recent preview reading.
 4. Turn the grid off and take a frame. Lower the camera. The back should show a recessed split circle, ten frame lamps and a large dial at the top right. Each clockwise click rotates the amber light. A reverse click resets a partial wind. The first wind shows an arrow. Complete it, shoot again and check that the arrow stays off. If you finish winding before the file is saved, the same lamp should turn red until saving finishes.
 
+## Live view check for 0.5.3
+
+No shutter release is needed. Note the original **Live View Display** and **Viewfinder Bright.** values. Select **A**. Set Live View Display to **Setting Effect OFF** in Sony’s menu, then open Jitto. Frame a plain wall. Step from 0 to −1 EV with Left. The image should darken and the histogram should shift left. Return to 0 and exit with **MENU**. Check that Sony still shows **OFF**. Repeat from **ON** and confirm **ON** on exit. Finder brightness should remain exactly as you set it throughout. Return the Sony settings to your original values. If either check fails, use Sony’s **Setting Effect ON** manually and report the firmware and observed settings.
+
 ## An interrupted shot
 
 Reopen Jitto Camera with the same card **before shooting anything else**. The app checks the pending save. If no new source exists, the rear monitor offers the center button to clear the empty request. A verified capture is recorded once in the selected workflow. A damaged file, missing expected ARW, conflicting crop or several new files can keep the app locked. Exit, back up both folders and check them on Ubuntu. Restore free space if needed, then retry. Keep the original card unchanged for diagnosis if the error remains. There is no forced counter reset.

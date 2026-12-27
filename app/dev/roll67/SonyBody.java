@@ -19,6 +19,7 @@ final class SonyBody {
     private boolean listening;
     private Loupe loupe;
     private Exposure exposure;
+    private LiveViewEffect liveViewEffect;
     private Analysis analysis;
     private boolean noAnalysis;
     private Runnable meterChanged;
@@ -86,6 +87,8 @@ final class SonyBody {
             }
         });
         Setup current = readSetup();
+        liveViewEffect = new LiveViewEffect(new SonyLiveView(ex, camera));
+        if (!liveViewEffect.enable()) android.util.Log.i("JittoCamera", "Live View Display unconfirmed");
         raw = "rawjpeg".equals(current.storage);
         rawOnly = "raw".equals(current.storage);
         return current;
@@ -251,12 +254,18 @@ final class SonyBody {
             try { ex.setStoreImageCompleteListener(null); } catch (RuntimeException ignored) {}
             catch (LinkageError ignored) {}
             try { if (oldReview >= 0) review.setPictureReviewTime(oldReview); } catch (RuntimeException ignored) {}
+            catch (LinkageError ignored) {}
             try { ex.setAutoPictureReviewControl(null); } catch (RuntimeException ignored) {}
             catch (LinkageError ignored) {}
             try { stop(); } catch (RuntimeException ignored) {}
             catch (LinkageError ignored) {}
             try { if (listening) ex.setPreviewMagnificationListener(null); } catch (RuntimeException ignored) {}
             catch (LinkageError ignored) {}
+            if (liveViewEffect != null && !liveViewEffect.restore()) {
+                // Retry a declined write once while the camera is still open.
+                if (!liveViewEffect.restore())
+                    android.util.Log.w("JittoCamera", "Check Sony Live View Display after exit");
+            }
             if (exposure != null) exposure.restore();
             restoreSettings();
             try { ex.release(); } catch (RuntimeException ignored) {}

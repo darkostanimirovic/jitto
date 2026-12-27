@@ -39,6 +39,9 @@ public class CameraEx {
     public native ParametersModifier createParametersModifier(Camera.Parameters p);
     public static class ParametersModifier {
         public native java.util.List<Integer> getSupportedPreviewMagnification();
+        public native boolean isSupportedOVFPreviewMode();
+        public native boolean getOVFPreviewMode();
+        public native void setOVFPreviewMode(boolean value);
         public native String getDriveMode();
         public native String getMeteringMode();
         public native java.util.List<String> getSupportedMeteringModes();

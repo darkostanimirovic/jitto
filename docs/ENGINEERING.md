@@ -62,7 +62,15 @@ scripts/build.sh
 scripts/test.sh
 ```
 
-Use a path without spaces. The build creates a per-user private key under `~/.local/share/roll67/` and writes `build/Jitto-Camera-0.5.2.apk` and `build/SHA256SUMS`. Back up the key privately. A self-built APK needs the same signer for in-place updates. Never commit credentials.
+Use a path without spaces. The build creates a per-user private key under `~/.local/share/roll67/` and writes `build/Jitto-Camera-0.5.3.apk` and `build/SHA256SUMS`. Back up the key privately. A self-built APK needs the same signer for in-place updates. Never commit credentials.
+
+## Jitto Camera 0.5.3 test build
+
+Jitto requests Setting Effect ON on a recognized ILCE-6300 with [Scalar platform 2.15](https://github.com/ma1co/OpenMemories-Framework/blob/f8df3504d8684433a331ee869e64f67cc8be9730/docs/Cameras.md). The [PlayMemories Digital Filter controller](https://github.com/up209d/open-memories-app-ai/blob/f2c77da5ab181f8159c2c7c1e2c68c4023297c20/reference-apps/digital-filter/app/src/main/java/com/sony/imaging/app/base/shooting/camera/ViewTekiController.java#L49-L103) maps ON to a false OVF preview flag on API 2 and later. A [second implementation](https://github.com/Oein/sony-remote-reboot/blob/9ebef8265549ac24394d528ce221c82088a4c585/camera/app/src/main/java/dev/oein/ilceremote/CameraSettings.java#L164-L172) uses the same mapping. Jitto checks support and reads the flag before writing. It skips unsupported bodies and cameras already at ON. A write that throws or cannot be verified triggers a rollback. Pause restores any outstanding change and retries a failed restore once before releasing the camera. A crash, sudden loss of power or driver refusal can prevent restoration.
+
+The [display interface](https://github.com/ma1co/OpenMemories-Framework/blob/f8df3504d8684433a331ee869e64f67cc8be9730/stubs/src/main/jasmin/com/sony/scalar/hardware/avio/DisplayManager.j#L117-L227) exposes battery saving and screen gain policy. Neither provides a verified read and write path for Sony’s Auto or Manual finder brightness and its numeric level. Jitto leaves those settings and capture exposure unchanged.
+
+The signed 0.5.2 → 0.5.3 upgrade passed on ARMv7 Android 2.3.7. Ubuntu and Dalvik passed 297 checks and five JPEG comparisons each. Panel instrumentation passed. The session tests use a fake driver to exercise both initial settings, missing methods, write refusal, a failure after application, failed readback and a second restore attempt. Only an [on-camera comparison](INSTALL.md#live-view-check-for-053) can verify Sony’s preview response and menu state.
 
 ## Jitto Camera 0.5.2 test build
 

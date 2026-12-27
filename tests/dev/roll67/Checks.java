@@ -120,6 +120,7 @@ public final class Checks {
         File root = new File(args[0]), fixture = new File(root, "small.jpg");
         frames();
         controls();
+        ChecksLiveView.run();
         ChecksCamera.tripod();
         ChecksCamera.loupe();
         ChecksCamera.readings();

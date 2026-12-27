@@ -22,7 +22,7 @@ keys=${ROLL67_KEYS:-"$HOME/.local/share/roll67"}
             -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Roll67" -storepass:file "$keys/pass"
     fi
 )
-apk="$out/Jitto-Camera-0.5.2.apk"
+apk="$out/Jitto-Camera-0.5.3.apk"
 cmp docs/identity/silver/camera-96.png res/drawable/icon.png
 "$bt/apksigner" sign --ks "$keys/camera.p12" --ks-pass "file:$keys/pass" --min-sdk-version 10 \
     --v1-signing-enabled true --v2-signing-enabled false --v3-signing-enabled false \
@@ -32,4 +32,4 @@ cmp docs/identity/silver/camera-96.png res/drawable/icon.png
 "$bt/aapt" dump badging "$apk" | grep -E '^(package|sdkVersion|targetSdkVersion|launchable-activity|native-code)'
 "$bt/aapt" dump badging "$apk" | grep -q "launchable-activity:.*label='Jitto Camera'.*icon='res/drawable/icon.png'"
 test "$(head -c 7 "$out/package/classes.dex" | tail -c 3)" = 035
-(cd "$out" && sha256sum Jitto-Camera-0.5.2.apk | tee SHA256SUMS)
+(cd "$out" && sha256sum Jitto-Camera-0.5.3.apk | tee SHA256SUMS)
