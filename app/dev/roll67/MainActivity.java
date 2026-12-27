@@ -42,6 +42,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         aspectKnown = false;
         controls = new Controls();
         panel.timer.cancel();
+        panel.firstWind = !getPreferences(MODE_PRIVATE).getBoolean("woundOnce", false);
         panel.grid = getPreferences(MODE_PRIVATE).getBoolean("finderGrid", false);
         panel.timer.enabled = getPreferences(MODE_PRIVATE).getBoolean("timer3s", false);
         deferred = getPreferences(MODE_PRIVATE).getBoolean("cropOnImport", true);

@@ -29,12 +29,12 @@ I gave myself **ten exposures** per roll and a dial to wind between frames. That
 
 <p align="center">
   <img src="docs/finder.png" width="42%" alt="Rooftops framed in the 7×6 finder, with exposure and frame count in the black margin">
-  <img src="docs/ready.png" width="56%" alt="The rear screen shows six lit frame indicators on a black leather back">
+  <img src="docs/wind.png" width="56%" alt="Six exposed frames and the lit winding dial on the rear screen">
 </p>
 
 The finder switches between 7×6 in landscape and 6×7 in portrait as you turn the camera. The rear LCD shows roll status only, with one lamp for each saved frame.
 
-**Winding on.** After a shot, release the shutter button and turn the top-right dial **12 clicks clockwise**. The brass pointer moves to the right as you wind. You can wind while the red save lamp is on. The shutter unlocks once you’ve wound on and the lamp goes out. Turning the dial backwards resets a partial advance.
+**Winding on.** Release the shutter and turn the top-right dial **12 clicks clockwise**. The amber light on the dial turns with your thumb. You can wind while the camera saves. If the light turns red, give it a moment to finish writing. A reverse click resets a partial wind.
 
 **Changing rolls.** Saving frame ten starts a **two-minute cooldown**. The shutter stays locked and the LCD shows the time remaining. Once it reaches zero, wind 12 clicks to start the next roll. Winding early has no effect. You can change batteries without losing your place if you keep the same card.
 
@@ -47,10 +47,10 @@ The finder switches between 7×6 in landscape and 6×7 in portrait as you turn t
 | Rear wheel | Aperture in **A**, shutter speed in **S** or **M** |
 | Left / Right | In **P**, **A** or **S**, press Left for −EV or Right for +EV. In **M**, adjust aperture. |
 | Up | Toggle center spot metering |
-| Down | Toggle the optional [finder grid](docs/GUIDE.md#finder-grid-and-loupe) in the 0.5.1 test build |
+| Down | Toggle the [8 × 6 grid](docs/GUIDE.md#finder-grid-and-loupe) |
 | Center / OK | Request center magnification to check focus. Press **OK** again or half-press the shutter to return to the full frame. |
 
-The needle shows the median brightness of the live preview. **HI** warns of highlights near white and **LO** of shadows near black. Even in spot mode, the needle and warnings cover the whole preview, including the area outside the crop. They can’t tell you whether the RAW file has clipped.
+The small bank of lights below the frame shows how the tones fall from shadows to highlights. The percentages at either end tell you how much of the preview is near black or white. Even in spot mode, the reading includes the area outside the crop. It can’t tell you whether the RAW file has clipped.
 
 ## <img src="docs/identity/silver/lab-1024.png" width="34" alt="" align="absmiddle"> Jitto Lab
 
@@ -77,6 +77,8 @@ Open a frame from the Mac menu bar to adjust exposure, warmth, highlights, shado
 ## Installation
 
 Jitto Camera is an experimental PlayMemories app for the **Sony α6300**. It installs over USB without changing camera firmware. Press **MENU** to return to Sony’s regular camera. Back up your card and [try one roll](docs/INSTALL.md#one-roll-acceptance-test) before taking it on a trip.
+
+The screens above show the [0.5.2 test build](docs/ENGINEERING.md#jitto-camera-052-test-build). The 0.5.0 download uses arrows for winding and a brightness needle in the finder.
 
 - **[Jitto Camera 0.5.0](https://github.com/darkostanimirovic/jitto/releases/tag/v0.5.0)** · Signed APK and [Ubuntu installation](docs/INSTALL.md)
 - **[Jitto Lab for Mac](docs/IMPORT.md#build-the-mac-app)** · Build locally with Xcode

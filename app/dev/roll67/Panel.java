@@ -13,9 +13,10 @@ final class Panel extends View {
     private final Path index = new Path();
     private final RectF arc = new RectF();
     private final FilmBack back;
+    private final FinderLamps lamps = new FinderLamps();
     private long blinkUntil, unavailableUntil;
     final SelfTimer timer = new SelfTimer();
-    boolean loupe, grid;
+    boolean loupe, grid, firstWind;
     Roll roll;
     Setup setup;
     boolean finder, live, working, saving, applyFailed;
@@ -141,15 +142,28 @@ final class Panel extends View {
         if (grid && !loupe) guides(c, left, right, top, height);
         surround(c, left, right, top, height);
         pen.setTypeface(Typeface.MONOSPACE);
-        if (!loupe) light(c, (w + right) / 2, h / 2);
+        if (!loupe) {
+            c.save();
+            if (top >= 15) {
+                c.translate(w / 2, h - top / 2);
+                c.clipRect(-w / 2, -top / 2, w / 2, top / 2);
+                c.scale(1, Math.min(1, (top - 2) / 24));
+            } else {
+                // A wide output has no usable bottom band. Keep the aperture clear.
+                c.translate((w + right) / 2, h / 2 + 12);
+                c.rotate(-90);
+            }
+            distribution(c);
+            c.restore();
+        }
         if (timer.enabled) back.timer(c, (w + right) / 2, 58, timer.seconds(SystemClock.elapsedRealtime()), true);
         if (hintUntil > SystemClock.uptimeMillis() && finderHint)
             text(c, hint, left / 2, h / 2 + 40, 11, AMBER, CENTER);
         int tint = roll.wind || working ? AMBER : PAPER;
         if (winding() && blinkUntil > SystemClock.uptimeMillis() && visible())
-            back.spool(c, (w + right) / 2, h / 2 + 96, turns);
+            lamp(c, left / 2, h / 2 + 96);
         if (top >= 15) {
-            float baseline = h - top / 2 + 4;
+            float baseline = top / 2 + 4;
             pen.setTextSize(12);
             float size = 12 * Math.min(1, (right - left - 25) / Math.max(1, pen.measureText(meter)));
             text(c, meter, left + 1, baseline, size, PAPER, Paint.Align.LEFT);
@@ -201,31 +215,14 @@ final class Panel extends View {
         }
     }
 
-    // A reflected-light scale in the mask. The brass index tracks the median preview tone.
-    private void light(Canvas c, float x, float y) {
+    private void distribution(Canvas c) {
         if (reading == null) {
-            text(c, "Y —", x, y + 4, 11, SILVER, CENTER);
+            text(c, "Y —", 0, 4, 11, SILVER, CENTER);
             return;
         }
-        text(c, "HI", x, y - 48, 12, reading.high ? AMBER : SILVER, CENTER);
-        text(c, "LO", x, y + 57, 12, reading.low ? AMBER : SILVER, CENTER);
-        pen.setColor(0xff605b50);
-        c.drawRect(x - .55f, y - 40, x + .55f, y + 40, pen);
-        for (int i = -4; i <= 4; i++) {
-            float tick = y + i * 10;
-            pen.setColor(i % 2 == 0 ? SILVER : 0xff817a6b);
-            c.drawRect(x - (i % 2 == 0 ? 6 : 3), tick - .6f, x + 1, tick + .6f, pen);
-        }
-        float level = y + 40 - reading.position * 80f / 255;
-        index.reset();
-        index.moveTo(x - 5, level);
-        index.lineTo(x + 11, level - 3);
-        index.lineTo(x + 11, level + 3);
-        index.close();
-        pen.setColor(0xffe9b16b);
-        c.drawPath(index, pen);
-        if (reading.high) lamp(c, x, y - 65);
-        if (reading.low) lamp(c, x, y + 65);
+        text(c, reading.left, -88, 4, 12, reading.black > 0 ? AMBER : SILVER, Paint.Align.RIGHT);
+        text(c, reading.right, 88, 4, 12, reading.white > 0 ? AMBER : SILVER, Paint.Align.LEFT);
+        lamps.draw(c, reading);
     }
 
     // A fine architectural grid, registered to the actual crop. Two hairlines
@@ -235,12 +232,12 @@ final class Panel extends View {
         for (int pass = 0; pass < 2; pass++) {
             pen.setColor(pass == 0 ? 0x50000000 : 0x50ffffff);
             float dx = pass * (360 * aspect) / getWidth(), dy = pass * 360f / getHeight();
-            for (int i = 1; i < 12; i++) {
-                float x = left + i * (right - left) / 12 + dx;
+            for (int i = 1; i < 8; i++) {
+                float x = left + i * (right - left) / 8 + dx;
                 c.drawLine(x, top, x, top + height, pen);
             }
-            for (int i = 1; i < 10; i++) {
-                float y = top + i * height / 10 + dy;
+            for (int i = 1; i < 6; i++) {
+                float y = top + i * height / 6 + dy;
                 c.drawLine(left, y, right, y, pen);
             }
         }
@@ -279,21 +276,15 @@ final class Panel extends View {
 
     private void back(Canvas c, float w) {
         boolean winding = winding();
-        float fraction = (float)turns / Roll.CLICKS;
-        boolean icon = winding && visible();
-        if (!back.draw(c, w, roll.taken, winding, fraction)) {
-            // If the texture cannot be loaded, retain a functional exposure counter.
-            fit(c, two(roll.taken) + " / 10", w, 185, 20, PAPER);
-        }
-        if (icon) back.spool(c, w / 2 + 133, 179, turns);
+        back.draw(c, w, roll.taken);
+        back.wind(c, w, turns, winding, saving, firstWind, !winding || visible());
         if (timer.enabled && problem == null)
             back.timer(c, w / 2, 132, timer.seconds(SystemClock.elapsedRealtime()), false);
         String note = problem != null ? problem : message;
-        if (note != null) fit(c, note, w, 254, 20, AMBER);
-        else if (saving) lamp(c, w / 2 - 146, 178);
+        if (note != null) fit(c, note, w, 279, 20, AMBER);
         else if (seconds > 0)
-            fit(c, two(seconds / 60) + ":" + two(seconds % 60), w, 243, 18, AMBER);
+            fit(c, two(seconds / 60) + ":" + two(seconds % 60), w, 278, 18, AMBER);
         else if (hintUntil > SystemClock.uptimeMillis() && !finderHint)
-            fit(c, hint, w, 244, 16, SILVER);
+            fit(c, hint, w, 278, 16, SILVER);
     }
 }

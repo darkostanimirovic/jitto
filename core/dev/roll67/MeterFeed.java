@@ -3,6 +3,7 @@ package dev.roll67;
 /** Shared by Sony's histogram listener and the UI thread. Times are elapsed milliseconds. */
 final class MeterFeed {
     private long last = -1000, next, fastUntil;
+    private final int[] counts = new int[Meter.BARS];
     private Meter reading;
 
     synchronized void adjusted(long now) {
@@ -14,7 +15,7 @@ final class MeterFeed {
     synchronized boolean accept(short[] bins, long now) {
         if (now < next) return false;
         Meter before = current(now);
-        reading = Meter.read(bins, reading);
+        reading = Meter.read(bins, reading, counts);
         last = now;
         next = now + (now < fastUntil ? 50 : 200);
         return before != reading;

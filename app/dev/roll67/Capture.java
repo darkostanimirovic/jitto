@@ -216,7 +216,13 @@ final class Capture {
         final Session current = session;
         job(new Work() {
             Roll run() throws IOException { return current.advance(Roll.CLICKS); }
-            void done(Roll r) { panel.saving = false; }
+            void done(Roll r) {
+                panel.saving = false;
+                if (panel.firstWind && r.ready()) {
+                    panel.firstWind = false;
+                    activity.getPreferences(MainActivity.MODE_PRIVATE).edit().putBoolean("woundOnce", true).apply();
+                }
+            }
         });
     }
 

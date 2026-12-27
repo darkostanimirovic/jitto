@@ -116,6 +116,8 @@ final class Renderer {
             if film {
                 raw.boostAmount = 0
                 if raw.isLocalToneMapSupported { raw.localToneMapAmount = 0 }
+            } else {
+                NeutralBaseline.apply(to: raw)
             }
             if small { raw.scaleFactor = Float(min(1, 1440 / max(raw.nativeSize.width, raw.nativeSize.height))) }
             guard let mosaic = raw.outputImage else { throw PhotoError.decode }

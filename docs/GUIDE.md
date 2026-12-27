@@ -3,13 +3,13 @@
 [Install Jitto Camera](INSTALL.md) · [Set up Jitto Lab](IMPORT.md#build-the-mac-app) · [One-roll check](INSTALL.md#one-roll-acceptance-test)
 
 <p>
-  <img src="ready.png" alt="Six amber lamps and a Jitto nameplate" width="48%">
-  <img src="process.png" alt="A small red lamp shows the write is in progress. The slotted spool and brass pointer move as you wind." width="48%">
+  <img src="ready.png" alt="Six frame lamps, a recessed Jitto mark and the unlit dial" width="48%">
+  <img src="first-wind.png" alt="The first wind shows the clockwise direction above the dial" width="48%">
 </p>
 
 ## Shooting
 
-These screens show the 0.5.1 test build. The 0.5.0 release uses double arrows for winding and has a clear finder only.
+These screens show the 0.5.2 test build. The 0.5.0 release uses double arrows for winding and a brightness needle in a clear finder.
 
 Use **FINDER/MONITOR → Auto**, **Single Shooting**, **3:2**, **L (24M)**, **sRGB** and **Auto Review → Off**. Choose RAW, RAW & JPEG or JPEG. Start in A with Auto ISO. Set the local clock. Open **MENU → Application → Application List → Jitto Camera**.
 
@@ -21,37 +21,58 @@ For recognized sizes and ratios the setup screen offers temporary changes. Press
 | During the countdown, press OK | Cancel this shot. The timer stays enabled for the next press. |
 | Rear screen, press Down | Open the crop switch. Left selects **Camera**, Right selects **Import** (default). Press OK to save or Down to cancel. |
 | Finder, half-press / full press | Focus, then request one exposure. Release before winding. |
-| Top-right dial | Wind 12 clockwise clicks. A reverse click resets a partial wind. You may start while the processing lamp is on. |
+| Top-right dial | Wind 12 clockwise clicks. You can start during the save. A reverse click resets a partial wind. |
 | Finder, press Left / Right | In P, A or S, request one camera step darker / brighter. In M, adjust aperture. |
 | Finder, turn rear wheel | Adjust aperture in A or shutter speed in S and M. |
-| Finder, press Down | Toggle the grid in 0.5.1. The rear Down key still opens crop settings. |
+| Finder, press Down | Toggle the grid. On the rear screen, Down opens crop settings. |
 | Finder, press Up | Toggle Sony center spot metering and the previous pattern if supported. If the session started in spot, toggle with multi. |
 | Finder, center / OK | Toggle the native center loupe when armed. OK or half-press returns to the full image. A crossed loupe indicates a failed request. |
 | MENU or Delete | Exit to Sony's normal interface. |
 
-One rectangular lamp lights for each verified exposure. The amber spool shows which way to turn the dial. Its slot rotates with each click and the pointer travels to the right. Pressing the shutter before winding is complete flashes the spool. The small round processing lamp goes out when the save finishes. Both saving and winding must finish before the next shutter press. Extra turns cannot wind two frames. Partial winding clears on exit. The tenth save starts a 120-second cooldown. Only fresh clicks after the countdown can load a new roll.
+One rectangular lamp lights for each verified exposure. The dial in the upper right stays in place. An arrow shows the direction until you finish your first wind.
+
+- **Amber** means wind on. The light turns with the dial. If you press the shutter early, it blinks.
+- **Red** means the camera is still saving and there’s no winding to do yet. This can happen after click 12 or while saving frame ten.
+- **Dark** means the dial is idle. After frame ten, wait for the two-minute countdown to finish. When the dial lights up, wind 12 fresh clicks to load the next roll.
 
 <p>
-  <img src="FILM.png" width="48%" alt="7:6 finder with a brightness needle and a highlight warning">
+  <img src="wind.png" alt="Amber light halfway through the wind" width="48%">
+  <img src="process.png" alt="Red light while the camera finishes saving" width="48%">
+</p>
+
+Extra turns cannot advance two frames. Exiting clears a partial wind. The completed frame count and cooldown stay on the card.
+
+<p>
+  <img src="FILM.png" width="48%" alt="Test distribution with 2 percent of the preview near black and 10 percent near white">
   <img src="saving.png" width="48%" alt="One processing lamp on black">
 </p>
 
 Hold the camera level for 7:6 and upright for 6:7. The mask turns with the body. Files keep Sony’s orientation tag. An editor that honors it displays upright shots at 3840 × 4480. An editor that ignores it needs a 90° rotation.
 
-The bottom reading gives shutter, aperture, ISO, exposure compensation (or M), spot status when active, and the number of completed frames. **−0.7 EV** asks Sony for about two thirds of a stop less exposure than its automatic reading. **LOCK** means the control was refused or is at its limit.
+Above the frame you’ll see shutter speed, aperture, ISO, exposure compensation (or M), spot status when active, and the number of completed frames. **−0.7 EV** asks Sony for about two thirds of a stop less exposure than its automatic reading. **LOCK** means the control was refused or is at its limit.
 
-The brass needle follows the median brightness of Sony's live preview. **HI** warns of values near white and **LO** near black. Try Left in A to protect bright detail. **Y —** means no recent brightness data. **SPOT** changes Sony's metering at the center. The needle and warnings still use the whole preview, including areas outside the mask. Picture style and live-view effects influence the reading. A warning cannot establish RAW clipping.
+Read the lights below the frame from black on the left to white on the right. Taller stacks mean more of the scene falls in that range. Each end shows the share of Sony’s preview near that limit, rounded to a whole percent. **0%** can include small specular highlights. A reading of **2%** on the left and **10%** on the right means much more of the preview is close to white than black. Try Left in A and watch the right edge if those highlights matter.
+
+**Y —** means the camera hasn’t sent a recent reading. **SPOT** changes how Sony meters exposure. The lights still represent the entire preview, including the area outside the crop. The preview depends on picture style and live-view settings. It cannot establish RAW clipping.
+
+### When the finder looks brighter than the file
+
+Start with **MENU → Custom Settings → [Live View Display](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000808632.html) → Setting Effect ON**. With effects off, Sony can brighten the preview independently of exposure. Set **MENU → Setup → [Viewfinder Bright.](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000818606.html) → Manual → 0** for a repeatable comparison. Jitto leaves both settings alone.
+
+In A, set compensation to **0 EV**. Frame an evenly lit wall and change to **−1 EV**. Check that shutter speed or ISO changes, the image darkens and the lit columns shift left. Return to zero. If only the numbers change, compare with Sony’s normal shooting mode. A live preview and a developed RAW can still differ, especially in the shadows.
 
 ### Finder grid and loupe
 
 <p>
   <img src="finder.png" alt="Default clear finder" width="48%">
-  <img src="finder-grid.png" alt="Optional 12 by 10 grid over the same rooftops" width="48%">
+  <img src="finder-grid.png" alt="Optional 8 by 6 grid over the same rooftops" width="48%">
 </p>
 
-The finder starts clear. Press **Down** in the live finder for a fine 12 × 10 grid. Press it again to clear the lines. Jitto remembers your choice. The guides stay out of photographs and disappear while magnified.
+The finder starts clear. Press **Down** for an 8 × 6 grid. Press it again to clear the lines. Jitto remembers your choice. The guides disappear while magnified and never appear in the file.
 
-With a frame ready, point at fine detail and press **OK**. In 0.5.1 the amber loupe requires a magnification report above 1× from the camera. A crossed loupe means the request failed or went unconfirmed for one second. Check that detail actually enlarges. Press **OK** again or half-press the shutter to return to the full frame. Try this in manual focus first.
+The spacing follows the [Pentax 67II BG-60 and BG-80 diagram, page 69](https://www.cameramanuals.org/pentax_pdf/pentax_67_ii.pdf#page=72). The [Mamiya RZ67 A4 Checker](https://static1.squarespace.com/static/6928f0d32a65625fb192ff6d/t/693bd11b0c66a02a441c38ac/1765527835098/mamiya-rz67-pro-brochure.pdf#page=19) also uses a coarse grid. Jitto leaves out the central focusing circle.
+
+With a frame ready, point at fine detail and press **OK**. The amber loupe requires a magnification report above 1× from the camera. A crossed loupe means the request failed or went unconfirmed for one second. Check that detail actually enlarges. Press **OK** again or half-press the shutter to return to the full frame. Try this in manual focus first.
 
 ## Tripod shooting
 

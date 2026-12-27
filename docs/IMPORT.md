@@ -34,6 +34,8 @@ Click the photograph or sliders icon to open **Develop**. It uses the cropped DN
 - Press **Save JPEG** or **⌘S**. A full-size sRGB JPEG appears next to the crop, e.g. `R0000001/F07-Edit.jpg`. A new version becomes `F07-Edit-2.jpg`. Identical bytes reuse an existing version. The app leaves `F07.JPG`, RAW files and card files alone. **Show JPEG in Finder** reveals the result.
 - A highlight slider cannot recover missing sensor data. **Show original** is a temporary comparison. It leaves your saved settings alone.
 
+In Jitto Lab 0.5.2, **No film** uses the +0.4 EV starting point that Apple’s RAW decoder gives the α6300 ARW. This applies only to Jitto α6300 DNGs with no exposure baseline and a decoder default of zero. Older neutral edits can look brighter when reopened. The sliders keep their saved values. Existing JPEGs, RAW files, film presets and other editors are unchanged.
+
 ### Reopen an edit
 
 Jitto Lab remembers the latest settings automatically. You can close Develop without saving a JPEG. Open the frame again from **Jitto Lab** to resume. **Reset** also saves automatically. The app never writes settings into the source image, so later card checks still see the same RAW and JPEG bytes.
@@ -57,7 +59,7 @@ For an upgrade, let any import finish and quit Roll67 Importer before opening Ji
 
 ```bash
 brew install jpeg-turbo
-git clone --branch v0.5.0 --depth 1 https://github.com/darkostanimirovic/jitto.git
+git clone --branch main --depth 1 https://github.com/darkostanimirovic/jitto.git
 cd jitto
 python3.12 -m venv "$HOME/.venvs/jitto"
 "$HOME/.venvs/jitto/bin/python" -m pip install rawpy==0.28.0 numpy==2.4.6 tifffile==2026.3.3

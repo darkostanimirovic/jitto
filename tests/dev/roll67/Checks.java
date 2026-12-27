@@ -76,11 +76,11 @@ public final class Checks {
         short[] bins = new short[256];
         bins[128] = (short)40000;
         Meter normal = Meter.read(bins);
-        check(!normal.high && !normal.low && normal.position == 128, "unsigned histogram");
+        check(normal.white == 0 && normal.black == 0 && normal.height(16) == Meter.PEAK, "unsigned histogram");
         bins[255] = 400;
-        check(Meter.read(bins).high && !Meter.read(bins).low, "bright warning");
+        check(Meter.read(bins).white > 0 && Meter.read(bins).black == 0, "bright warning");
         bins[0] = 500;
-        check(Meter.read(bins).low && Meter.read(bins).high, "both extremes");
+        check(Meter.read(bins).black > 0 && Meter.read(bins).white > 0, "both extremes");
     }
     private static void frames() {
         StillFrame wideLarge = new StillFrame("16:9", "large", "6000x3376");

@@ -27,11 +27,11 @@ final class FinderMeter implements Runnable {
     private final Runnable paintReading = new Runnable() {
         public void run() {
             synchronized (FinderMeter.this) { queued = false; }
-            if (!closed && panel.live && readNeedle()) panel.invalidate();
+            if (!closed && panel.live && readDistribution()) panel.invalidate();
         }
     };
 
-    private boolean readNeedle() {
+    private boolean readDistribution() {
         Meter reading = body.reading();
         if (reading == panel.reading) return false;
         panel.reading = reading;
@@ -40,7 +40,7 @@ final class FinderMeter implements Runnable {
 
     // Also called by the display poll so stale readings expire if callbacks stop.
     boolean update(boolean force) {
-        boolean changed = readNeedle();
+        boolean changed = readDistribution();
         long now = SystemClock.elapsedRealtime();
         if (force || now >= nextExposure) {
             String value;
