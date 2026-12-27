@@ -253,6 +253,7 @@ public final class Checks {
         try { s.finish(id); throw new AssertionError("ambiguous files accepted"); }
         catch (IOException expected) { check(s.state().taken == 0 && !s.state().ready(), "ambiguous"); }
 
+        ChecksRecovery.ambiguous(card, s, id, time);
         card = card(root, "WRITE");
         s = new Session(card, time);
         File blocked = new File(card, "JITTO/STATE1.BIN");

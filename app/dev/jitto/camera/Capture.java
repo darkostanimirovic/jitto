@@ -33,7 +33,7 @@ final class Capture {
     }
 
     void pause() { paused = true; stopTimer(); }
-    boolean busy() { return paused || panel.timer.active() || panel.problem != null || panel.working || session == null || recoverEmpty; }
+    boolean busy() { return paused || panel.unmatched || panel.timer.active() || panel.problem != null || panel.working || session == null || recoverEmpty; }
     void stored() { if (issued) checkPhoto(); }
 
     void release() {
@@ -190,10 +190,22 @@ final class Capture {
         final long id = panel.roll.ticket;
         final Session s = session;
         job(new Work() {
-            Roll run() throws IOException { s.finish(id); return s.state(); }
+            boolean unmatched;
+            Roll run() throws IOException {
+                try { s.finish(id); }
+                catch (Photos.Unmatched changed) { unmatched = true; }
+                return s.state();
+            }
             void done(Roll r) {
                 checking = false;
+                if (unmatched) {
+                    if (issued) activity.error("Photo mismatch. MENU then reopen", new Photos.Unmatched());
+                    else if (r.cropLength != 0) activity.error("Restore matching DCIM files", new Photos.Unmatched());
+                    else { panel.saving = false; panel.unmatched = true; }
+                    return;
+                }
                 if (r.ticket == 0) {
+                    if (!issued) panel.hint("Jitto 0.6.1   ·   Shot recovered");
                     issued = false;
                     panel.message = null;
                     if (controls.saved(r)) advance();
@@ -207,6 +219,31 @@ final class Capture {
                     panel.saving = false;
                     recoverEmpty = true;
                     panel.message = r.raw ? "Check JPG + ARW. Press center" : "Check card. Press center";
+                }
+            }
+        });
+    }
+
+    void resolve(boolean center) {
+        if (!center) {
+            panel.confirmSkip = !panel.confirmSkip;
+            panel.invalidate();
+            return;
+        }
+        final boolean skip = panel.confirmSkip;
+        panel.unmatched = panel.confirmSkip = false;
+        panel.saving = true;
+        waitStart = SystemClock.elapsedRealtime();
+        if (!skip) { checkPhoto(); return; }
+        final Session s = session;
+        final long id = panel.roll.ticket;
+        job(new Work() {
+            Roll run() throws IOException { s.skipUnmatched(id); return s.state(); }
+            void done(Roll r) {
+                if (r.ticket != 0) checkPhoto();
+                else {
+                    panel.saving = false;
+                    panel.hint("Shot skipped   ·   Originals kept");
                 }
             }
         });

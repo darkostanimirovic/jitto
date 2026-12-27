@@ -43,7 +43,8 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         controls = new Controls();
         panel.timer.cancel();
         panel.firstWind = !getPreferences(MODE_PRIVATE).getBoolean("woundOnce", false);
-        panel.grid = getPreferences(MODE_PRIVATE).getBoolean("finderGrid", false);
+        panel.options.load(getPreferences(MODE_PRIVATE));
+        panel.unmatched = panel.confirmSkip = false;
         panel.timer.enabled = getPreferences(MODE_PRIVATE).getBoolean("timer3s", false);
         deferred = getPreferences(MODE_PRIVATE).getBoolean("cropOnImport", true);
         panel.advanced = panel.windingDuringSave = false;
@@ -114,7 +115,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     }
 
     void showWorkflow() {
-        panel.hint(deferred ? "↓   Crop on import" : "↓   Crop on camera");
+        panel.hint("Jitto 0.6.1   ·   ↓   Crop on " + (deferred ? "import" : "camera"));
     }
 
     boolean hasSurface() { return surface; }
@@ -132,13 +133,13 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             panel.finder = eye;
             if (eye) panel.advanced = false;
             boolean wasLive = panel.live;
-            if (!eye || !surface || panel.problem != null || capture.recoverEmpty) {
+            if (!eye || !surface || panel.problem != null || capture.recoverEmpty || panel.unmatched) {
                 panel.live = false;
                 panel.reading = null;
                 // An already-armed tripod shot still needs the preview running behind the opaque back.
                 if (!capture.issued && body.live && !panel.timer.active()) body.stop();
             } else if (!capture.issued && !panel.saving && panel.roll != null && panel.roll.ticket == 0) {
-                if (!body.live) body.preview(holder);
+                if (!body.live) body.preview(holder, panel.options.histogram);
                 panel.live = body.live;
             }
             if (panel.roll != null) {
@@ -202,6 +203,10 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 if (down && !repeat) capture.cancelTimer();
                 return true;
             }
+            if (panel.unmatched && (center || settings)) {
+                if (down && !repeat && !panel.finder && !panel.working) capture.resolve(center);
+                return true;
+            }
             if (panel.advanced) {
                 if (down && !repeat && !busy) {
                     if (settings) panel.advanced = false;
@@ -217,15 +222,16 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 }
                 return true;
             }
-            if (settings) {
+            if (settings || code == FinderOptions.FN) {
                 if (busy || controls.held() || !down || repeat) return true;
                 if (panel.live && !body.magnifying()) {
-                    boolean grid = !panel.grid;
-                    if (getPreferences(MODE_PRIVATE).edit().putBoolean("finderGrid", grid).commit()) {
-                        panel.grid = grid;
-                        panel.invalidate();
-                    } else panel.hint("Setting unavailable");
-                } else if (!panel.finder) {
+                    if (!panel.options.change(code, getPreferences(MODE_PRIVATE))) panel.hint("Setting unavailable");
+                    else if (code == FinderOptions.FN) {
+                        panel.reading = null;
+                        body.analyze(panel.options.histogram);
+                    }
+                    panel.invalidate();
+                } else if (settings && !panel.finder) {
                     panel.chooseImport = deferred;
                     panel.advanced = true;
                     panel.invalidate();

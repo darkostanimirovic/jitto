@@ -53,7 +53,7 @@ final class SonyBody {
         if (analysis != null) analysis.feed.adjusted(android.os.SystemClock.elapsedRealtime());
     }
 
-    private void analyze(boolean enable) {
+    void analyze(boolean enable) {
         if (enable ? noAnalysis || analysis != null : analysis == null) return;
         try {
             analysis = enable ? new Analysis(ex, meterChanged) : null;
@@ -156,12 +156,12 @@ final class SonyBody {
         return eye ? 4f / 3 : 16f / 9;
     }
 
-    void preview(SurfaceHolder holder) throws IOException {
+    void preview(SurfaceHolder holder, boolean histogram) throws IOException {
         if (live || camera == null) return;
         camera.setPreviewDisplay(holder);
         camera.startPreview();
         live = true;
-        analyze(true);
+        if (histogram) analyze(true);
     }
 
     boolean magnifying() { return loupe != null && loupe.requested(); }

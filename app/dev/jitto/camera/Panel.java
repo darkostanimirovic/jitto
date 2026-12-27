@@ -16,7 +16,8 @@ final class Panel extends View {
     private final FinderLamps lamps = new FinderLamps();
     private long blinkUntil, unavailableUntil;
     final SelfTimer timer = new SelfTimer();
-    boolean loupe, grid, firstWind;
+    final FinderOptions options = new FinderOptions();
+    boolean loupe, firstWind, unmatched, confirmSkip;
     Roll roll;
     Setup setup;
     boolean finder, live, working, saving, applyFailed;
@@ -84,7 +85,7 @@ final class Panel extends View {
             else {
                 c.drawColor(Color.BLACK);
                 if (saving && problem == null) lamp(c, w - 34, h - 34);
-                else if (problem != null && roll != null) fit(c, "Check monitor", w, 186, 16, AMBER);
+                else if ((problem != null || unmatched) && roll != null) fit(c, "Check monitor", w, 186, 16, AMBER);
             }
             return;
         }
@@ -94,7 +95,11 @@ final class Panel extends View {
             fit(c, "MENU to exit", w, 213, 18, SILVER);
         } else if (setup != null) settings(c, w);
         else if (roll == null) fit(c, "Reading roll", w, 176, 24, PAPER);
-        else if (advanced) cropSwitch(c, w);
+        else if (unmatched && problem == null) {
+            fit(c, confirmSkip ? "Leave this shot off the roll?" : "Cannot match one photo to this shot", w, 140, 22, PAPER);
+            fit(c, "All originals stay in DCIM", w, 178, 17, SILVER);
+            fit(c, confirmSkip ? "OK   Skip shot       ↓   Back" : "OK   Rescan       ↓   Skip options", w, 230, 18, AMBER);
+        } else if (advanced) cropSwitch(c, w);
         else back(c, w);
     }
 
@@ -139,10 +144,10 @@ final class Panel extends View {
         c.drawRect(0, h - top, w, h, pen);
         c.drawRect(0, top, left, h - top, pen);
         c.drawRect(right, top, w, h - top, pen);
-        if (grid && !loupe) guides(c, left, right, top, height);
+        if (options.grid != 0 && !loupe) guides(c, left, right, top, height);
         surround(c, left, right, top, height);
         pen.setTypeface(Typeface.MONOSPACE);
-        if (!loupe) {
+        if (options.histogram && !loupe) {
             c.save();
             if (top >= 15) {
                 c.translate(w / 2, h - top / 2);
@@ -225,19 +230,19 @@ final class Panel extends View {
         lamps.draw(c, reading);
     }
 
-    // A fine architectural grid, registered to the actual crop. Two hairlines
-    // leave a visible edge on both pale skies and deep shadows.
+    // Two hairlines keep the guides visible against both skies and deep shadows.
     private void guides(Canvas c, float left, float right, float top, float height) {
+        int cols = options.grid == 1 ? 3 : 8, rows = options.grid == 1 ? 3 : 6;
         pen.setStrokeWidth(0);
         for (int pass = 0; pass < 2; pass++) {
             pen.setColor(pass == 0 ? 0x50000000 : 0x50ffffff);
             float dx = pass * (360 * aspect) / getWidth(), dy = pass * 360f / getHeight();
-            for (int i = 1; i < 8; i++) {
-                float x = left + i * (right - left) / 8 + dx;
+            for (int i = 1; i < cols; i++) {
+                float x = left + i * (right - left) / cols + dx;
                 c.drawLine(x, top, x, top + height, pen);
             }
-            for (int i = 1; i < 6; i++) {
-                float y = top + i * height / 6 + dy;
+            for (int i = 1; i < rows; i++) {
+                float y = top + i * height / rows + dy;
                 c.drawLine(left, y, right, y, pen);
             }
         }

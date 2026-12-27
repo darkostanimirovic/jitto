@@ -20,7 +20,7 @@ if [[ $# -gt 1 ]]; then
     pkg=$("${dev[@]}" shell pm path dev.jitto.camera | tr -d '\r' | sed 's/^package://')
     test -n "$pkg"
     remote=/sdcard/$(basename "$work")
-    "$bt/d8" --min-api 10 --lib "$platform" --classpath "$out/classes" --output "$work/checks.zip" "$out/test/dev/jitto/camera/"ArwChecks*.class
+    "$bt/d8" --min-api 10 --lib "$platform" --classpath "$out/classes" --output "$work/checks.zip" "$out/test/dev/jitto/camera/"{ArwChecks,ChecksRecovery}*.class
     "${dev[@]}" shell mkdir "$remote"
     "${dev[@]}" push "$work/large.jpg" "$work"/{783,979}.ARW "$remote/"
     "${dev[@]}" push "$work/checks.zip" /data/local/tmp/jitto-raw.zip

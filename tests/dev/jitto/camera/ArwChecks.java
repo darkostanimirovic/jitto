@@ -50,6 +50,7 @@ public final class ArwChecks {
 
     public static void main(String[] args) throws Exception {
         File root = new File(args[0]);
+        ChecksRecovery.main(args);
         for (boolean rawOnly : new boolean[]{true, false}) {
             workflow(root, rawOnly, false);
             workflow(root, rawOnly, true);

@@ -9,7 +9,7 @@ final class Session {
     private final Clock clock;
     private final File card, root;
     private final Journal log;
-    private Photos baseline;
+    private final long interrupted;
     private final boolean rawOnly;
     private Roll state;
 
@@ -34,8 +34,7 @@ final class Session {
             if (state.until - clock.now() > Roll.REST + clockResolution)
                 throw new IOException("Check camera clock");
         }
-        // Recovery scans the pending type itself. Only a quality change needs a second baseline.
-        if (state.ticket == 0 || state.rawOnly != rawOnly) baseline = new Photos(card, rawOnly, null);
+        interrupted = state.ticket;
     }
 
     Roll state() { return state; }
@@ -68,6 +67,8 @@ final class Session {
         if (!dir.isDirectory() && !dir.mkdir()) throw new IOException("Check card space");
         if (frame("JPG").exists() || frame("ARW").exists() || frame("JTO").exists() || frame("SRC").exists())
             throw new IOException("Frame already exists");
+        // Snapshot the selected file type immediately before the shutter request.
+        Photos baseline = new Photos(card, rawOnly, null);
         Roll next = state.reserve(clock.day(), raw && !rawOnly, baseline.count, baseline.hash);
         next.rawOnly = rawOnly;
         next.deferred = deferred;
@@ -76,20 +77,55 @@ final class Session {
 
     boolean pending(long id) { return id != 0 && id == state.ticket; }
 
+    // A RAW ticket saved with a stale inventory can include the preceding exposure.
+    // Only a verified, single-RAW receipt identifies that file. Never guess by date.
+    private Photos pendingPhotos() throws IOException {
+        File prior = null;
+        if (state.ticket == interrupted && state.rawOnly && state.cropLength == 0) {
+            int roll = state.number, frame = state.taken;
+            if (frame == 0) { roll--; frame = Roll.FRAMES; }
+            if (roll > 0) {
+                String stem = String.format(Locale.US, "R%07d/F%02d.", roll, frame);
+                File record = new File(root, stem + "JTO");
+                if (!record.exists()) record = new File(root, stem + "SRC");
+                if (record.isFile()) {
+                    File[] files = Receipt.read(record, card).sources;
+                    if (files.length == 1 && files[0].getName().toUpperCase(Locale.US).endsWith(".ARW"))
+                        prior = files[0];
+                }
+            }
+        }
+        return new Photos(card, state.rawOnly, state, prior);
+    }
+
     /** Cancel only a known unissued request, or an unchanged directory after closing the camera. */
     void cancelEmpty(long id) throws IOException {
         if (!pending(id)) return;
-        Photos photos = new Photos(card, state.rawOnly, state);
+        Photos photos = pendingPhotos();
         if (photos.added != null || state.cropLength != 0 || target().exists() || (state.paired() && frame("ARW").exists()))
             throw new IOException("Recover saved photo first");
         persist(state.abort(id));
-        if (state.rawOnly == rawOnly) baseline = photos;
+    }
+
+    // Recheck after explicit confirmation. Never drop a prepared or published frame.
+    boolean skipUnmatched(long id) throws IOException {
+        if (!pending(id) || id != interrupted || state.cropLength != 0) return false;
+        for (String ext : new String[]{"JTO", "SRC", "ARW", "JPG"})
+            if (frame(ext).exists()) return false;
+        for (String name : new String[]{"CROP.TMP", "PAIR.TMP", "LINK.TMP"})
+            if (new File(target().getParentFile(), name).exists()) return false;
+        try { pendingPhotos(); }
+        catch (Photos.Unmatched stillAmbiguous) {
+            persist(state.abort(id));
+            return true;
+        }
+        return false;
     }
 
     /** May be called repeatedly after a store signal, on a timer, or on restart. */
     boolean finish(long id) throws IOException {
         if (!pending(id)) return false;
-        Photos after = new Photos(card, state.rawOnly, state);
+        Photos after = pendingPhotos();
         File source = after.added;
         if (source == null || source.length() == 0) return false;
         File raw = state.raw ? Raw.companion(source) : null;
@@ -128,7 +164,6 @@ final class Session {
             if (note.exists() && !note.delete()) throw new IOException("Check link temp");
         }
         persist(state.commit(id, clock.now()));
-        if (state.rawOnly == rawOnly) baseline = after;
         return true;
     }
 

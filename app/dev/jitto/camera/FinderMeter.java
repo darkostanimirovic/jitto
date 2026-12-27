@@ -32,7 +32,7 @@ final class FinderMeter implements Runnable {
     };
 
     private boolean readDistribution() {
-        Meter reading = body.reading();
+        Meter reading = panel.options.histogram ? body.reading() : null;
         if (reading == panel.reading) return false;
         panel.reading = reading;
         return true;

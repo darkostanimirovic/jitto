@@ -12,6 +12,10 @@ final class Photos {
     final File added;
 
     Photos(File card, boolean rawOnly, Roll before) throws IOException {
+        this(card, rawOnly, before, null);
+    }
+
+    Photos(File card, boolean rawOnly, Roll before, File prior) throws IOException {
         File dcim = new File(card, "DCIM");
         String extension = rawOnly ? ".ARW" : ".JPG";
         // File.list() already supplies the names. Keep them only until a pending
@@ -38,18 +42,26 @@ final class Photos {
             added = null;
             return;
         }
-        if (count != before.beforeCount + 1) throw new IOException("DCIM changed. Check card");
+        int extra = count - before.beforeCount;
         long expected = hash ^ before.beforeHash;
+        if (prior != null && extra == 2) {
+            expected ^= fingerprint(OFFSET, prior.getParentFile().getName() + "/" + prior.getName());
+        } else if (extra != 1) throw new Unmatched();
         File match = null;
         for (Folder entries : folders) {
             for (String name : entries.names) {
                 if (name == null || fingerprint(entries.prefix, name) != expected) continue;
-                if (match != null) throw new IOException("Ambiguous capture");
+                if (match != null) throw new Unmatched();
                 match = new File(entries.directory, name);
             }
         }
-        if (match == null) throw new IOException("DCIM changed. Check card");
-        added = match;
+        if (match == null || (extra == 2 && match.equals(prior))) throw new Unmatched();
+        // An interrupted release with only the previous RAW present has no new file.
+        added = match.equals(prior) ? null : match;
+    }
+
+    static final class Unmatched extends IOException {
+        Unmatched() { super("Cannot match photo to shot"); }
     }
 
     private static final class Folder {

@@ -47,10 +47,11 @@ The finder switches between 7×6 in landscape and 6×7 in portrait as you turn t
 | Rear wheel | Aperture in **A**, shutter speed in **S** or **M** |
 | Left / Right | In **P**, **A** or **S**, press Left for −EV or Right for +EV. In **M**, adjust aperture. |
 | Up | Toggle center spot metering |
-| Down | Toggle the [8 × 6 grid](docs/GUIDE.md#finder-grid-and-loupe) |
+| Down | Cycle through [thirds, 8 × 6 and clear](docs/GUIDE.md#finder-grid-and-loupe) |
+| Fn | Show or hide the histogram independently of the grid |
 | Center / OK | Request center magnification to check focus. Press **OK** again or half-press the shutter to return to the full frame. |
 
-The small bank of lights below the frame shows how the tones fall from shadows to highlights. The percentages at either end tell you how much of the preview is near black or white. Even in spot mode, the reading includes the area outside the crop. It can’t tell you whether the RAW file has clipped.
+The finder starts clear. Press **Fn** for the bank of lights below the frame. It shows how the tones fall from shadows to highlights. The percentages at either end tell you how much of the preview is near black or white. Even in spot mode, the reading includes the area outside the crop. It can’t tell you whether the RAW file has clipped.
 
 ## <img src="docs/identity/silver/lab-1024.png" width="34" alt="" align="absmiddle"> Jitto Lab
 
@@ -78,7 +79,7 @@ Open a frame from the Mac menu bar to adjust exposure, warmth, highlights, shado
 
 Jitto Camera is an experimental PlayMemories app for the **Sony α6300**. It installs over USB without changing camera firmware. Press **MENU** to return to Sony’s regular camera. Back up your card and [try one roll](docs/INSTALL.md#one-roll-acceptance-test) before taking it on a trip.
 
-- **[Jitto Camera 0.6.0](https://github.com/darkostanimirovic/jitto/releases/tag/v0.6.0)** · Signed test APK and [Ubuntu installation](docs/INSTALL.md)
+- **[Jitto Camera 0.6.1](https://github.com/darkostanimirovic/jitto/releases/tag/v0.6.1)** · Signed test APK and [Ubuntu installation](docs/INSTALL.md)
 - **[Jitto Lab for Mac](docs/IMPORT.md#build-the-mac-app)** · Build locally with Xcode
 - **[Import on Linux](docs/IMPORT.md#desktop-setup)** · Crop the same frames from the command line
 

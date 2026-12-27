@@ -22,7 +22,8 @@ For recognized sizes and ratios the setup screen offers temporary changes. Press
 | Top-right dial | Wind 12 clockwise clicks. You can start during the save. A reverse click resets a partial wind. |
 | Finder, press Left / Right | In P, A or S, request one camera step darker / brighter. In M, adjust aperture. |
 | Finder, turn rear wheel | Adjust aperture in A or shutter speed in S and M. |
-| Finder, press Down | Toggle the grid. On the rear screen, Down opens crop settings. |
+| Finder, press Down | Cycle through a rule-of-thirds grid, an 8 × 6 grid and a clear frame. |
+| Finder, press Fn | Show or hide the histogram with any grid setting. |
 | Finder, press Up | Toggle Sony center spot metering and the previous pattern if supported. If the session started in spot, toggle with multi. |
 | Finder, center / OK | Toggle the native center loupe when armed. OK or half-press returns to the full image. A crossed loupe indicates a failed request. |
 | MENU or Delete | Exit to Sony's normal interface. |
@@ -49,7 +50,7 @@ Hold the camera level for 7:6 and upright for 6:7. The mask turns with the body.
 
 Above the frame you’ll see shutter speed, aperture, ISO, exposure compensation (or M), spot status when active, and the number of completed frames. **−0.7 EV** asks Sony for about two thirds of a stop less exposure than its automatic reading. **LOCK** means the control was refused or is at its limit.
 
-Read the lights below the frame from black on the left to white on the right. Taller stacks mean more of the scene falls in that range. Each end shows the share of Sony’s preview near that limit, rounded to a whole percent. **0%** can include small specular highlights. A reading of **2%** on the left and **10%** on the right means much more of the preview is close to white than black. Try Left in A and watch the right edge if those highlights matter.
+Press **Fn** in the finder to turn on the histogram. Read the lights below the frame from black on the left to white on the right. Taller stacks mean more of the scene falls in that range. Each end shows the share of Sony’s preview near that limit, rounded to a whole percent. **0%** can include small specular highlights. A reading of **2%** on the left and **10%** on the right means much more of the preview is close to white than black. Try Left in A and watch the right edge if those highlights matter.
 
 **Y —** means the camera hasn’t sent a recent reading. **SPOT** changes how Sony meters exposure. The lights still represent the entire preview, including the area outside the crop. The preview depends on picture style and live-view settings. It cannot establish RAW clipping.
 
@@ -59,20 +60,20 @@ Jitto Camera checks **MENU → Custom Settings → [Live View Display](https://h
 
 **MENU → Setup → [Viewfinder Bright.](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000818606.html)** controls how brightly the eyepiece displays that image. Jitto leaves this alone. Try **Manual → 0** for a repeatable comparison.
 
-In A, frame an evenly lit wall. Change compensation from **0 EV** to **−1 EV**. Check that shutter speed or ISO changes, the image darkens and the lit columns shift left. Return to zero. If only the numbers change, compare with Sony’s normal shooting mode.
+In A, turn on the histogram and frame an evenly lit wall. Change compensation from **0 EV** to **−1 EV**. Check that shutter speed or ISO changes, the image darkens and the lit columns shift left. Return to zero. If only the numbers change, compare with Sony’s normal shooting mode.
 
 With a bright window behind a subject, [center-weighted metering](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000808573.html) can leave the subject dark. Use **Right** in A to brighten it. Watch how much of the histogram moves to the right edge and check shutter speed for motion blur. The correct tradeoff depends on which detail you want to keep.
 
 ### Finder grid and loupe
 
 <p>
-  <img src="finder.png" alt="Default clear finder" width="48%">
-  <img src="finder-grid.png" alt="Optional 8 by 6 grid over the same rooftops" width="48%">
+  <img src="finder-thirds.png" alt="Rule of thirds with the histogram off" width="48%">
+  <img src="finder-grid.png" alt="8 by 6 grid with the histogram on" width="48%">
 </p>
 
-The finder starts clear. Press **Down** for an 8 × 6 grid. Press it again to clear the lines. Jitto remembers your choice. The guides disappear while magnified and never appear in the file.
+The finder starts clear. Press **Down** once for thirds, again for the denser 8 × 6 grid, and a third time to clear the lines. **Fn** controls the histogram independently. Both settings persist between sessions. Magnification hides both overlays. Neither appears in the file.
 
-The spacing follows the [Pentax 67II BG-60 and BG-80 diagram, page 69](https://www.cameramanuals.org/pentax_pdf/pentax_67_ii.pdf#page=72). The [Mamiya RZ67 A4 Checker](https://static1.squarespace.com/static/6928f0d32a65625fb192ff6d/t/693bd11b0c66a02a441c38ac/1765527835098/mamiya-rz67-pro-brochure.pdf#page=19) also uses a coarse grid. Jitto leaves out the central focusing circle.
+The denser grid follows the [Pentax 67II BG-60 and BG-80 diagram, page 69](https://www.cameramanuals.org/pentax_pdf/pentax_67_ii.pdf#page=72). The [Mamiya RZ67 A4 Checker](https://static1.squarespace.com/static/6928f0d32a65625fb192ff6d/t/693bd11b0c66a02a441c38ac/1765527835098/mamiya-rz67-pro-brochure.pdf#page=19) also uses a coarse grid. Jitto leaves out the central focusing circle.
 
 With a frame ready, point at fine detail and press **OK**. The amber loupe requires a magnification report above 1× from the camera. A crossed loupe means the request failed or went unconfirmed for one second. Check that detail actually enlarges. Press **OK** again or half-press the shutter to return to the full frame. Try this in manual focus first.
 
@@ -101,6 +102,12 @@ Click a photograph to **Develop** it. Pick a [film stock](FILM.md), adjust expos
 <img src="mac-develop.png" alt="Develop with Portra 400, Structure and Save JPEG" width="90%">
 
 The finder preview in the README and Mac screenshots use the public [A6300 test image 979](ENGINEERING.md#validation) and a disposable library.
+
+## Recover a shot
+
+If you saw **DCIM changed. Check card** after a RAW shot, leave the card intact. Open **Jitto Camera 0.6.1** on the same card before taking another photo. If the previous frame record identifies the extra RAW, the app finishes the pending shot once. Check the lamps and wind on.
+
+If the rear screen still says it cannot match a photo, press **OK** to rescan. Back up the card before using **Down → OK** to skip an unmatched shot. Skipping leaves the originals in `DCIM` and the roll count unchanged. Lab will not import a skipped shot automatically. Press **Down** again instead of OK to go back.
 
 ## On the card
 

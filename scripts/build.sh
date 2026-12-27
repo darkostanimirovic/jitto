@@ -22,7 +22,7 @@ keys=${JITTO_KEYS:-"$HOME/.local/share/jitto"}
             -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Jitto" -storepass:file "$keys/pass"
     fi
 )
-apk="$out/Jitto-Camera-0.6.0.apk"
+apk="$out/Jitto-Camera-0.6.1.apk"
 cmp docs/identity/silver/camera-96.png res/drawable/icon.png
 "$bt/apksigner" sign --ks "$keys/camera.p12" --ks-pass "file:$keys/pass" --min-sdk-version 10 \
     --v1-signing-enabled true --v2-signing-enabled false --v3-signing-enabled false \
@@ -30,6 +30,6 @@ cmp docs/identity/silver/camera-96.png res/drawable/icon.png
 "$bt/apksigner" verify --verbose --min-sdk-version 10 "$apk"
 "$bt/zipalign" -c 4 "$apk"
 "$bt/aapt" dump badging "$apk" | grep -E '^(package|sdkVersion|targetSdkVersion|launchable-activity|native-code)'
-"$bt/aapt" dump badging "$apk" | grep -q "launchable-activity:.*label='Jitto Camera'.*icon='res/drawable/icon.png'"
+"$bt/aapt" dump badging "$apk" | grep -q "launchable-activity:.*label='Jitto Camera 0.6.1'.*icon='res/drawable/icon.png'"
 test "$(head -c 7 "$out/package/classes.dex" | tail -c 3)" = 035
-(cd "$out" && sha256sum Jitto-Camera-0.6.0.apk | tee SHA256SUMS)
+(cd "$out" && sha256sum Jitto-Camera-0.6.1.apk | tee SHA256SUMS)

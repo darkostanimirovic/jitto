@@ -8,7 +8,7 @@ adb_cmd=(adb -P "${ANDROID_ADB_SERVER_PORT:-5037}" -s "$serial")
 work=$(mktemp -d "$out/emu.XXXXXXXX")
 remote=/sdcard/$(basename "$work")
 trap 'rm -rf "$work"' EXIT
-"${adb_cmd[@]}" install -r "$out/Jitto-Camera-0.6.0.apk"
+"${adb_cmd[@]}" install -r "$out/Jitto-Camera-0.6.1.apk"
 "${adb_cmd[@]}" shell am start -n dev.jitto.camera/.MainActivity
 pkg=$("${adb_cmd[@]}" shell pm path dev.jitto.camera | tr -d '\r' | sed 's/^package://')
 test -n "$pkg"

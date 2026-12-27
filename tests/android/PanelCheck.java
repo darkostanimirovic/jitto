@@ -22,6 +22,11 @@ public class PanelCheck extends Instrumentation {
                     r.number = 4;
                     p.roll = r;
                     render(p, "empty");
+                    p.unmatched = true;
+                    render(p, "unmatched");
+                    p.confirmSkip = true;
+                    render(p, "confirm");
+                    p.unmatched = p.confirmSkip = false;
                     p.advanced = p.chooseImport = true;
                     render(p, "advanced");
                     p.advanced = false;
@@ -75,18 +80,36 @@ public class PanelCheck extends Instrumentation {
                     bins[127] = 325;
                     p.reading = Meter.read(bins);
                     p.meter = "1/250  F5.6  ISO 400  -0.7 EV";
-                    if (p.grid) throw new IOException("grid must default to off");
+                    android.content.SharedPreferences prefs = getTargetContext().getSharedPreferences("panel-test", 0);
+                    prefs.edit().clear().commit();
+                    p.options.load(prefs);
+                    if (p.options.grid != 0 || p.options.histogram) throw new IOException("expected clear finder");
+                    render(p, "plain");
+                    p.options.change(108, prefs);
+                    render(p, "thirds");
+                    finderPhoto(p);
+                    p.options.change(520, prefs);
+                    p.options.load(prefs);
+                    if (p.options.grid != 1 || !p.options.histogram) throw new IOException("Fn changed the guides");
+                    render(p, "thirds-meter");
+                    p.options.change(108, prefs);
+                    render(p, "grid");
+                    finderPhoto(p);
+                    p.options.change(108, prefs);
+                    if (p.options.grid != 0 || !p.options.histogram) throw new IOException("Down changed the meter");
                     render(p, "FILM");
                     checkDiffuser(p);
                     finderPhoto(p);
-                    p.grid = true;
-                    render(p, "grid");
-                    finderPhoto(p);
-                    p.grid = false;
+                    p.options.change(520, prefs);
+                    p.options.load(prefs);
+                    if (p.options.histogram || p.options.grid != 0) throw new IOException("persisted overlays");
+                    render(p, "hidden");
+                    p.options.change(520, prefs);
                     p.timer.enabled = true;
                     render(p, "timer-finder");
                     p.timer.enabled = false;
-                    p.loupe = p.grid = true;
+                    p.options.grid = 2;
+                    p.loupe = true;
                     render(p, "loupe");
                     result.putString("status", "PASS");
                 } catch (Exception failure) {
@@ -174,7 +197,7 @@ public class PanelCheck extends Instrumentation {
         p.reading = Meter.read(bins);
         p.draw(canvas);
         p.reading = previous;
-        FileOutputStream out = new FileOutputStream(new File(dir, p.grid ? "finder-grid.png" : "finder-clear.png"));
+        FileOutputStream out = new FileOutputStream(new File(dir, p.options.grid == 1 ? "finder-thirds.png" : p.options.grid == 2 ? "finder-grid.png" : "finder-clear.png"));
         try { result.compress(Bitmap.CompressFormat.PNG, 100, out); } finally { out.close(); }
         result.recycle();
         scene.recycle();
@@ -223,9 +246,9 @@ public class PanelCheck extends Instrumentation {
         if (p.finder && p.live) {
             int[] after = new int[before.length];
             b.getPixels(after, 0, 140, 250, 170, 140, 140);
-            if (p.grid && !p.loupe) {
-                checkGuides(b, true, 7);
-                checkGuides(b, false, 5);
+            if (p.options.grid != 0 && !p.loupe) {
+                checkGuides(b, true, p.options.grid == 1 ? 2 : 7);
+                checkGuides(b, false, p.options.grid == 1 ? 2 : 5);
             } else if (!java.util.Arrays.equals(before, after)) throw new IOException("center covered");
             int bars = 0, edges = 0;
             for (int i = 0; i < 32; i++) {
@@ -233,7 +256,8 @@ public class PanelCheck extends Instrumentation {
                 if (Color.red(pixel) > 120) bars++;
                 if (Color.red(pixel) - Color.blue(pixel) > 100) edges++;
             }
-            if (bars != (p.loupe ? 0 : 32) || edges != (p.loupe ? 0 : 2))
+            boolean visible = !p.loupe && p.options.histogram;
+            if (bars != (visible ? 32 : 0) || edges != (visible ? 2 : 0))
                 throw new IOException("distribution " + name + " " + bars + " " + edges);
             // Ignore the engraved marks in the black surround when measuring the aperture.
             int n = 0;
@@ -246,7 +270,7 @@ public class PanelCheck extends Instrumentation {
         }
         FileOutputStream out = new FileOutputStream(new File(Environment.getExternalStorageDirectory(), name + ".png"));
         try { b.compress(Bitmap.CompressFormat.PNG, 100, out); } finally { out.close(); }
-        if (!p.finder && p.roll != null && !p.advanced) {
+        if (!p.finder && p.roll != null && !p.advanced && !p.unmatched) {
             for (int i = 0; i < 10; i++) {
                 int x = Math.round(242.5f + i * 35);
                 int sample = b.getPixel(x, 270);
