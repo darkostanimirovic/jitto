@@ -2,7 +2,9 @@
 
 Use the [Sony-PMCA-RE app installer](https://github.com/ma1co/Sony-PMCA-RE#app-installer). It transfers the APK over USB. This procedure makes no firmware changes and needs no account, Tweak app, camera-side ADB server, service mode or updater mode.
 
-**Risk.** This is an unofficial prototype. We verified installation of 0.6.0 on an α6300 running firmware 1.00. The [one-roll test](#one-roll-acceptance-test) still needs to be run on the camera. A different project's author [reported an unrecoverable α7 II boot failure](https://github.com/szabadkai/pan65/blob/f956a7883306285b5001237e8cd615addbd34f46/docs/RECOVERY.md) with an unconfirmed cause. Jitto Camera has no boot receiver, power-on resume keys or custom camera sequence. This does not establish safety. Use a spare body if available. Keep a way to shoot without the app.
+**Risk.** This is an unofficial prototype. We verified installation of 0.6.1 on an α6300 running firmware 1.00. The [one-roll test](#one-roll-acceptance-test) still needs to be run on the camera. A different project's author [reported an unrecoverable α7 II boot failure](https://github.com/szabadkai/pan65/blob/f956a7883306285b5001237e8cd615addbd34f46/docs/RECOVERY.md) with an unconfirmed cause. Jitto Camera has no boot receiver, power-on resume keys or custom camera sequence. This does not establish safety. Use a spare body if available. Keep a way to shoot without the app.
+
+**Other models.** Check [camera compatibility](../README.md#camera-compatibility) before downloading. You can [test a JPEG on your computer](../CONTRIBUTING.md#check-a-jpeg-without-installing-jitto-camera) without installing the APK. For an experimental on-camera test, follow the [two-frame JPEG check](../CONTRIBUTING.md#try-two-frames-on-the-camera). Avoid RAW and RAW & JPEG on other bodies.
 
 **First use.** Jitto Camera starts at roll 1 on a card without a `JITTO` folder. Use [Jitto Lab 0.6.0](IMPORT.md#build-the-mac-app) to import these frames. Back up both `DCIM` and `JITTO` before formatting a card.
 
@@ -39,7 +41,7 @@ python3 -m venv .venv
 .venv/bin/python Sony-PMCA-RE/pmca-console.py info -d libusb
 ```
 
-4. For **ILCE-6300**, install the local file.
+4. Confirm **ILCE-6300** for the tested installation. The command below does not check the model for you. Only proceed on **ILCE-6500**, **ILCE-6000** or **ILCE-7** if you chose the experimental JPEG check. Stop on any other model, including **ILCE-7M2**, or if the ID differs from the camera you connected.
 
 ```bash
 .venv/bin/python Sony-PMCA-RE/pmca-console.py install -d libusb -f Jitto-Camera-0.6.1.apk
@@ -49,13 +51,15 @@ Wait for `Task completed successfully` and the camera to finish. Disconnect USB.
 
 ## 3. Start, exit and remove
 
-Set the shooting options in the [shooting guide](GUIDE.md#shooting). Under **MENU → Camera Settings**, choose [Aspect Ratio → 3:2](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000818692.html), [Image Size → L (24M)](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000823199.html), and [Quality → RAW](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000818693.html) for a cropped ARW. Choose RAW & JPEG for both types. See the [import guide](IMPORT.md) for the default workflow. Open **MENU → Application → Application List → Jitto Camera 0.6.1**. Press **MENU** to leave. Wait for the access light to turn off before removing the battery or card.
+On the **α6300**, use the [shooting guide](GUIDE.md#shooting). Under **MENU → Camera Settings**, choose [Aspect Ratio → 3:2](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000818692.html), [Image Size → L (24M)](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000823199.html), and [Quality → RAW](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000818693.html) or RAW & JPEG. [Jitto Lab](IMPORT.md) crops during import by default. For the [two-frame test](../CONTRIBUTING.md#try-two-frames-on-the-camera), use **JPEG Fine** instead.
+
+Open **MENU → Application → Application List → Jitto Camera 0.6.1**. Press **MENU** to leave. Wait for the access light to turn off before removing the battery or card.
 
 To uninstall, open **MENU → Application → Application List → Application Management → Manage and Remove**, select the exact entry you want to remove and confirm. The current launcher label is **Jitto Camera 0.6.1**. If the entries look identical, leave them in place. Their order is not a reliable version check. See the [Sony guide, sections 262–263](https://helpguide.sony.net/ilc/1540/v1/en/print.pdf#page=260). Back up the SD folders separately. If a setting looks different after an interruption, check Auto Review and your shooting settings in Sony's menus.
 
 ## One-roll acceptance test
 
-Use a spare, backed-up card and a static scene with visible edge markers. Record the body firmware, lens and save time. Stop if a step fails.
+Use an **α6300**, a spare, backed-up card and a static scene with visible edge markers. Record the body firmware, lens and save time. Stop if a step fails. [Report the result](https://github.com/darkostanimirovic/jitto/issues/new?template=01-camera-test.yml) even if you stopped early.
 
 1. **Setup and displays.** Start with 16:9 and RAW. Verify that the screen shows 16:9 → 3:2 and RAW · ARW only, then press center. If Sony declines, use the manual settings above. Lower the camera and confirm only roll information appears. Press the shutter and confirm no exposure. Raise the camera. Expect a 7:6 mask when level and 6:7 when upright, clear center, exposure, brightness distribution, and count. Press OK to check central detail in manual focus. Press OK again and confirm normal framing. Repeat with a half-press and with the eye sensor. A crossed loupe means the magnification request failed. Reject an LCD live-view flash or photo review.
 2. **One frame.** Start with RAW only. In A, press Left and Right. Confirm the EV label and shutter speed or ISO respond. Check Up for SPOT. Hold a full press, release and press again. Expect one more frame lamp and a winding cue. Wind while saving. Stop at 11 clicks and try the shutter. It should stay locked. Release it. Click 12 should unlock it once the save finishes. Confirm winding leaves the exposure settings alone.

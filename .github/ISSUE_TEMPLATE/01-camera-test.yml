@@ -1,0 +1,51 @@
+name: Camera test
+description: Share what worked on your Sony, where you stopped, or how a desktop JPEG check went.
+title: "[Camera test] "
+labels: ["camera test"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        [Check your model and read the test steps](https://github.com/darkostanimirovic/jitto/blob/main/CONTRIBUTING.md#test-a-camera). Partial results help. Use the model and the main result in the title.
+        This report is public. Leave out photos, serial numbers and USB logs.
+  - type: input
+    id: camera
+    attributes:
+      label: Sony model and body firmware
+      description: Use the model on the body. If you cannot find the firmware, write “unknown”.
+      placeholder: "ILCE-6300, firmware 1.00"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Jitto version
+      description: Give the app version, APK filename or source revision you tried. Include Lab if you imported.
+      placeholder: "Camera 0.6.1, Lab 0.6.0"
+  - type: dropdown
+    id: test
+    attributes:
+      label: What did you try?
+      description: Pick the test you attempted, even if you stopped early.
+      options:
+        - Sony menus and image size only
+        - Desktop JPEG check only
+        - Installation or launch
+        - Two frames on the camera
+        - Full roll on the α6300
+        - Other camera use
+    validations:
+      required: true
+  - type: input
+    id: settings
+    attributes:
+      label: Capture settings
+      placeholder: "JPEG Fine, 3:2 Large, 6000 × 4000, crop on import"
+  - type: textarea
+    id: result
+    attributes:
+      label: What worked and where did you stop?
+      description: For a camera test, mention the displays, which dial wound the roll, shutter lock and MENU exit. For an import, include the crop size and framing. Quote any error.
+      placeholder: "I tried… The last step that worked was…"
+    validations:
+      required: true

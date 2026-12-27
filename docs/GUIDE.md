@@ -9,6 +9,8 @@
 
 ## Shooting
 
+These settings are for the **α6300**. For another Sony, check [camera compatibility](../README.md#camera-compatibility) and use the [JPEG test](../CONTRIBUTING.md#test-a-camera).
+
 Use **FINDER/MONITOR → Auto**, **Single Shooting**, **3:2**, **L (24M)**, **sRGB** and **Auto Review → Off**. Choose RAW, RAW & JPEG or JPEG. Start in A with Auto ISO. Set the local clock. Open **MENU → Application → Application List → Jitto Camera**.
 
 For recognized sizes and ratios the setup screen offers temporary changes. Press center to try them. If Sony declines, use **MENU → Camera Settings**. Jitto Camera keeps your chosen Quality and tries to restore temporary changes on normal exit.

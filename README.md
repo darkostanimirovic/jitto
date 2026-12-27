@@ -12,7 +12,8 @@
 <p align="center">
   <a href="docs/INSTALL.md">Install Jitto Camera</a> &nbsp;·&nbsp;
   <a href="docs/IMPORT.md#build-the-mac-app">Set up Jitto Lab</a> &nbsp;·&nbsp;
-  <a href="docs/GUIDE.md">Field guide</a>
+  <a href="docs/GUIDE.md">Field guide</a> &nbsp;·&nbsp;
+  <a href="#camera-compatibility">Camera compatibility</a>
 </p>
 
 ## Motivation
@@ -75,6 +76,25 @@ To conserve battery, Jitto Camera leaves the crop to the Mac. It saves the full 
 
 Open a frame from the Mac menu bar to adjust exposure, warmth, highlights, shadows and local contrast. [Six film presets](docs/FILM.md) include Portra 400 and Tri-X. Lab remembers your edits. **Save JPEG** (⌘S) writes a full-size JPEG beside the crop.
 
+## Camera compatibility
+
+I’ve tested Jitto on the **α6300**. The three JPEG candidates share its hardware platform, have an electronic finder and can shoot the 6000 × 4000 files Jitto needs. Their shutters, dials and displays still need testing.
+
+| Sony camera | Jitto Camera | What we know |
+| --- | --- | --- |
+| α6300 · ILCE-6300 | **Tested on firmware 1.00** | Shot RAW on 0.6.0. Installed 0.6.1 with a [fix for the second shot](docs/ENGINEERING.md#validation). The [full roll check](docs/INSTALL.md#one-roll-acceptance-test) is still open. |
+| α6500 · ILCE-6500 | Untested · JPEG candidate | Closest match to the α6300’s camera software and controls. |
+| α6000 · ILCE-6000 | Untested · JPEG candidate | Earlier camera software. Another app reports the same top dial mapping. |
+| α7 · ILCE-7 | Untested · JPEG candidate | Needs full-frame mode. The front dial may wind the roll. |
+| α7 II · ILCE-7M2 | Hold off installing | A different project [reported a boot failure](docs/INSTALL.md). The cause is unknown. |
+| α5000, α5100 | Incompatible | Jitto requires an electronic viewfinder to take a shot. |
+| α7R, α7R II, α7S, α7S II, NEX and PlayMemories compacts | Incompatible | Their image sizes don’t match the cropper. |
+| α6100, α6400, α6600, α6700, α7 III and later | Incompatible | These bodies lack [PlayMemories Camera Apps](https://www.sony.com/electronics/support/e-mount-body-ilce-6000-series/ilce-6000/articles/00289030). |
+
+**RAW and RAW + JPEG require the α6300**, even when you crop on import.
+
+[How we checked the models](docs/ENGINEERING.md#camera-compatibility) · [Try a JPEG or report a camera test](CONTRIBUTING.md#test-a-camera)
+
 ## Installation
 
 Jitto Camera is an experimental PlayMemories app for the **Sony α6300**. It installs over USB without changing camera firmware. Press **MENU** to return to Sony’s regular camera. Back up your card and [try one roll](docs/INSTALL.md#one-roll-acceptance-test) before taking it on a trip.
@@ -85,6 +105,6 @@ Jitto Camera is an experimental PlayMemories app for the **Sony α6300**. It ins
 
 ---
 
-[How it works](docs/ENGINEERING.md) · [Contributing](CONTRIBUTING.md) · [The name](docs/NAMING.md) · [The mark](docs/identity/README.md)
+[How it works](docs/ENGINEERING.md) · [Contributing](CONTRIBUTING.md) · [Feedback and requests](https://github.com/darkostanimirovic/jitto/issues/new/choose) · [The name](docs/NAMING.md) · [The mark](docs/identity/README.md)
 
 <sub>The finder preview uses the Android app with a test scene. Jitto Lab shows the same public <a href="docs/ENGINEERING.md#validation">α6300 photograph</a>. Jitto is independent of Sony. This software is based in part on the work of the Independent JPEG Group.</sub>

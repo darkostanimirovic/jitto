@@ -1,46 +1,41 @@
 # Contributing to Jitto
 
-The camera and Mac importer share the crop code. A change to a frame boundary can affect the finder, both saved formats, existing cards and later imports. Start with the smallest check that can show the difference.
+A useful report can be as short as “On my α6000 the top dial changed aperture instead of winding.” Tell us what you tried and where you stopped. You don’t need to write code, finish a roll or share a photograph.
 
-## Fast checks
+[Report a camera test](https://github.com/darkostanimirovic/jitto/issues/new?template=01-camera-test.yml) · [Report a bug](https://github.com/darkostanimirovic/jitto/issues/new?template=02-bug.yml) · [Suggest a feature](https://github.com/darkostanimirovic/jitto/issues/new?template=03-feature.yml) · [Share feedback](https://github.com/darkostanimirovic/jitto/issues/new?template=04-feedback.yml)
 
-On Ubuntu, install the host dependencies once. Run these checks from the repository root.
+## Test a camera
 
-```bash
-sudo apt install git build-essential openjdk-17-jdk-headless libjpeg-turbo8-dev zlib1g-dev python3
-scripts/check-host.sh
-git diff --check
-```
+Check the [camera table](README.md#camera-compatibility) first. We’re especially interested in the **α6500**, **α6000** and original **α7**, and the **α6300** on different firmware.
 
-The host check compiles the Java core, desktop importer and native codec, runs the roll and recovery tests with a 24 MB Java heap, and verifies JPEG crops against a generated 24 MP image. It also checks shell and Python syntax. It uses the system JPEG library and needs no Android SDK.
+You can help with just the camera. Look for **Application List** in Sony’s menu and check the pixel dimensions of a Large 3:2 JPEG. [Send the model, firmware and what you found](https://github.com/darkostanimirovic/jitto/issues/new?template=01-camera-test.yml). If the menu is missing or the image size differs from 6000 × 4000, stop there.
 
-On a Mac with Xcode and its Metal toolchain, check the executable and render the views using a disposable library.
+### Check a JPEG without installing Jitto Camera
 
-```bash
-plutil -lint desktop/mac/Info.plist
-xcrun swiftc -typecheck desktop/mac/*.swift
-scripts/mac-test.sh
-```
+1. Use Sony’s regular shooting mode. Set **JPEG Fine**, **sRGB**, **3:2**, **Large**. On the α7, use a full-frame lens with APS-C capture off. Copy an untouched **6000 × 4000** JPEG to your computer.
+2. Follow [desktop setup](docs/IMPORT.md#desktop-setup) for Mac or Linux through `cd jitto`. Use the command below in place of the card import. Substitute your JPEG path and choose a new destination outside the source folder.
 
-[CI](.github/workflows/checks.yml) runs the Linux check and links the Swift executable. For an installable build, follow the [camera](docs/ENGINEERING.md#build-on-ubuntu-x86-64) or [Mac](docs/IMPORT.md#build-the-mac-app) guide.
+   ```bash
+   scripts/import.sh "$HOME/Pictures/Sony/DSC00001.JPG" "$HOME/Pictures/Jitto-test"
+   ```
 
-## Where to change things
+3. Open the new JPEG. A level shot should measure **4480 × 3840**. [Report a desktop JPEG check](https://github.com/darkostanimirovic/jitto/issues/new?template=01-camera-test.yml) with the size or the error. This checks the file format only.
 
-| Area | Files | Evidence to include |
-| --- | --- | --- |
-| Shutter, winding, recovery | `core/dev/jitto/camera/`, `tests/dev/jitto/camera/` | A failing sequence and its expected state after restart |
-| Camera controls and finder | `app/dev/jitto/camera/`, `tests/android/` | API 10 build and emulator checks. Report separately what you tested on a [physical camera](docs/INSTALL.md#one-roll-acceptance-test). |
-| JPEG, ARW and DNG | `native/`, `core/`, `scripts/dng.py` | [RAW fixtures and import checks](docs/ENGINEERING.md). Verify samples, orientation and rejection of unknown frame records. |
-| Import and storage | `desktop/dev/`, `desktop/mac/` | Import twice into a disposable folder. Include a conflict, an unrelated Sony photo and the output options tested. Check which files changed. |
+### Try two frames on the camera
 
-For full-resolution save tests, set `JITTO_PROOFS` to an absolute fixture folder with cropped `landscape.DNG`, `portrait.DNG` (orientation 6), `camera.ARW` and `photo.JPG`, all 4480 × 3840 before orientation. Include the build’s `python-path` and `dng.py` in that folder. Run `scripts/mac-test.sh`. See the [film accuracy checks](docs/FILM.md) for table generation.
+Read the [installation risks](docs/INSTALL.md) first. Use a spare body and a backed-up test card without an existing roll. This is an unofficial app. Skip the installation if you rely on the camera. For the **α7 II**, please send existing observations only.
 
-Keep Sony originals and existing user files intact. Use generated or public fixtures for tests. Exclude personal photographs, private paths, serial numbers and signing keys from commits and screenshots. The Sony declarations in `stubs/` are compile-only.
+1. **Set up.** Use the JPEG settings above, Single Shooting, Auto Review off and automatic finder switching. On untested models, avoid both RAW modes. An unsupported file can leave the shutter locked in Jitto. [Install over MTP](docs/INSTALL.md#2-connect-and-install) only if the model matches. Leave cropping set to **Import**.
+2. **Check the displays and exit.** Open Jitto. The LCD should show only the roll. Raise the camera to see the finder image. Press **MENU** to return to Sony, then reopen Jitto. In the finder, **Down** cycles through thirds, 8 × 6 and clear. **Fn** switches the histogram independently.
+3. **Shoot and wind.** Frame something with recognizable edges. Take one level shot and release the shutter. Expect one lamp and no review. Wind 11 clockwise clicks. The shutter should still be locked. Release it, turn one more click and wait for the save to finish. Note which dial worked and whether exposure changed. On the α7 try the front dial.
+4. **Check the second frame.** Shoot upright. Expect two lamps. Exit with **MENU** and wait for the card light to go out. Use Mass Storage or a reader. Check for two full JPEGs in `DCIM` and two frame records in `JITTO`. If you [import](docs/IMPORT.md), compare the edges with the finder. Expect **4480 × 3840** level and **3840 × 4480** upright in a viewer that honors orientation.
 
-## Review size and performance
+**Stop at the first unexpected result.** If a shot stays pending, leave the card intact and follow [Recover a shot](docs/GUIDE.md#recover-a-shot). Never interrupt a write. [Report what happened](https://github.com/darkostanimirovic/jitto/issues/new?template=01-camera-test.yml), even if you only got as far as the installer. On the α6300 you can also run the [full roll check](docs/INSTALL.md#one-roll-acceptance-test).
 
-Run `scripts/loc.sh` to see files above the **300-line soft limit**. It counts physical lines, including comments and blanks, in Java, C, headers, Swift, Metal, Python and shell scripts. It includes untracked source files and skips ignored build output. Warnings leave the check green.
+## Feedback and fixes
 
-Split a file when two parts change for different reasons, such as card discovery and thumbnail rendering. Keep a coherent routine together if splitting it would hide a state transition. Preserve explanatory comments and readable formatting.
+[Search existing reports](https://github.com/darkostanimirovic/jitto/issues) for your model or symptom. Add your result to a matching issue. For a new report, pick [the closest form](https://github.com/darkostanimirovic/jitto/issues/new/choose). If something got in the way while shooting, importing or developing, describe that moment. A proposed solution is optional.
 
-For performance claims, compare the same inputs and settings before and after. Report elapsed time, peak memory or bytes written, and identify the machine. Distinguish an emulator measurement from battery use on the camera.
+Issues are public. Leave out serial numbers, personal photos, GPS data, private paths and full USB logs. An exact error message is usually enough.
+
+For code or documentation changes, [AGENTS.md](AGENTS.md) maps both apps, the shared cropper and the tests. Include the checks you ran and anything that still needs a real camera or Mac.

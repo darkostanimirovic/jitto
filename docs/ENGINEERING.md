@@ -13,6 +13,28 @@ The [OpenMemories compatibility table](https://github.com/ma1co/OpenMemories-Fra
 
 The [Pentax TTL prism](https://schneidan.com/2015/06/03/in-my-bag-this-week-no-17-a-viewfinder-and-a-light-box/), [Mamiya FE701](https://emulsive.org/reviews/camera-reviews/a-complete-guide-to-the-mamiya-rz67-pro-part-one-deep-system-overview) and [Pentax 67II brochure, page 7](https://www.infrar3d.net/blog_files/P67II_brochure.pdf#page=7) informed the black surround and placement of the readout below the image. A taller readout would cover the frame. The mask assumes a centered 3:2 video fit, corrected for the display's physical aspect. The aperture matches the block-aligned crop described below. It uses a side margin if there is no bottom margin. Sensor and viewfinder sampling can differ by a pixel. Actual Sony scaling needs calibration against a static target.
 
+## Camera compatibility
+
+The [model table](../README.md#camera-compatibility) separates physical tests from candidates. These are the checks behind it.
+
+1. **Can it host the app?** Start with [Sony’s list of PlayMemories Camera Apps bodies](https://www.sony.com/electronics/support/e-mount-body-ilce-6000-series/ilce-6000/articles/00289030). The [USB installer](https://github.com/ma1co/Sony-PMCA-RE/tree/a82f5baaa8e9c3d9f28f94699e860fb2e48cc8e0#app-installer) can identify more cameras than can run an APK. A working USB connection alone tells us little.
+2. **Can it take a shot?** Jitto requires an active electronic finder before it will arm the shutter. That rules out the [α5000](https://www.sony.co.uk/electronics/support/e-mount-body-ilce-5000-series/ilce-5000l/specifications) and [α5100](https://www.sony.co.uk/electronics/support/e-mount-body-ilce-5000-series/ilce-5100/specifications). The body must also deliver shutter events, report the active display, suppress review and let the app count individual dial clicks.
+3. **Can we read the file?** [Receipt.java](../core/dev/jitto/camera/Receipt.java) and the [JPEG codec](../native/crop.c) expect a 6000 × 4000 baseline, single-scan, 8-bit YCbCr JPEG. The finder uses the same fixed geometry. Examples outside it include the [NEX-6](https://www.sony.co.uk/electronics/support/e-mount-body-nex6-series/nex-6/specifications) at 4912 × 3264, [α7R II](https://www.sony.com/electronics/support/e-mount-body-ilce-7-series/ilce-7rm2/specifications) at 7952 × 5304, [α7S II](https://helpguide.sony.net/ilc/1530/v1/en/contents/TP0001091738.html) at 4240 × 2832 and [RX100 V](https://www.sony.com/electronics/support/compact-cameras-dsc-rx-series/dsc-rx100m5/specifications) at 5472 × 3648.
+
+Sony documents the required 3:2 Large size for the five bodies below. The [OpenMemories device database](https://github.com/ma1co/fwtool.py/blob/cdba742b73eed5981480c326aeb30033aabf0223/devices.yml#L347-L414) lists all five on the same hardware architecture, `CXD90014`. That makes them plausible hosts for the same native code. The [Scalar API versions](https://github.com/ma1co/OpenMemories-Framework/blob/f8df3504d8684433a331ee869e64f67cc8be9730/docs/Cameras.md) describe Sony’s programming interface. The body firmware number shown in Setup is a separate value. A later API version gives no guarantee that the same calls or keys work.
+
+| Sony image size reference | Scalar API | Evidence still needed |
+| --- | --- | --- |
+| [α6300](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000823199.html) | 2.15 | Complete the 0.6.1 roll check on firmware 1.00. Report other firmware separately. |
+| [α6500](https://helpguide.sony.net/ilc/1640/v1/en/contents/TP0001297221.html) | 2.17 | Check the eye sensor, top dial, shutter lock and saved frame edges. |
+| [α6000](https://helpguide.sony.net/gbmig/45349331/v1/en/contents/TP0000522845.html) | 2.4 | Check the older display and capture interfaces. [Another camera app](https://github.com/EnglandLobster/sony-lut-camera/blob/4346d5fa6416924fbe009f266eafdccd90e83d01/android/capture/ControlLayout.java#L5-L11) records the same top dial event as the α6300. |
+| [α7](https://helpguide.sony.net/gbmig/44840601/v1/eng/contents/TP0000222131.html) | 2.3 | Use a full-frame lens with APS-C capture off. The same project maps Jitto’s wind input (`DIAL1`) to the front dial here. |
+| [α7 II](https://www.sony.com/electronics/support/e-mount-body/ilce-7m2/specifications) | 2.10 | Full-frame size matches. Please share existing observations only, given the [unresolved boot failure in another project](https://github.com/szabadkai/pan65/blob/f956a7883306285b5001237e8cd615addbd34f46/docs/RECOVERY.md). |
+
+**RAW is a separate check.** [Raw.java](../core/dev/jitto/camera/Raw.java) checks the compressed strip during capture. [ArwCrop.java](../core/dev/jitto/camera/ArwCrop.java) and [dng.py](../scripts/dng.py) require `ILCE-6300`. A matching JPEG size says nothing about sensor margins, block layout or color calibration. Selecting Import defers cropping but still requires a valid source. An unsupported RAW can leave a pending shot locked or fail later in Lab. The automatic [exposure preview](#exposure-preview) override also stays specific to the α6300.
+
+When adding a [test report](../CONTRIBUTING.md#test-a-camera), link the evidence and record the model, firmware, Jitto version, file type and last step verified. Keep a desktop crop, installation, two shots and a complete roll distinct. A JPEG test never establishes RAW support.
+
 ## Tripod self-timer
 
 The rear Up key stores a Boolean preference. The timer uses elapsed time and schedules just the next visible change. It waits at least 3,000 ms before requesting a durable roll reservation. The clock for the 120-second roll cooldown is independent. The timer never changes drive mode, shutter speed or the 65-second save timeout. It does not implement Bulb.
@@ -86,7 +108,7 @@ Jitto Lab sets Core Image’s baseline exposure to +0.4 EV for neutral renders o
 
 ## Validation
 
-Jitto Camera 0.6.0 installed on an ILCE-6300 running firmware 1.00 via MTP on macOS. The installer and a separate app list query confirmed the package and version. Physical shutter, display, lens and dial behavior still need the [one-roll test](INSTALL.md#one-roll-acceptance-test).
+On an ILCE-6300 running firmware 1.00, Jitto Camera 0.6.0 captured two consecutive RAW files. The second stalled at “DCIM changed. Check card”. The 0.6.1 recovery check used a copy of that card. The MTP installer and a separate app list query on macOS confirmed 0.6.1 on the camera. Recovery on the body and the [one-roll test](INSTALL.md#one-roll-acceptance-test) still need confirmation.
 
 - **Ubuntu and ARM Android 2.3.7** each passed 289 checks under a 24 MB Java heap. These cover the ten-frame cycle, 119.999 and 120 seconds, the lock through click 11 and advance on click 12, winding during saves, midnight, duplicate and stale events, missing or truncated originals, an incomplete RAW strip fixture, failed journal writes, conflicts, ambiguous captures, restarts and recovery after publication.
 - **Recovery checks** cover consecutive RAW exposures, a stale count after either crop workflow, duplicate delivery, a missing second file, changing quality on restart, and refusing an unsafe skip. The Android view tests check the line count for both grids, the histogram in both states, and the stored selections.

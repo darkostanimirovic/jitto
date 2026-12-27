@@ -1,0 +1,47 @@
+name: Bug report
+description: Report a problem while installing, shooting, importing or developing.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If a shot or import is stuck, keep the originals and both card folders intact. [Recovery guide](https://github.com/darkostanimirovic/jitto/blob/main/docs/GUIDE.md#recover-a-shot).
+        Share only the relevant error text. Remove serial numbers, private paths and personal photos.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Camera installation or launch
+        - Camera controls, finder or LCD
+        - Capture, winding or recovery
+        - Lab import or library
+        - Lab Develop or Save JPEG
+        - Command-line import
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: App version and equipment
+      description: Include the Sony model and firmware for camera issues, or the operating system for desktop issues. Give the versions you know.
+      placeholder: "Jitto Lab 0.6.0 on macOS 15, SD card reader"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do?
+      description: Include RAW or JPEG, where you cropped, and any relevant import options. No need to repeat a risky step.
+      placeholder: "I took two RAW shots, wound between them and…"
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+      description: Include the exact message, if any. Mention any missing or unexpected files.
+    validations:
+      required: true

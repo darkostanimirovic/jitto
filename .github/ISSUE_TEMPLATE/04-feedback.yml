@@ -1,0 +1,12 @@
+name: Feedback
+description: Tell us how shooting a roll or using Lab felt, even if you have no specific fix in mind.
+title: "[Feedback] "
+labels: ["feedback"]
+body:
+  - type: textarea
+    id: experience
+    attributes:
+      label: What stood out?
+      description: What did you try? What felt right or got in your way? Mention the camera model or app if relevant. This is public, so leave out private photos and identifiers.
+    validations:
+      required: true

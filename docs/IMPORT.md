@@ -116,7 +116,7 @@ Open the resulting `F01.DNG` in your editor. Each DNG contains the 4480 × 3840 
 
 ## Crop a single original
 
-To crop one full-size Sony ARW or JPEG from the command line, supply the file path and a separate folder. This bypasses card discovery and keeps the original filename.
+To crop one full-size α6300 ARW or a 6000 × 4000 Sony JPEG from the command line, supply the file path and a separate folder. This bypasses card discovery and keeps the original filename. For other bodies, see the [desktop JPEG check](../CONTRIBUTING.md#check-a-jpeg-without-installing-jitto-camera).
 
 ```bash
 scripts/import.sh "/Volumes/NO NAME/DCIM/100MSDCF/DSC00001.ARW" "$HOME/Pictures/Jitto-manual"
