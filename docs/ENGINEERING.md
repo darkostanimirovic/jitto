@@ -68,7 +68,7 @@ Use a path without spaces. The build creates a per-user private key under `~/.lo
 
 The signed APK upgraded both [Jitto Camera 0.4.2](https://github.com/darkostanimirovic/jitto/releases/tag/v0.4.2) (listed as Roll67 on the camera) and Jitto Camera 0.5.0 on ARMv7 Android 2.3.7. The emulator and Ubuntu passed 276 checks and five JPEG comparisons. Panel instrumentation verifies the default clear aperture, optional grid, hidden guides under magnification, distinct positions for all 12 spool clicks, engraved wordmark, timer and lamp states. The rooftop image is a public test scene. The grid in earlier calibration screenshots came from the fixture. The new fixture is flat.
 
-The emulator has no Sony preview hardware. Confirm magnification, response to exposure changes, the eye sensor and the physical dial using the [on-camera checks](INSTALL.md#finder-checks-for-the-051-test-build). The card format and native encoders are unchanged.
+A physical ILCE-6300 on firmware 1.00 accepted the signed APK over USB from macOS. The installation result and a separate application list query both reported `dev.roll67` version `0.5.1`. These checks establish installation only. Confirm the visible name and plate, magnification, response to exposure changes, the eye sensor and the physical dial using the [on-camera checks](INSTALL.md#finder-checks-for-the-051-test-build). The card format and native encoders are unchanged.
 
 ## Jitto 0.5.0 upgrade
 
