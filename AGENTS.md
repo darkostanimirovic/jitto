@@ -42,6 +42,8 @@ The host check compiles the core, desktop importer and codec. It exercises roll 
 
 **Camera.** Follow [Ubuntu build setup](docs/ENGINEERING.md#build-on-ubuntu-x86-64) for the pinned SDK, NDK and CMake. Run `scripts/setup.sh` once, then `scripts/build.sh` and `scripts/test.sh`. For a disposable ARM API 10 emulator, pass its `emulator-NNNN` serial to `scripts/emulator-test.sh` and `scripts/panel-test.sh`. The emulator cannot verify Sony key events, display timing, real shutter gating or battery use. Reserve those claims for [physical tests](docs/INSTALL.md#one-roll-acceptance-test).
 
+**RAW model changes.** Run `python3 tests/sony_raw.py "$HOME/jitto-fixtures" --download` with the [DNG dependencies](docs/IMPORT.md#dng-for-mac-and-other-editors). This fetches missing public samples and checks the CLI output against all [six originals](docs/ENGINEERING.md#raw-file-tests). Omit `--download` for local fixtures. Keep Java and Python model and depth checks in sync. Measure Core Image’s baseline before adding a model to `NeutralBaseline.swift`.
+
 **RAW and import.** After `scripts/test.sh`, put [the two public fixtures](docs/ENGINEERING.md#validation) in a separate directory as `783.ARW` and `979.ARW`. Run `scripts/raw-test.sh "$HOME/jitto-fixtures"` and `scripts/import-test.sh "$HOME/jitto-fixtures"` with your actual absolute directory. Set `JITTO_PYTHON` to the interpreter with the [DNG dependencies](docs/IMPORT.md#dng-for-mac-and-other-editors). Check repeat imports, conflicts, unrelated photos and storage choices.
 
 **Mac.** See [Lab build setup](docs/IMPORT.md#build-the-mac-app). With Xcode and the Metal toolchain on a logged-in Mac, run the following.

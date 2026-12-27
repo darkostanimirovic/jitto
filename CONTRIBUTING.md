@@ -21,6 +21,10 @@ You can help with just the camera. Look for **Application List** in Sony’s men
 
 3. Open the new JPEG. A level shot should measure **4480 × 3840**. [Report a desktop JPEG check](https://github.com/darkostanimirovic/jitto/issues/new?template=01-camera-test.yml) with the size or the error. This checks the file format only.
 
+### Try a RAW file on your computer
+
+Shoot a full-size 3:2 ARW in Sony’s regular mode or use a [public sample](docs/ENGINEERING.md#raw-file-tests). Follow [Crop a single original](docs/IMPORT.md#crop-a-single-original) with the current source. Check that the DNG opens at full size in your editor. [Tell us](https://github.com/darkostanimirovic/jitto/issues/new?template=01-camera-test.yml) the model, capture mode, editor and result. No need to upload the file.
+
 ### Try two frames on the camera
 
 Read the [installation risks](docs/INSTALL.md) first. Use a spare body and a backed-up test card without an existing roll. This is an unofficial app. Skip the installation if you rely on the camera. For the **α7 II**, please send existing observations only.

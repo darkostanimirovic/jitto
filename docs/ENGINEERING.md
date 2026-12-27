@@ -31,7 +31,7 @@ Sony documents the required 3:2 Large size for the five bodies below. The [OpenM
 | [α7](https://helpguide.sony.net/gbmig/44840601/v1/eng/contents/TP0000222131.html) | 2.3 | Use a full-frame lens with APS-C capture off. The same project maps Jitto’s wind input (`DIAL1`) to the front dial here. |
 | [α7 II](https://www.sony.com/electronics/support/e-mount-body/ilce-7m2/specifications) | 2.10 | Full-frame size matches. Please share existing observations only, given the [unresolved boot failure in another project](https://github.com/szabadkai/pan65/blob/f956a7883306285b5001237e8cd615addbd34f46/docs/RECOVERY.md). |
 
-**RAW is a separate check.** [Raw.java](../core/dev/jitto/camera/Raw.java) checks the compressed strip during capture. [ArwCrop.java](../core/dev/jitto/camera/ArwCrop.java) and [dng.py](../scripts/dng.py) require `ILCE-6300`. A matching JPEG size says nothing about sensor margins, block layout or color calibration. Selecting Import defers cropping but still requires a valid source. An unsupported RAW can leave a pending shot locked or fail later in Lab. The automatic [exposure preview](#exposure-preview) override also stays specific to the α6300.
+**RAW is a separate check.** [Raw.java](../core/dev/jitto/camera/Raw.java) checks the compressed strip during capture. [ArwCrop.java](../core/dev/jitto/camera/ArwCrop.java) and [dng.py](../scripts/dng.py) check the model and bit depth against [tested originals](#raw-file-tests). Selecting Import defers cropping but still requires a valid source. An unsupported RAW can leave a pending shot locked or fail later in Lab. The automatic [exposure preview](#exposure-preview) override stays specific to the α6300.
 
 When adding a [test report](../CONTRIBUTING.md#test-a-camera), link the evidence and record the model, firmware, Jitto version, file type and last step verified. Keep a desktop crop, installation, two shots and a complete roll distinct. A JPEG test never establishes RAW support.
 
@@ -53,11 +53,32 @@ On launch the app checks drive mode, current picture dimensions, Sony's size and
 
 ## Frame geometry and RAW support
 
-The A6300 files tested here contain a 6048 × 4024 Sony ARW2 strip. Each pair of independently coded blocks covers 32 contiguous sensor columns. A 4480 × 3840 aperture fits 140 complete pairs per row at sensor coordinates (768, 92). The code preserves the Bayer phase and copies those bytes in batches of 32 rows. The resulting strip occupies exactly 17,203,200 bytes. The JPEG encoder and finder use (756, 80) in the 6000 × 4000 frame, assuming a 12-pixel margin on each axis. This places the window 4 pixels left of the exact JPEG center. Compare the edges on a tripod before relying on the match, especially with lens corrections.
+All six [tested originals](#raw-file-tests) contain a 6048 × 4024 Sony ARW2 strip. Each pair of independently coded blocks covers 32 contiguous sensor columns. A 4480 × 3840 aperture fits 140 complete pairs per row at sensor coordinates (768, 92). The code preserves the Bayer phase and copies those bytes in batches of 32 rows. The resulting strip occupies exactly 17,203,200 bytes. The JPEG encoder and finder use (756, 80) in the 6000 × 4000 frame, assuming a 12-pixel margin on each axis. This places the window 4 pixels left of the exact JPEG center. Compare the edges on a tripod before relying on the match, especially with lens corrections.
 
-The cropper requires the A6300 model, supported TIFF tags, 12- or 14-bit compressed data, a single strip and two recognized previews. It updates the strip size, TIFF and EXIF dimensions and Sony's image and preview dimension fields. It replaces the embedded images with 1204 × 1032 and 119 × 102 JPEGs, clearing the remaining preview bytes. Other proprietary fields such as focus points and lens calibration may still refer to the original sensor. This is an experimental ARW derivative. A decoder may assume stock dimensions. The untouched original is the archival copy. Unknown layouts stop the save without advancing the roll.
+The cropper requires a tested Sony model and bit depth, matching TIFF tags, one compressed RGGB strip and two recognized previews. It updates the strip size, TIFF and EXIF dimensions and Sony's image and preview dimension fields. It replaces the embedded images with 1204 × 1032 and 119 × 102 JPEGs, clearing the remaining preview bytes. Other proprietary fields such as focus points and lens calibration may still refer to the original sensor. This is an experimental ARW derivative. A decoder may assume stock dimensions. The untouched original is the archival copy. An unsupported layout stops an on-camera crop. In the deferred workflow, a frame may already be counted when the desktop importer rejects the file.
 
 The sensor, finder and mask turn together. Sony supplies the exposure orientation in EXIF. The cropper carries this tag into the JPEG, ARW and DNG. Applying another portrait crop when the body rotates would reverse the intended proportions. Orientation 1, 6 and 8 test files rendered as 448 × 384, 384 × 448 and 384 × 448 thumbnails using macOS ImageIO. Verify real orientation tags and edge alignment on the body. [Sony Display Rotation](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000808656.html) affects Sony playback.
+
+## RAW file tests
+
+The current source accepts these compressed ARW2 formats. Each link downloads a CC0 original from [raw.pixls.us](https://raw.pixls.us/) of about 25 MB. An empty cell means we have no verified sample for that combination.
+
+| Camera | 12-bit | 14-bit |
+| --- | --- | --- |
+| α6300 | [783](https://raw.pixls.us/getfile.php/783/nice/Sony%20-%20ILCE-6300%20-%2012bit%2012bit%20compressed%20%283:2%29.ARW) | [979](https://raw.pixls.us/getfile.php/979/nice/Sony%20-%20ILCE-6300%20-%2014bit%2014bit%20compressed%20%283:2%29.ARW) |
+| α6500 | [1990](https://raw.pixls.us/getfile.php/1990/nice/Sony%20-%20ILCE-6500%20-%2012bit%2012bit%20compressed%20%283:2%29.ARW) | [1989](https://raw.pixls.us/getfile.php/1989/nice/Sony%20-%20ILCE-6500%20-%2014bit%2014bit%20compressed%20%283:2%29.ARW) |
+| α6000 | [1971](https://raw.pixls.us/getfile.php/1971/nice/Sony%20-%20ILCE-6000%20-%2012bit%2012bit%20compressed%20%283:2%29.ARW) |  |
+| α7 (full frame) |  | [1536](https://raw.pixls.us/getfile.php/1536/nice/Sony%20-%20ILCE-7%20-%2014bit%2014bit%20compressed%20%283:2%29.arw) |
+
+[The test](../tests/sony_raw.py) runs the command-line importer and compares all 17,203,200 compressed bytes with the corresponding rows of the original. LibRaw then decodes the original, cropped ARW and DNG. Every sensor value in the crop must match. The test also checks the Bayer pattern, black and white levels, camera model, white balance, D65 matrix, date and orientation. The α6000 and α7 each use a different matrix from the α6300. The α6500 samples use the same matrix as the α6300. The converter uses LibRaw’s matrix for the source model and the camera’s recorded white balance.
+
+Use the [desktop tools](IMPORT.md#desktop-setup) and [Python environment](IMPORT.md#dng-for-mac-and-other-editors) from the repository root. The first run fetches about 150 MB. Omit `--download` to run offline. The script checks each file against the archive’s SHA-256 digest before use and never modifies a downloaded fixture.
+
+```bash
+"$HOME/.venvs/jitto/bin/python" tests/sony_raw.py "$HOME/jitto-fixtures" --download
+```
+
+All six originals have landscape orientation. Rotated test copies exercise EXIF handling. Separate negative tests change the model, bit depth or Bayer pattern and require both tools to reject the file. These checks establish the contents of the saved crop. Confirm finder alignment, lens corrections and the actual shutter and save sequence on each body.
 
 ## What counts as one exposure
 
@@ -104,7 +125,7 @@ Jitto requests Setting Effect ON on a recognized ILCE-6300 with [Scalar platform
 
 The [display interface](https://github.com/ma1co/OpenMemories-Framework/blob/f8df3504d8684433a331ee869e64f67cc8be9730/stubs/src/main/jasmin/com/sony/scalar/hardware/avio/DisplayManager.j#L117-L227) exposes battery saving and screen gain policy. Neither provides a verified read and write path for Sony’s Auto or Manual finder brightness and its numeric level. Jitto leaves those settings and capture exposure unchanged.
 
-Jitto Lab sets Core Image’s baseline exposure to +0.4 EV for neutral renders of untagged Jitto α6300 DNGs only when Core Image reports zero. This matches the starting value Core Image supplied for α6300 ARWs during testing. The preview and full-size save use the same decoder path. Neither changes the mosaic, the DNG tags or camera settings. Film profiles retain their existing linear input.
+On macOS 26.6.2, Core Image gave the original α6300 ARWs +0.4 EV of baseline exposure. It gave the α6500, α6000 and α7 originals +0.35 EV and every corresponding DNG zero. [NeutralBaseline.swift](../desktop/mac/NeutralBaseline.swift) restores the measured starting value for a neutral render only when the Jitto model matches, the decoder reports zero and there is no explicit baseline tag. This applies to preview and full-size saves. It leaves the DNG, the sensor samples and film preset input unchanged. It does not calibrate finder brightness or guarantee a visual match to Sony’s JPEG.
 
 ## Validation
 
@@ -118,6 +139,8 @@ On an ILCE-6300 running firmware 1.00, Jitto Camera 0.6.0 captured two consecuti
 - **Screenshots** show the Android overlay on the embedded JPEG of sample 979 with test exposure readings. They illustrate framing. Only a physical test can establish finder calibration.
 
 ### Mac app
+
+A separate build from the current source on macOS 26.6.2 imported all six [Sony samples](#raw-file-tests) through Lab’s bundled importer. For each exposure, both the cropped ARW and DNG produced a thumbnail, a Develop preview and the same 4480 × 3840 JPEG at neutral settings. Lab converts the cropped ARW to a temporary DNG before rendering. These checks cover the desktop pipeline for those files. Only the α6300 has been tested as a camera.
 
 A clean build of Jitto Lab 0.6.0 imported a test RAW and JPEG pair. It saved both originals, the frame record, the cropped JPEG and the cropped DNG. A second import recognized the same five files. The DNG matched the original sensor values in the crop. All three card files retained their checksums.
 

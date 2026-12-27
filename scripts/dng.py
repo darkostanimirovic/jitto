@@ -1,4 +1,4 @@
-"""Make a standard uncompressed DNG from a physically cropped A6300 ARW on the desktop."""
+"""Make an uncompressed DNG from a physically cropped Sony ARW on the desktop."""
 import base64
 import hashlib
 import os
@@ -10,14 +10,24 @@ import numpy as np
 import rawpy
 import tifffile
 
+# The standalone converter also receives ARWs cropped on the camera.
+SUPPORTED_BITS = {"ILCE-6300": (12, 14), "ILCE-6500": (12, 14), "ILCE-6000": (12,), "ILCE-7": (14,)}
+
 
 def encode(source: Path, temp: Path):
     if temp.is_symlink() or (temp.exists() and temp.stat().st_size != 0):
         raise FileExistsError(f"Refusing to replace {temp}")
     with tifffile.TiffFile(source) as arw:
-        tags = arw.pages[0].tags
-        if tags[272].value != "ILCE-6300":
-            raise ValueError("Expected Sony ILCE-6300")
+        page = arw.pages[0]
+        tags = page.tags
+        model = tags.valueof(272)
+        if tags.valueof(271) != "SONY" or model not in SUPPORTED_BITS or not page.pages:
+            raise ValueError("Unsupported Sony camera or missing RAW image")
+        sensor = page.pages[0]
+        if (sensor.bitspersample not in SUPPORTED_BITS[model] or sensor.compression != 32767
+                or sensor.shape != (3840, 4480) or sensor.databytecounts != (4480 * 3840,)
+                or sensor.tags.valueof(33422) != bytes([0, 1, 1, 2])):
+            raise ValueError(f"Unsupported {model} crop or RAW bit depth")
         orientation = int(tags[274].value)
         taken = tags[306].value if 306 in tags else None
     with rawpy.imread(str(source)) as raw:
@@ -30,17 +40,17 @@ def encode(source: Path, temp: Path):
         wb = raw.camera_whitebalance
         neutral = tuple(v for x in wb[:3] for v in (int(wb[1]), int(x)))
         if min(neutral) <= 0 or not any(matrix[::2]):
-            raise ValueError("Missing A6300 color data")
+            raise ValueError(f"Missing {model} color data")
         # DNG 1.2, single CFA image, XYZ to camera under D65. No demosaicing or tone curve.
         fields = [
             (271, "s", 0, "SONY", False),
-            (272, "s", 0, "ILCE-6300", False),
+            (272, "s", 0, model, False),
             (274, "H", 1, orientation, False),
             (33421, "H", 2, (2, 2), False),
             (33422, "B", 4, (0, 1, 1, 2), False),
             (50706, "B", 4, (1, 2, 0, 0), False),
             (50707, "B", 4, (1, 1, 0, 0), False),
-            (50708, "s", 0, "Sony ILCE-6300 Jitto", False),
+            (50708, "s", 0, f"Sony {model} Jitto", False),
             (50710, "B", 3, (0, 1, 2), False),
             (50711, "H", 1, 1, False),
             (50713, "H", 2, (2, 2), False),

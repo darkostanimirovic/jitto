@@ -2,7 +2,7 @@ package dev.jitto.camera;
 
 import java.io.*;
 
-/** Check the A6300's compressed full-sensor strip in the TIFF SubIFD. Never modify it. */
+/** Check the compressed full-sensor strip in the TIFF SubIFD. Never modify it. */
 final class Raw {
     private static int u16(byte[] b, int i) {
         return (b[i] & 255) | ((b[i + 1] & 255) << 8);

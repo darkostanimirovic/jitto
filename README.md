@@ -78,20 +78,20 @@ Open a frame from the Mac menu bar to adjust exposure, warmth, highlights, shado
 
 ## Camera compatibility
 
-I’ve tested Jitto on the **α6300**. The three JPEG candidates share its hardware platform, have an electronic finder and can shoot the 6000 × 4000 files Jitto needs. Their shutters, dials and displays still need testing.
+I’ve shot with Jitto on the **α6300**. I’ve also tested the RAW crop and DNG conversion on files from three other cameras. Their shutters, dials and displays still need testing.
 
 | Sony camera | Jitto Camera | What we know |
 | --- | --- | --- |
 | α6300 · ILCE-6300 | **Tested on firmware 1.00** | Shot RAW on 0.6.0. Installed 0.6.1 with a [fix for the second shot](docs/ENGINEERING.md#validation). The [full roll check](docs/INSTALL.md#one-roll-acceptance-test) is still open. |
-| α6500 · ILCE-6500 | Untested · JPEG candidate | Closest match to the α6300’s camera software and controls. |
-| α6000 · ILCE-6000 | Untested · JPEG candidate | Earlier camera software. Another app reports the same top dial mapping. |
-| α7 · ILCE-7 | Untested · JPEG candidate | Needs full-frame mode. The front dial may wind the roll. |
+| α6500 · ILCE-6500 | Body untested | 12-bit and 14-bit RAW files passed. Closest match to the α6300’s controls. |
+| α6000 · ILCE-6000 | Body untested | 12-bit RAW file passed. Another app reports the same top dial mapping. |
+| α7 · ILCE-7 | Body untested | 14-bit full-frame RAW file passed. The front dial may wind the roll. |
 | α7 II · ILCE-7M2 | Hold off installing | A different project [reported a boot failure](docs/INSTALL.md). The cause is unknown. |
 | α5000, α5100 | Incompatible | Jitto requires an electronic viewfinder to take a shot. |
 | α7R, α7R II, α7S, α7S II, NEX and PlayMemories compacts | Incompatible | Their image sizes don’t match the cropper. |
 | α6100, α6400, α6600, α6700, α7 III and later | Incompatible | These bodies lack [PlayMemories Camera Apps](https://www.sony.com/electronics/support/e-mount-body-ilce-6000-series/ilce-6000/articles/00289030). |
 
-**RAW and RAW + JPEG require the α6300**, even when you crop on import.
+[Try a RAW file on your computer](docs/IMPORT.md#crop-a-single-original) with the current source. The published Camera 0.6.1 and Lab 0.6.0 builds still require the α6300 for RAW. Use JPEG for first tests on another body.
 
 [How we checked the models](docs/ENGINEERING.md#camera-compatibility) · [Try a JPEG or report a camera test](CONTRIBUTING.md#test-a-camera)
 

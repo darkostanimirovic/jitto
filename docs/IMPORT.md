@@ -34,7 +34,7 @@ Click the photograph or sliders icon to open **Develop**. It uses the cropped DN
 - Press **Save JPEG** or **⌘S**. A full-size sRGB JPEG appears next to the crop, e.g. `R0000001/F07-Edit.jpg`. A new version becomes `F07-Edit-2.jpg`. Identical bytes reuse an existing version. The app leaves `F07.JPG`, RAW files and card files alone. **Show JPEG in Finder** reveals the result.
 - A highlight slider cannot recover missing sensor data. **Show original** is a temporary comparison. It leaves your saved settings alone.
 
-**No film** uses the +0.4 EV starting point that Apple’s RAW decoder gives the α6300 ARW. This applies only to Jitto α6300 DNGs with no exposure baseline and a decoder default of zero.
+**No film** uses the starting exposure measured on the original ARW with Apple’s RAW decoder. For Jitto DNGs this is +0.4 EV on the α6300 and +0.35 EV on the α6500, α6000 and original α7. Lab only supplies this [starting value](ENGINEERING.md#exposure-preview) if the file has no exposure baseline and the decoder returns zero.
 
 ### Reopen an edit
 
@@ -53,11 +53,11 @@ For [Adobe Camera Raw](https://helpx.adobe.com/camera-raw/desktop/get-started/ov
 
 ## Build the Mac app
 
-Use a Mac with Homebrew, full Xcode with Metal, a JDK (17 or newer) and Python 3.12. If `xcrun metal -v` reports a missing toolchain, run `xcodebuild -downloadComponent MetalToolchain`. The build signs the app locally. Keep the JDK and the Python environment installed.
+These steps build the current source, including the [additional RAW models](ENGINEERING.md#raw-file-tests). Use a Mac with Homebrew, full Xcode with Metal, a JDK (17 or newer) and Python 3.12. If `xcrun metal -v` reports a missing toolchain, run `xcodebuild -downloadComponent MetalToolchain`. The build signs the app locally. Keep the JDK and the Python environment installed.
 
 ```bash
 brew install jpeg-turbo
-git clone --branch v0.6.0 --depth 1 https://github.com/darkostanimirovic/jitto.git
+git clone --branch main --depth 1 https://github.com/darkostanimirovic/jitto.git
 cd jitto
 python3.12 -m venv "$HOME/.venvs/jitto"
 "$HOME/.venvs/jitto/bin/python" -m pip install rawpy==0.28.0 numpy==2.4.6 tifffile==2026.3.3
@@ -69,13 +69,13 @@ open "$HOME/Applications/Jitto Lab.app"
 
 ## Desktop setup
 
-Use the [0.6.0 source](https://github.com/darkostanimirovic/jitto/tree/v0.6.0) for the command-line importer on either system. The script builds the desktop cropper with the same Java and C source as the APK. No Android tools are required.
+The command-line importer uses the same Java and C cropper as Jitto Camera. No Android tools are required. Use the current `main` branch for the [additional Sony RAW models](ENGINEERING.md#raw-file-tests). The [0.6.0 release](https://github.com/darkostanimirovic/jitto/tree/v0.6.0) supports α6300 RAW only.
 
 On Ubuntu, install the tools and run from the checkout. Replace the volume name with the path shown in Files.
 
 ```bash
 sudo apt install git openjdk-17-jdk-headless build-essential libjpeg-turbo8-dev zlib1g-dev
-git clone --branch v0.6.0 --depth 1 https://github.com/darkostanimirovic/jitto.git
+git clone --branch main --depth 1 https://github.com/darkostanimirovic/jitto.git
 cd jitto
 scripts/import.sh "/media/$USER/NO NAME" "$HOME/Pictures/Jitto"
 ```
@@ -84,7 +84,7 @@ On a Mac with Xcode command line tools, JDK 17 or newer, Git and Homebrew, use t
 
 ```bash
 brew install jpeg-turbo
-git clone --branch v0.6.0 --depth 1 https://github.com/darkostanimirovic/jitto.git
+git clone --branch main --depth 1 https://github.com/darkostanimirovic/jitto.git
 cd jitto
 scripts/import.sh "/Volumes/NO NAME" "$HOME/Pictures/Jitto"
 ```
@@ -101,6 +101,8 @@ Each switch accepts 0 or 1. Use `JITTO_KEEP_ARW=1` for both crops with DNG enabl
 
 Open `Pictures/Jitto/R0000001`. The importer copies on-camera crops and creates the deferred ones. With the CLI defaults a matching pair produces `F01.ARW` and `F01.JPG`. Repeating an import skips identical results. A different file at the same name is an error. Use a fresh destination for another card with the same roll numbers. Use an internal filesystem that supports hard links. The importer never deletes files from the card.
 
+If a source is missing, the folder changed, or a receipt is damaged, the importer reports the affected frame. Restore the matching backup and retry.
+
 ## DNG for Mac and other editors
 
 Create the environment once. The standalone conversion is optional for cropped ARWs. The Mac app runs its own conversion. Use Python 3.12 with these tested versions. The additional uncompressed DNG occupies about 34 MB per frame on the computer.
@@ -116,10 +118,13 @@ Open the resulting `F01.DNG` in your editor. Each DNG contains the 4480 × 3840 
 
 ## Crop a single original
 
-To crop one full-size α6300 ARW or a 6000 × 4000 Sony JPEG from the command line, supply the file path and a separate folder. This bypasses card discovery and keeps the original filename. For other bodies, see the [desktop JPEG check](../CONTRIBUTING.md#check-a-jpeg-without-installing-jitto-camera).
+You can try a Sony file without installing Jitto on the camera. The current source accepts [tested compressed ARWs](ENGINEERING.md#raw-file-tests) from the α6300, α6500, α6000 and original α7, and [6000 × 4000 JPEGs](../CONTRIBUTING.md#check-a-jpeg-without-installing-jitto-camera). Use a full-size original. Choose a destination outside the source folder.
+
+Follow [desktop setup](#desktop-setup) through `cd jitto` and create the [Python environment](#dng-for-mac-and-other-editors). Substitute your source path below. This writes both a cropped ARW and a DNG. Set `JITTO_KEEP_ARW=0` for just the DNG.
 
 ```bash
-scripts/import.sh "/Volumes/NO NAME/DCIM/100MSDCF/DSC00001.ARW" "$HOME/Pictures/Jitto-manual"
+JITTO_DNG=1 JITTO_KEEP_ARW=1 JITTO_PYTHON="$HOME/.venvs/jitto/bin/python" \
+  scripts/import.sh "$HOME/Pictures/Sony/DSC00001.ARW" "$HOME/Pictures/Jitto-manual"
 ```
 
-If a source is missing, the folder changed, or a receipt is damaged, the importer reports the affected frame. Restore the matching backup and retry. Never format the card until all expected files open.
+This explicit file command bypasses card discovery. It leaves the original in place. Jitto Lab still requires a Jitto frame record for automatic imports. Never format a card until all expected files open.

@@ -1,5 +1,5 @@
 name: Camera test
-description: Share what worked on your Sony, where you stopped, or how a desktop JPEG check went.
+description: Share what worked on your Sony, where you stopped, or how a desktop file check went.
 title: "[Camera test] "
 labels: ["camera test"]
 body:
@@ -30,6 +30,7 @@ body:
       options:
         - Sony menus and image size only
         - Desktop JPEG check only
+        - Desktop RAW crop or DNG conversion
         - Installation or launch
         - Two frames on the camera
         - Full roll on the α6300

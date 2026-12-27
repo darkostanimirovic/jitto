@@ -3,14 +3,18 @@ import Foundation
 
 enum FilmChecks {
     static func run() throws {
-        let untagged = ["UniqueCameraModel": "Sony ILCE-6300 Jitto"] as NSDictionary
-        precondition(NeutralBaseline.missing(in: untagged, current: 0))
-        precondition(!NeutralBaseline.missing(in: untagged, current: 0.4))
-        precondition(!NeutralBaseline.missing(in: nil, current: 0))
-        precondition(!NeutralBaseline.missing(in: ["UniqueCameraModel": "Other"], current: 0))
-        let tagged: NSDictionary = ["UniqueCameraModel": "Sony ILCE-6300 Jitto", "BaselineExposure": 0]
-        precondition(!NeutralBaseline.missing(in: tagged, current: 0))
-        print("PASS neutral RAW baseline only for untagged Jitto α6300 DNGs")
+        for model in ["ILCE-6300", "ILCE-6500", "ILCE-6000", "ILCE-7"] {
+            let name = "Sony \(model) Jitto"
+            let expected: Float = model == "ILCE-6300" ? 0.4 : 0.35
+            let untagged: NSDictionary = ["UniqueCameraModel": name]
+            let tagged: NSDictionary = ["UniqueCameraModel": name, "BaselineExposure": 0]
+            precondition(NeutralBaseline.correction(in: untagged, current: 0) == expected)
+            precondition(NeutralBaseline.correction(in: untagged, current: 0.1) == nil)
+            precondition(NeutralBaseline.correction(in: tagged, current: 0) == nil)
+        }
+        precondition(NeutralBaseline.correction(in: nil, current: 0) == nil)
+        precondition(NeutralBaseline.correction(in: ["UniqueCameraModel": "Sony ILCE-7M2 Jitto"], current: 0) == nil)
+        print("PASS neutral RAW baselines only for measured, untagged Jitto DNGs")
         // Independent linear RGB answers from the spectral model for gray and warm / blue patches.
         let references: [(Stock, [Float])] = [
             (.portra, [0.2176,0.2177,0.2176, 0.5830,0.2835,0.1533, 0.1096,0.2286,0.6358]),

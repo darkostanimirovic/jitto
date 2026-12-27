@@ -6,7 +6,7 @@ import java.nio.ByteOrder;
 import java.util.Arrays;
 import java.util.zip.CRC32;
 
-/** Only the A6300's single compressed ARW2 strip. Each 32-column pair of blocks is independent. */
+/** A single compressed Sony ARW2 strip. Each 32-column pair of blocks is independent. */
 final class ArwCrop {
     // The viewfinder turns with the body. Keep the crop in native sensor coordinates.
     static final int X = 768, Y = 92, WIDTH = 4480, HEIGHT = 3840;
@@ -14,7 +14,7 @@ final class ArwCrop {
     private final ByteBuffer data;
 
     private static void require(boolean ok) throws IOException {
-        if (!ok) throw new IOException("Unsupported A6300 ARW");
+        if (!ok) throw new IOException("Unsupported Sony ARW layout");
     }
 
     private int u16(int pos) throws IOException {
@@ -41,7 +41,23 @@ final class ArwCrop {
             require(u16(p + 2) == type && (count < 0 || data.getInt(p + 4) == count));
             return p + 8;
         }
-        throw new IOException("Missing A6300 ARW tag");
+        throw new IOException("Missing Sony ARW tag " + id);
+    }
+
+    private String text(int dir, int id) throws IOException {
+        int field = tag(dir, id, 2, -1);
+        int count = data.getInt(field - 4);
+        // The supported Sony make and model strings all live outside the four-byte field.
+        require(count > 4 && count <= 32);
+        int start = offset(field, count);
+        require(data.get(start + count - 1) == 0);
+        return new String(data.array(), start, count - 1, "US-ASCII");
+    }
+
+    // Only combinations verified against originals in tests/sony_raw.py.
+    private static boolean supported(String model, int bits) {
+        if ("ILCE-6300".equals(model) || "ILCE-6500".equals(model)) return bits == 12 || bits == 14;
+        return ("ILCE-6000".equals(model) && bits == 12) || ("ILCE-7".equals(model) && bits == 14);
     }
 
     private void preview(int dir, boolean thumb) throws IOException {
@@ -59,12 +75,13 @@ final class ArwCrop {
         data = ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN);
         int main = offset(4, 2);
         int sensor = offset(tag(main, 330, 4, 1), 2);
-        int model = offset(tag(main, 272, 2, -1), 10);
-        require("ILCE-6300".equals(new String(header, model, 9, "US-ASCII")) && header[model + 9] == 0);
         int bits = u16(tag(sensor, 258, 3, 1));
-        require((bits == 12 || bits == 14) && u16(tag(sensor, 259, 3, 1)) == 32767
+        if (!"SONY".equals(text(main, 271)) || !supported(text(main, 272), bits))
+            throw new IOException("Unsupported Sony camera or RAW bit depth");
+        require(u16(tag(sensor, 259, 3, 1)) == 32767 && u16(tag(sensor, 277, 3, 1)) == 1
                 && u16(tag(sensor, 262, 3, 1)) == 32803 && data.getInt(tag(sensor, 279, 4, 1)) == STRIDE * ROWS
                 && u16(tag(sensor, 256, 3, 1)) == STRIDE && u16(tag(sensor, 257, 3, 1)) == ROWS
+                && data.getInt(tag(sensor, 33421, 3, 2)) == 0x00020002
                 && u16(tag(sensor, 278, 3, 1)) == ROWS && data.getInt(tag(sensor, 33422, 1, 4)) == 0x02010100);
         data.putShort(tag(sensor, 256, 3, 1), (short)WIDTH);
         data.putShort(tag(sensor, 257, 3, 1), (short)HEIGHT);
