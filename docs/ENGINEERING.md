@@ -23,7 +23,7 @@ OK, MENU, a lost surface, an app pause or an error cancel the pending countdown.
 
 ## Focus and setup
 
-The [Scalar preview API](https://github.com/ma1co/OpenMemories-Framework/blob/f8df3504d8684433a331ee869e64f67cc8be9730/stubs/src/main/jasmin/com/sony/scalar/hardware/CameraEx.j) distinguishes preview magnification from digital zoom. In 0.5.1, OK requests the lowest supported enlargement above 1× at (0, 0). [CameraEx](https://github.com/ma1co/OpenMemories-Framework/blob/f8df3504d8684433a331ee869e64f67cc8be9730/stubs/src/main/jasmin/com/sony/scalar/hardware/CameraEx.j#L210) exposes a ratio lookup for each fixed level ID. When no ratio is available, Jitto tries the largest unrated positive ID. [BetterManual](https://github.com/obs1dium/BetterManual/blob/b6ab3c2feaf79c7360e9fdbc2aa6336a55a05a1d/app/src/main/java/com/obsidium/bettermanual/ManualActivity.java#L1022-L1049) interprets the callback ratio in hundredths and the next integer as the requested level. Verify those conventions on the α6300.
+The [Scalar preview API](https://github.com/ma1co/OpenMemories-Framework/blob/f8df3504d8684433a331ee869e64f67cc8be9730/stubs/src/main/jasmin/com/sony/scalar/hardware/CameraEx.j) distinguishes preview magnification from digital zoom. OK requests the lowest supported enlargement above 1× at (0, 0). [CameraEx](https://github.com/ma1co/OpenMemories-Framework/blob/f8df3504d8684433a331ee869e64f67cc8be9730/stubs/src/main/jasmin/com/sony/scalar/hardware/CameraEx.j#L210) exposes a ratio lookup for each fixed level ID. When no ratio is available, Jitto tries the largest unrated positive ID. [BetterManual](https://github.com/obs1dium/BetterManual/blob/b6ab3c2feaf79c7360e9fdbc2aa6336a55a05a1d/app/src/main/java/com/obsidium/bettermanual/ManualActivity.java#L1022-L1049) interprets the callback ratio in hundredths and the next integer as the requested level. Verify those conventions on the α6300.
 
 The amber loupe requires an active callback for the requested level with a ratio above 100. The display poll cancels an unconfirmed request after one second and shows a crossed loupe. OK, a half-press or a display switch cancels a pending or active request. A full press during either state exits magnification and consumes that press. Check actual operation with a manual-focus lens against [Sony's native magnifier](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000808567.html). No lens zoom or save parameter is used for this.
 
@@ -39,9 +39,9 @@ The sensor, finder and mask turn together. Sony supplies the exposure orientatio
 
 ## What counts as one exposure
 
-1. A single card worker takes a directory inventory on launch and refreshes it after each committed save. A reservation records the count and a 64-bit fingerprint of DCF source paths (ARW for RAW only, JPEG otherwise), the selected format, capture date, RAW expectation and a unique ticket. The app writes and reads back this record before issuing a shutter request.
+1. A single card worker takes a directory inventory on launch and refreshes it after each committed save. A reservation records the count and a 64-bit fingerprint of DCF source paths (ARW for RAW only, JPEG otherwise), the crop location, capture date, RAW expectation and a unique ticket. The app writes and reads back this record before issuing a shutter request.
 2. A [Sony store callback](https://github.com/ma1co/OpenMemories-Framework/blob/f8df3504d8684433a331ee869e64f67cc8be9730/stubs/src/main/jasmin/com/sony/scalar/hardware/CameraEx%24StoreImageCompleteListener.j) wakes the worker. Its integer is never treated as a success code. Polling also covers missed notifications. Only one new DCF source of the requested type can match. A stale ticket, duplicated event, missing source or ambiguous directory cannot increment a count. The RAW check reads TIFF strip bounds for the A6300 compressed 6048 × 4024 sensor payload. This structural check cannot prove pixel integrity.
-3. The native codec decodes single-scan, 8-bit YCbCr JPEGs in rows. It avoids decoding exterior columns and rejects decoder warnings and short input. The output is a quality-96 4:2:2 JPEG with orientation. Use sRGB since the profile is omitted. Both paths calculate CRC32 while writing, journal the temporary length and checksum, read the files back and verify the renames before committing. An unrecognized existing target stops the operation. Legacy ratios are retained for interrupted captures. Version-one import records preserve the previous fixed portrait mask. All new captures use a 7:6 mask in sensor coordinates.
+3. The native codec decodes single-scan, 8-bit YCbCr JPEGs in rows. It avoids decoding exterior columns and rejects decoder warnings and short input. The output is a quality-96 4:2:2 JPEG with orientation. Use sRGB since the profile is omitted. Both paths calculate CRC32 while writing, journal the temporary length and checksum, read the files back and verify the renames before committing. An unrecognized existing target stops the operation. Every capture uses a 7:6 mask in sensor coordinates.
 4. Two alternating checksummed records keep one prior revision during writes. Unsupported sync operations on [Sony's card layer](https://github.com/EnglandLobster/sony-lut-camera/blob/4346d5fa6416924fbe009f266eafdccd90e83d01/android/storage/RunFiles.java) use close and read-back. Media, close and verification errors stop progress. A hot battery pull during a write can still destroy cached data. On reopen, an interrupted ticket is reconciled against the card. A prepared crop can be counted once after a crash between rename and commit.
 5. Turning during a save can accumulate up to 12 clicks on frames one through nine. The verified commit precedes the separate advance record. An interruption can require winding again. Frame ten sets a 120-second deadline **from the verified save**. Early turns do nothing. The timer alone never unlocks the shutter. The camera calendar supplies the launch time and the monotonic Android clock measures elapsed time. A restored deadline adds one second for the whole-second camera clock. An unexpected large backwards jump blocks the roll. A forward clock change across launches can shorten a wait. The camera clock and card are trusted.
 
@@ -62,79 +62,56 @@ scripts/build.sh
 scripts/test.sh
 ```
 
-Use a path without spaces. The build creates a per-user private key under `~/.local/share/roll67/` and writes `build/Jitto-Camera-0.5.3.apk` and `build/SHA256SUMS`. Back up the key privately. A self-built APK needs the same signer for in-place updates. Never commit credentials.
+Use a path without spaces. The build creates a per-user private key under `~/.local/share/jitto/` and writes `build/Jitto-Camera-0.6.0.apk` and `build/SHA256SUMS`. Back up the key privately. A self-built APK needs the same signer for in-place updates. Never commit credentials.
 
-## Jitto Camera 0.5.3 test build
+## App and file identities
+
+Jitto Camera (`dev.jitto.camera`) owns `JITTO` on the SD card. Its journal starts with `JIT` and version byte 1. Each completed frame has a record starting with `JTO` and version byte 1. The extension tells Lab whether to crop the Sony original (`.JTO`) or copy a camera crop (`.SRC`). The importer rejects unknown record versions and ignores loose images during card scans.
+
+Jitto Lab (`dev.jitto.lab`) defaults to `~/Pictures/Jitto`. The editor writes `.jitto.json` recipes beside the crop. Neither app searches for other libraries or imports preferences.
+
+## Exposure preview
 
 Jitto requests Setting Effect ON on a recognized ILCE-6300 with [Scalar platform 2.15](https://github.com/ma1co/OpenMemories-Framework/blob/f8df3504d8684433a331ee869e64f67cc8be9730/docs/Cameras.md). The [PlayMemories Digital Filter controller](https://github.com/up209d/open-memories-app-ai/blob/f2c77da5ab181f8159c2c7c1e2c68c4023297c20/reference-apps/digital-filter/app/src/main/java/com/sony/imaging/app/base/shooting/camera/ViewTekiController.java#L49-L103) maps ON to a false OVF preview flag on API 2 and later. A [second implementation](https://github.com/Oein/sony-remote-reboot/blob/9ebef8265549ac24394d528ce221c82088a4c585/camera/app/src/main/java/dev/oein/ilceremote/CameraSettings.java#L164-L172) uses the same mapping. Jitto checks support and reads the flag before writing. It skips unsupported bodies and cameras already at ON. A write that throws or cannot be verified triggers a rollback. Pause restores any outstanding change and retries a failed restore once before releasing the camera. A crash, sudden loss of power or driver refusal can prevent restoration.
 
 The [display interface](https://github.com/ma1co/OpenMemories-Framework/blob/f8df3504d8684433a331ee869e64f67cc8be9730/stubs/src/main/jasmin/com/sony/scalar/hardware/avio/DisplayManager.j#L117-L227) exposes battery saving and screen gain policy. Neither provides a verified read and write path for Sony’s Auto or Manual finder brightness and its numeric level. Jitto leaves those settings and capture exposure unchanged.
 
-The signed 0.5.2 → 0.5.3 upgrade passed on ARMv7 Android 2.3.7. Ubuntu and Dalvik passed 297 checks and five JPEG comparisons each. Panel instrumentation passed. The session tests use a fake driver to exercise both initial settings, missing methods, write refusal, a failure after application, failed readback and a second restore attempt. Only an [on-camera comparison](INSTALL.md#live-view-check-for-053) can verify Sony’s preview response and menu state.
+Jitto Lab sets Core Image’s baseline exposure to +0.4 EV for neutral renders of untagged Jitto α6300 DNGs only when Core Image reports zero. This matches the starting value Core Image supplied for α6300 ARWs during testing. The preview and full-size save use the same decoder path. Neither changes the mosaic, the DNG tags or camera settings. Film profiles retain their existing linear input.
 
-## Jitto Camera 0.5.2 test build
+## Validation
 
-The signed APK upgraded 0.5.1 on the ARMv7 Android 2.3.7 emulator. Ubuntu and Dalvik each passed 282 checks and five JPEG comparisons. Android instrumentation exercised all twelve dial angles, the stationary counter, the first-wind arrow, save states, the 8 × 6 grid and the histogram. An isolated column test checks that light reaches the gap between wells without changing adjacent counts or covering the photograph.
+Jitto Camera 0.6.0 installed on an ILCE-6300 running firmware 1.00 via MTP on macOS. The installer and a separate app list query confirmed the package and version. Physical shutter, display, lens and dial behavior still need the [one-roll test](INSTALL.md#one-roll-acceptance-test).
 
-An ILCE-6300 on firmware 1.00 accepted the update from macOS over MTP. Both the installer and a second application list query reported `dev.roll67` version `0.5.2`. This verifies installation. [Check the physical dial, live finder and exposure response on camera](INSTALL.md#finder-checks-for-the-052-test-build).
-
-Jitto Lab sets Core Image’s baseline exposure to +0.4 EV for neutral renders of untagged Jitto α6300 DNGs only when Core Image reports zero. This matches the starting value Core Image supplied for α6300 ARWs during testing. The preview and full-size save use the same decoder path. Neither changes the mosaic, the DNG tags or camera settings. Film profiles retain their existing linear input. [Reopening earlier edits](IMPORT.md#develop-and-save) can produce a brighter neutral render.
-
-## Jitto Camera 0.5.1 test build
-
-The signed APK upgraded both [Jitto Camera 0.4.2](https://github.com/darkostanimirovic/jitto/releases/tag/v0.4.2) (listed as Roll67 on the camera) and Jitto Camera 0.5.0 on ARMv7 Android 2.3.7. The emulator and Ubuntu passed 276 checks and five JPEG comparisons. Panel instrumentation verifies the default clear aperture, optional grid, hidden guides under magnification, distinct positions for all 12 spool clicks, engraved wordmark, timer and lamp states. The rooftop image is a public test scene. The grid in earlier calibration screenshots came from the fixture. The new fixture is flat.
-
-A physical ILCE-6300 on firmware 1.00 accepted the signed APK over USB from macOS. The installation result and a separate application list query both reported `dev.roll67` version `0.5.1`. These checks establish installation only. Confirm the visible name and plate, magnification, response to exposure changes, the eye sensor and the physical dial using the [on-camera checks](INSTALL.md#finder-checks-for-the-052-test-build). The card format and native encoders are unchanged.
-
-## Jitto 0.5.0 upgrade
-
-The camera still uses `dev.roll67` and the original signing certificate. The Mac bundle still uses `dev.roll67.importer`. Keeping these identifiers lets both operating systems recognize an update. The card folder, journal, receipt identifiers, DNG tags, verification records and sidecar names retain their original formats. This lets earlier imports pass the same checks without creating new files.
-
-The signed camera upgrade from 0.4.2 to 0.5.0 passed on an ARMv7 Android 2.3.7 emulator. Ubuntu and the emulator passed 255 checks, five JPEG comparisons and both RAW fixtures. The panel checks passed on the emulator. The Mac app passed the rendering and saved edit checks. Its installed importer saved a DNG, full original and receipt from a disposable card, then recognized all three on repeat import.
-
-The 0.5.0 launcher name, icon and controls still need the [physical camera check](INSTALL.md#one-roll-acceptance-test). The README finder image shows the actual Android overlay on the embedded JPEG of sample 979 with test exposure readings. It illustrates framing and cannot establish physical finder calibration.
-
-## Validation for 0.4.2
-
-- **Ubuntu and ARM Android 2.3.7** each passed 255 checks under a 24 MB Java heap. These cover the ten-frame cycle, 119.999 and 120 seconds, the lock through click 11 and advance on click 12, winding during saves, midnight, duplicate and stale events, missing or truncated originals, an incomplete RAW strip fixture, failed journal writes, conflicts, ambiguous captures, restarts and recovery after publication.
-- **JPEG checks** used a generated 6000 × 4000 calibration image. Java ImageIO independently decoded the 4480 × 3840 result. Mean absolute green-channel error against the expected rectangle was 0.91 on an 8-bit scale. Legacy recovery sizes also passed.
-- **RAW checks on 0.4.0** used two CC0 A6300 files from [raw.pixls.us](https://raw.pixls.us/), sample [783, 12-bit](https://raw.pixls.us/getfile.php/783/nice/Sony%20-%20ILCE-6300%20-%2012bit%2012bit%20compressed%20%283%3A2%29.ARW) and [979, 14-bit](https://raw.pixls.us/getfile.php/979/nice/Sony%20-%20ILCE-6300%20-%2014bit%2014bit%20compressed%20%283%3A2%29.ARW). The host and emulator outputs matched byte for byte. Every cropped row matched its source byte range. LibRaw through rawpy 0.28.0 decoded both files at 4480 × 3840 with matching sensor samples, black and white levels, and camera white balance. Both embedded JPEGs decoded. On the final emulator run, RAW crop and verification took 549 and 534 ms. These timings exclude Sony capture and real SD media.
-- **Distribution** verified the v1 signature, zip alignment, launch activity, DEX version and ARM ABI. The API 10 emulator exercised the installed classes and shared library. The 0.4.2 APK reuses the verified 0.4.1 native crop library byte for byte. Instrumentation checked the timer indicator on both displays, clear center, aperture width, warning lamp, loupe and ten lamps. It checked pointer position at clicks 0, 6 and 11, then verified that the arrows and pointer clear at click 12 while the processing lamp stays lit during a save. An A6300 on firmware 1.00 reported 0.4.2 twice after an in-place update from 0.4.1. The installer confirmed the version. Check the shorter wind and the timer on the camera. During 0.3.1 testing a physical Mass Storage connection triggered the menu-bar importer on macOS. It processed earlier portrait-only receipts alongside two new A6300 RAW captures. ImageIO reported EXIF orientation 1 for the level shot and 6 for the upright shot, corresponding to 4480 × 3840 and 3840 × 4480 after display rotation. Every cropped ARW and DNG sensor sample matched its original. A separate read-only test volume confirmed automatic import, an unrelated JPEG skipped, and no duplicate writes on reconnection. The light scale, exposure keys, launcher thumbnail, battery cost and accuracy of the finder edges still need a physical check.
+- **Ubuntu and ARM Android 2.3.7** each passed 289 checks under a 24 MB Java heap. These cover the ten-frame cycle, 119.999 and 120 seconds, the lock through click 11 and advance on click 12, winding during saves, midnight, duplicate and stale events, missing or truncated originals, an incomplete RAW strip fixture, failed journal writes, conflicts, ambiguous captures, restarts and recovery after publication.
+- **JPEG checks** used a generated 6000 × 4000 calibration image. Java ImageIO independently decoded the 4480 × 3840 result. Mean absolute green-channel error against the expected rectangle was 0.91 on an 8-bit scale.
+- **RAW checks** used two CC0 A6300 files from [raw.pixls.us](https://raw.pixls.us/), sample [783, 12-bit](https://raw.pixls.us/getfile.php/783/nice/Sony%20-%20ILCE-6300%20-%2012bit%2012bit%20compressed%20%283%3A2%29.ARW) and [979, 14-bit](https://raw.pixls.us/getfile.php/979/nice/Sony%20-%20ILCE-6300%20-%2014bit%2014bit%20compressed%20%283%3A2%29.ARW). The host and emulator outputs matched byte for byte. Every cropped row matched its source byte range. LibRaw through rawpy 0.28.0 decoded both files at 4480 × 3840 with matching sensor samples, black and white levels. Import tests verified both orientations, repeat imports, conflicting outputs, unlinked images and unknown records.
+- **APK checks** verified the v1 signature, zip alignment, launcher, DEX version and ARM ABI. The API 10 emulator loaded the app and its native library. Instrumentation verified the back panel, finder, timer, loupe states, histogram and grid. The Sony driver tests use a simulated camera.
+- **Screenshots** show the Android overlay on the embedded JPEG of sample 979 with test exposure readings. They illustrate framing. Only a physical test can establish finder calibration.
 
 ### Mac app
 
-A locally signed 0.4.0 build processed a read-only test volume mounted twice with a deferred RAW and JPEG pair. It saved five files the first time and recognized all five on reconnect. The default copies both linked originals and the receipt, then keeps the cropped JPEG and DNG. On that test the saved data fell from 91 MiB to 74 MiB. The 18,155,520-byte difference equals the redundant cropped ARW. Existing photos are never pruned.
+A clean build of Jitto Lab 0.6.0 imported a test RAW and JPEG pair. It saved both originals, the frame record, the cropped JPEG and the cropped DNG. A second import recognized the same five files. The DNG matched the original sensor values in the crop. All three card files retained their checksums.
 
 The SwiftUI tests use offscreen windows with disposable libraries. Checks included settings, the carousel, image cache cleanup and the [film pipeline](FILM.md). Additional A6300 fixtures gave 4480 × 3840 JPEGs from ARW, DNG and JPEG inputs and 3840 × 4480 from a DNG with orientation 6. Repeating an edit reused the file. A second look generated a new suffix.
 
-The preview queue works on one image at a time. The carousel caches up to five previews at 640 pixels on the long edge and drops the cache on close. Develop uses one smaller working image, about 1440 pixels, and returns to the full file for saves. Core Image's 128 MB render target on macOS 14 and later is a tuning parameter. It does not cap the process or GPU. A stress run with four sources, nine full-resolution renders, the UI and six presets peaked around 672 MiB resident on the test Mac.
+The preview queue works on one image at a time. The carousel caches up to five previews at 640 pixels on the long edge and drops the cache on close. Develop uses one smaller working image, about 1440 pixels, and returns to the full file for saves. Core Image's 128 MB render target on macOS 14 and later is a tuning parameter. It does not cap the process or GPU.
 
-### Mac 0.4.1 sidecars
+### Edits
 
 The editor queues adjustment writes separately from preview work, 450 ms after the last change. A frame switch, close or quit flushes pending changes. Opening a frame and comparing with the original do not create sidecars. The native recipe and Camera Raw metadata for RAW files share a stem with the crop. The importer does not track them as image outputs. Edits never change the original or invalidate its checksums.
 
 Only regular files up to 16 KiB are read as settings. The app checks the recipe version, ranges and last loaded bytes before replacing a file. A preexisting third-party XMP stays in place. The byte comparison detects a stale edit but cannot lock out concurrent writers in other apps. Keep a single editor active for a frame.
 
-The Mac tests exercise exact reopen, immediate reset and close, paired RAW settings, failed writes, conflicting metadata and symbolic links. A real A6300 sample and an orientation-tagged test copy retained their original checksums. ExifTool 13.50 validated the generated XMP and read back exposure +0.35, highlights −23, shadows +16 and clarity +22. Rendering in Adobe Camera Raw remains unverified.
+The Mac tests cover exact reopen, reset, paired RAW settings, failed writes, conflicting metadata and symbolic links. Rendering in Adobe Camera Raw remains unverified.
 
 ### Resource measurements
 
-These are measurements of the same fixtures before and after the 0.4.0 changes. Results will vary with the machine, card and cache.
-
-| Test | 0.3.1 | 0.4.0 |
-| --- | ---: | ---: |
-| Ubuntu initial DCIM scan, allocated bytes | 4,925,128 | 1,098,968 |
-| Ubuntu initial DCIM scan, elapsed | 4.35 ms | 3.14 ms |
-| Ubuntu scan after a new capture, allocated bytes | 4,922,200 | 1,095,928 |
-| Ubuntu single DNG conversion, peak resident memory | 127,712 KiB | 78,592 KiB |
-| Ubuntu single DNG conversion, elapsed | 0.16 s | 0.18 s |
-
-The scan compares three runs of 31 measurements on a 24 MB Java heap with 8,000 empty RAW and JPEG pairs. The DNG test uses the median of three runs. The new converter reopens the file and checks the original sample digest without retaining the previous mosaic. It reduced peak memory while taking slightly longer in this test. No camera energy measurement follows from these results.
+On Ubuntu, 31 runs with 8,000 empty RAW and JPEG pairs and a 24 MB heap gave a median of 3.04 ms and 1,098,856 allocated bytes for the initial card scan. Finding one new entry took 3.08 ms and 1,095,992 bytes. These numbers describe the test filesystem. The camera has a different processor and card interface.
 
 ```bash
 scripts/test.sh
 javac -cp build/test -d build/test tests/MeasureCard.java
-java -Xmx24m -Djava.library.path=build/host -cp build/test dev.roll67.MeasureCard
+java -Xmx24m -Djava.library.path=build/host -cp build/test dev.jitto.camera.MeasureCard
 ```
 
 ## Light and exposure
@@ -149,8 +126,8 @@ A single run of the installed ARM package on an Android 2.3.7 emulator used the 
 
 | Mode | Camera cropping | Deferred | Additional file bytes on card |
 | --- | ---: | ---: | ---: |
-| RAW | 507 ms | 5 ms | 18,155,520 + 44 vs 44 |
-| RAW & JPEG | 2,632 ms | 6 ms | 28,918,864 + 56 vs 56 |
+| RAW | 406 ms | 6 ms | 18,155,520 + 44 vs 44 |
+| RAW & JPEG | 2,711 ms | 5 ms | 28,918,864 + 56 vs 56 |
 
 These numbers exclude journal records and filesystem allocation. They quantify work avoided. The emulator cannot measure camera battery drain. To measure on the body, alternate equal-length rolls in both modes with the same card, scene, focus, lens, brightness, EVF time and shot cadence. Use a charged battery off USB. Record start and end charge and elapsed time. Repeat with the order reversed. A one-percent display step can hide a small effect.
 
@@ -166,10 +143,10 @@ scripts/panel-test.sh emulator-5604
 For the optional ARW tests, save the linked originals as `783.ARW` and `979.ARW` in a separate folder. The script checks their checksums and operates on disposable copies. Omit the emulator argument for a host-only run.
 
 ```bash
-scripts/raw-test.sh "$HOME/roll67-fixtures" emulator-5604
+scripts/raw-test.sh "$HOME/jitto-fixtures" emulator-5604
 ```
 
-With the [desktop dependencies](IMPORT.md) and the DNG packages available to Python, run `scripts/import-test.sh "$HOME/roll67-fixtures"` for import, repeated import, conflict and sensor checks.
+With the [desktop dependencies](IMPORT.md) and the DNG packages available to Python, run `scripts/import-test.sh "$HOME/jitto-fixtures"` for import, repeated import, conflict and sensor checks.
 
 The remaining release gate is the [physical one-roll test](INSTALL.md#one-roll-acceptance-test).
 

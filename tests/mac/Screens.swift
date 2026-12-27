@@ -10,22 +10,19 @@ enum Screens {
         let target = URL(fileURLWithPath: CommandLine.arguments[2])
         precondition(LabMark.image.isTemplate && LabMark.image.isValid)
         precondition(LabMark.image.representations.contains { $0.pixelsWide == 32 })
-        let pictures = target.appendingPathComponent("Pictures")
-        let legacy = pictures.appendingPathComponent("Roll67")
-        precondition(Library.defaultFolder(in: pictures).lastPathComponent == "Jitto")
-        try FileManager.default.createDirectory(at: legacy, withIntermediateDirectories: true)
-        precondition(Library.defaultFolder(in: pictures).path == legacy.path)
-        let suite = "dev.roll67.tests." + UUID().uuidString
+        let suite = "dev.jitto.lab.tests." + UUID().uuidString
         let preferences = UserDefaults(suiteName: suite)!
         defer { preferences.removePersistentDomain(forName: suite) }
         let displayFolder = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Pictures/Jitto")
-        preferences.set(displayFolder.path, forKey: "library")
+        precondition(Library(preferences).destination.path == displayFolder.path)
+        preferences.set(source.path, forKey: "library")
+        precondition(Library(preferences).destination.path == source.path)
+        preferences.removeObject(forKey: "library")
         let library = Library(preferences)
-        precondition(library.destination.path == displayFolder.path)
         precondition(library.raw == .dng && library.originals && library.auto)
         library.raw = .arw
         library.originals = false
-        precondition(library.environment == ["ROLL67_ARCHIVE":"0", "ROLL67_KEEP_ARW":"1", "ROLL67_DNG":"0"])
+        precondition(library.environment == ["JITTO_ARCHIVE":"0", "JITTO_KEEP_ARW":"1", "JITTO_DNG":"0"])
         library.raw = .both
         precondition(Library(preferences).raw == .both && !Library(preferences).originals)
         library.raw = .dng
@@ -45,7 +42,7 @@ enum Screens {
         try render(FilmBack(library: library, settings: true), to: target.appendingPathComponent("settings.png"))
         let values = Adjustments(stock: .portra, structure: 22, exposure: 0.35, warmth: 12, highlights: 23, shadows: 16)
         try SidecarChecks.run(in: target, values: values)
-        if let fixtures = ProcessInfo.processInfo.environment["ROLL67_PROOFS"] {
+        if let fixtures = ProcessInfo.processInfo.environment["JITTO_PROOFS"] {
             try SavedJPEGs.check(fixtures, output: target, recipe: values)
         }
         let develop = DevelopSession(list.last!)

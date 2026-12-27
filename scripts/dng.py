@@ -22,7 +22,7 @@ def encode(source: Path, temp: Path):
         taken = tags[306].value if 306 in tags else None
     with rawpy.imread(str(source)) as raw:
         pixels = raw.raw_image
-        if pixels.shape not in ((3920, 3360), (3840, 4480)) or not np.array_equal(raw.raw_pattern, [[0, 1], [3, 2]]):
+        if pixels.shape != (3840, 4480) or not np.array_equal(raw.raw_pattern, [[0, 1], [3, 2]]):
             raise ValueError("Expected a cropped Jitto Camera RGGB mosaic")
         black = tuple(raw.black_level_per_channel[i] for i in (0, 1, 3, 2))
         white = raw.white_level
@@ -40,7 +40,7 @@ def encode(source: Path, temp: Path):
             (33422, "B", 4, (0, 1, 1, 2), False),
             (50706, "B", 4, (1, 2, 0, 0), False),
             (50707, "B", 4, (1, 1, 0, 0), False),
-            (50708, "s", 0, "Sony ILCE-6300 Roll67", False),
+            (50708, "s", 0, "Sony ILCE-6300 Jitto", False),
             (50710, "B", 3, (0, 1, 2), False),
             (50711, "H", 1, 1, False),
             (50713, "H", 2, (2, 2), False),
@@ -53,7 +53,7 @@ def encode(source: Path, temp: Path):
             (50778, "H", 1, 21, False),
         ]
         tifffile.imwrite(temp, pixels, subfiletype=0, photometric=32803, metadata=None, datetime=taken,
-                         software="Roll67", extratags=fields, byteorder="<")
+                         software="Jitto", extratags=fields, byteorder="<")
         # Do not retain a second 34 MB mosaic or allocate a boolean array for comparison.
         expected = hashlib.sha256(pixels).digest()
         del pixels

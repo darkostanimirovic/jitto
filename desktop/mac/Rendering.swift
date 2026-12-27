@@ -149,7 +149,7 @@ final class Renderer {
     func save(_ recipe: Adjustments) throws -> URL {
         let manager = FileManager.default
         let folder = base.deletingLastPathComponent()
-        let file = folder.appendingPathComponent(".roll67-\(UUID()).jpg")
+        let file = folder.appendingPathComponent(".jitto-\(UUID()).jpg")
         defer { try? manager.removeItem(at: file); context.clearCaches() }
         let source = try decode(small: false, film: recipe.stock != .neutral)
         let image = try studio.apply(recipe, to: source, seed: seed)

@@ -15,7 +15,7 @@ enum SidecarChecks {
         try storage.store(values)
         let xmp = storage.xmp!
         precondition(xmp.lastPathComponent == "F07.xmp")
-        precondition(storage.url.lastPathComponent == "F07.roll67.json")
+        precondition(storage.url.lastPathComponent == "F07.jitto.json")
         let document = try XMLDocument(contentsOf: xmp)
         let attributes = try document.nodes(forXPath: "//*[local-name()='Description']").first as! XMLElement
         precondition(attributes.attribute(forName: "crs:Exposure2012")?.stringValue == "0.35")

@@ -38,29 +38,23 @@ final class Library: NSObject, ObservableObject {
         didSet { settings.set(raw.rawValue, forKey: "croppedRAW") }
     }
     var busy: Bool { active != nil }
-    var log: URL { files.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Roll67-import.log") }
+    var log: URL { files.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/Jitto-import.log") }
     var destinationLabel: String { (destination.path as NSString).abbreviatingWithTildeInPath }
     var environment: [String: String] {
-        ["ROLL67_ARCHIVE": originals ? "1" : "0",
-         "ROLL67_KEEP_ARW": raw == .dng ? "0" : "1",
-         "ROLL67_DNG": raw == .arw ? "0" : "1"]
+        ["JITTO_ARCHIVE": originals ? "1" : "0",
+         "JITTO_KEEP_ARW": raw == .dng ? "0" : "1",
+         "JITTO_DNG": raw == .arw ? "0" : "1"]
     }
 
     init(_ preferences: UserDefaults = .standard) {
         settings = preferences
         let path = preferences.string(forKey: "library")
         let pictures = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Pictures")
-        destination = path.map { URL(fileURLWithPath: $0) } ?? Self.defaultFolder(in: pictures)
+        destination = path.map { URL(fileURLWithPath: $0) } ?? pictures.appendingPathComponent("Jitto")
         auto = preferences.object(forKey: "automatic") as? Bool ?? true
         originals = preferences.object(forKey: "archive") as? Bool ?? true
         raw = RawChoice(rawValue: preferences.string(forKey: "croppedRAW") ?? "") ?? .dng
         super.init()
-    }
-
-    static func defaultFolder(in pictures: URL) -> URL {
-        // An upgrade may have a library but no saved preference for its location.
-        let legacy = pictures.appendingPathComponent("Roll67")
-        return FileManager.default.fileExists(atPath: legacy.path) ? legacy : pictures.appendingPathComponent("Jitto")
     }
 
     func start() {
@@ -103,13 +97,13 @@ final class Library: NSObject, ObservableObject {
 
     func chooseSource() {
         guard !busy else { return }
-        if let url = choose("Choose the folder containing ROLL67 and DCIM", URL(fileURLWithPath: "/Volumes"), create: false) {
+        if let url = choose("Choose the folder containing JITTO and DCIM", URL(fileURLWithPath: "/Volumes"), create: false) {
             if isCard(url) { enqueue(url) } else { report("Select a Jitto Camera card or backup") }
         }
     }
 
     private func isCard(_ url: URL) -> Bool {
-        let root = url.appendingPathComponent("ROLL67")
+        let root = url.appendingPathComponent("JITTO")
         guard (try? root.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == false else { return false }
         return ["STATE0.BIN", "STATE1.BIN"].contains { files.isReadableFile(atPath: root.appendingPathComponent($0).path) }
     }

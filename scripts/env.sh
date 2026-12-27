@@ -1,6 +1,6 @@
 # Sourced by the other scripts from the repository root.
 set -euo pipefail
-tools=${ROLL67_TOOLS:-"$PWD/.tools"}
+tools=${JITTO_TOOLS:-"$PWD/.tools"}
 export JAVA_HOME=${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")}
 export PATH="$JAVA_HOME/bin:$PATH"
 bt="$tools/android-11"

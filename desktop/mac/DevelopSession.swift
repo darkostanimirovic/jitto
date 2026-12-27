@@ -20,7 +20,7 @@ final class DevelopSession: ObservableObject {
     }
     var unsaved: Bool { recipe != (remembered ?? Adjustments()) }
     private let sidecar: Sidecar
-    private let writer = DispatchQueue(label: "dev.roll67.edits", qos: .utility)
+    private let writer = DispatchQueue(label: "dev.jitto.lab.edits", qos: .utility)
     private var pending: DispatchWorkItem?
     private var revision = 0
     private var restoring = false

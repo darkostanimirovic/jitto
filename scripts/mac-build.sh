@@ -30,10 +30,10 @@ done
 iconutil -c icns "$icon/JittoLab.iconset" -o "$res/JittoLab.icns"
 printf '%s\n' "$python" > "$res/python-path"
 cc -std=c99 -O3 -fPIC -dynamiclib -I"$jdk/include" -I"$jdk/include/darwin" -I"$jpeg/include" \
-   native/crop.c "$jpeg/lib/libjpeg.a" -lz -o "$res/libroll67.dylib"
-"$jdk/bin/javac" --release 17 -d "$res/classes" core/dev/roll67/*.java desktop/dev/roll67/*.java
+   native/crop.c "$jpeg/lib/libjpeg.a" -lz -o "$res/libjitto.dylib"
+"$jdk/bin/javac" --release 17 -d "$res/classes" core/dev/jitto/camera/*.java desktop/dev/jitto/camera/*.java
 xcrun swiftc -O desktop/mac/*.swift -o "$app/Contents/MacOS/JittoLab"
-codesign -f -s - "$res/libroll67.dylib"
+codesign -f -s - "$res/libjitto.dylib"
 codesign -f -s - "$app"
 codesign --verify --deep --strict "$app"
 echo "$app"

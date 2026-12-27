@@ -1,4 +1,4 @@
-package dev.roll67;
+package dev.jitto.camera;
 
 import android.app.Instrumentation;
 import android.graphics.*;

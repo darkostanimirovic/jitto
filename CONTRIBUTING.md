@@ -28,12 +28,12 @@ scripts/mac-test.sh
 
 | Area | Files | Evidence to include |
 | --- | --- | --- |
-| Shutter, winding, recovery | `core/dev/roll67/`, `tests/dev/roll67/` | A failing sequence and its expected state after restart |
-| Camera controls and finder | `app/dev/roll67/`, `tests/android/` | API 10 build and emulator checks. Report separately what you tested on a [physical camera](docs/INSTALL.md#one-roll-acceptance-test). |
-| JPEG, ARW and DNG | `native/`, `core/`, `scripts/dng.py` | [RAW fixtures and import checks](docs/ENGINEERING.md). Verify samples, orientation and older receipts. |
+| Shutter, winding, recovery | `core/dev/jitto/camera/`, `tests/dev/jitto/camera/` | A failing sequence and its expected state after restart |
+| Camera controls and finder | `app/dev/jitto/camera/`, `tests/android/` | API 10 build and emulator checks. Report separately what you tested on a [physical camera](docs/INSTALL.md#one-roll-acceptance-test). |
+| JPEG, ARW and DNG | `native/`, `core/`, `scripts/dng.py` | [RAW fixtures and import checks](docs/ENGINEERING.md). Verify samples, orientation and rejection of unknown frame records. |
 | Import and storage | `desktop/dev/`, `desktop/mac/` | Import twice into a disposable folder. Include a conflict, an unrelated Sony photo and the output options tested. Check which files changed. |
 
-For full-resolution save tests, set `ROLL67_PROOFS` to an absolute fixture folder with cropped `landscape.DNG`, `portrait.DNG` (orientation 6), `camera.ARW` and `photo.JPG`, all 4480 × 3840 before orientation. Include the build’s `python-path` and `dng.py` in that folder. Run `scripts/mac-test.sh`. See the [film accuracy checks](docs/FILM.md) for table generation.
+For full-resolution save tests, set `JITTO_PROOFS` to an absolute fixture folder with cropped `landscape.DNG`, `portrait.DNG` (orientation 6), `camera.ARW` and `photo.JPG`, all 4480 × 3840 before orientation. Include the build’s `python-path` and `dng.py` in that folder. Run `scripts/mac-test.sh`. See the [film accuracy checks](docs/FILM.md) for table generation.
 
 Keep Sony originals and existing user files intact. Use generated or public fixtures for tests. Exclude personal photographs, private paths, serial numbers and signing keys from commits and screenshots. The Sony declarations in `stubs/` are compile-only.
 

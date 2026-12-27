@@ -2,7 +2,7 @@
 # Exercise the actual SwiftUI hierarchy in offscreen windows on a logged-in Mac.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-work=$(mktemp -d "${TMPDIR:-/tmp}/roll67-mac.XXXXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/jitto-mac.XXXXXXXX")
 trap 'rm -r -- "$work"' EXIT
 album="$work/library/R0000001"
 mkdir -p "$album"

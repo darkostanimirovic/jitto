@@ -9,8 +9,6 @@
 
 ## Shooting
 
-These screens show the finder and film back in 0.5.2 and 0.5.3. The 0.5.0 release uses double arrows for winding and a brightness needle in a clear finder.
-
 Use **FINDER/MONITOR → Auto**, **Single Shooting**, **3:2**, **L (24M)**, **sRGB** and **Auto Review → Off**. Choose RAW, RAW & JPEG or JPEG. Start in A with Auto ISO. Set the local clock. Open **MENU → Application → Application List → Jitto Camera**.
 
 For recognized sizes and ratios the setup screen offers temporary changes. Press center to try them. If Sony declines, use **MENU → Camera Settings**. Jitto Camera keeps your chosen Quality and tries to restore temporary changes on normal exit.
@@ -57,7 +55,7 @@ Read the lights below the frame from black on the left to white on the right. Ta
 
 ### When the finder looks brighter than the file
 
-Jitto Camera 0.5.3 checks **MENU → Custom Settings → [Live View Display](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000808632.html)** on supported α6300 bodies. If Setting Effect is off, Jitto requests **ON** for the session and restores the original value on normal exit. Earlier builds leave it alone. If the camera declines the request, you can still shoot. Set it to **ON** in Sony’s menu to see the effects of exposure compensation in live view.
+Jitto Camera checks **MENU → Custom Settings → [Live View Display](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000808632.html)** on supported α6300 bodies. If Setting Effect is off, Jitto requests **ON** for the session and restores the original value on normal exit. If the camera declines the request, you can still shoot. Set it to **ON** in Sony’s menu to see the effects of exposure compensation in live view.
 
 **MENU → Setup → [Viewfinder Bright.](https://helpguide.sony.net/ilc/1540/v1/en/contents/TP0000818606.html)** controls how brightly the eyepiece displays that image. Jitto leaves this alone. Try **Manual → 0** for a repeatable comparison.
 
@@ -102,13 +100,13 @@ Click a photograph to **Develop** it. Pick a [film stock](FILM.md), adjust expos
 
 <img src="mac-develop.png" alt="Develop with Portra 400, Structure and Save JPEG" width="90%">
 
-The finder preview in the README and Mac screenshots use the public [A6300 test image 979](ENGINEERING.md#validation-for-042) and a disposable library.
+The finder preview in the README and Mac screenshots use the public [A6300 test image 979](ENGINEERING.md#validation) and a disposable library.
 
 ## On the card
 
 <img src="advanced.png" alt="Down opens the rear crop selector" width="48%">
 
-**Sony playback and MTP show the full originals in DCIM.** Use a card reader or Mass Storage to see the separate `ROLL67` folder. Back up **both folders together** before erasing anything.
+**Sony playback and MTP show the full originals in DCIM.** Use a card reader or Mass Storage to see the separate `JITTO` folder. Back up **both folders together** before erasing anything.
 
 | Quality | DCIM originals | 4480 × 3840 camera or CLI crop |
 | --- | --- | --- |
@@ -116,8 +114,8 @@ The finder preview in the README and Mac screenshots use the public [A6300 test 
 | RAW & JPEG | ARW and JPG | Cropped ARW and JPG |
 | JPEG | JPG | Cropped JPG |
 
-- **Crop on import** saves a small `F01.R67` record linking the frame to its originals. The [Mac and Ubuntu importer](IMPORT.md) does the crop later. This avoids the extra on-camera image processing and most additional writes.
-- **Crop on camera** writes files like `ROLL67/R0000001/F01.ARW` directly. A small `F01.SRC` record identifies the originals for backup. A worker handles the crop while you wind. The shutter stays locked until both files in a pair have been verified.
+- **Crop on import** saves a small `F01.JTO` record linking the frame to its originals. The [Mac and Ubuntu importer](IMPORT.md) does the crop later. This avoids the extra on-camera image processing and most additional writes.
+- **Crop on camera** writes files like `JITTO/R0000001/F01.ARW` directly. Keep the `F01.SRC` record beside each crop. Lab uses it to match the frame to the Sony originals. A worker handles the crop while you wind. The shutter stays locked until both files in a pair have been verified.
 
 The RAW crop copies complete compressed sensor blocks and replaces both embedded previews. LibRaw reads the result. Apple's image reader rejected the altered ARW dimensions in testing. Use the [DNG option](IMPORT.md#dng-for-mac-and-other-editors) for a standard uncompressed RAW copy. JPEG crops are encoded at quality 96 with orientation. **Keep the originals** for metadata, later editing and recovery.
 

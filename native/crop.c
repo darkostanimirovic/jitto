@@ -19,7 +19,7 @@ struct job {
     FILE *in, *out;
     unsigned char *embedded, *encoded;
     unsigned long length, bytes;
-    int thumb, film;
+    int thumb;
     struct jpeg_destination_mgr dest;
     uLong crc;
     struct file_buffers *io;  // Embedded RAW previews are already in memory.
@@ -86,7 +86,7 @@ static int orientation(jpeg_saved_marker_ptr m) {
     return 1;
 }
 
-static int convert(struct job *j, unsigned a, unsigned b) {
+static int convert(struct job *j) {
     struct jpeg_decompress_struct *s = &j->src;
     struct jpeg_compress_struct *d = &j->dst;
     s->err = d->err = jpeg_std_error(&j->err);
@@ -99,27 +99,19 @@ static int convert(struct job *j, unsigned a, unsigned b) {
     jpeg_save_markers(s, JPEG_APP0 + 1, 65535);
     jpeg_read_header(s, TRUE);
     if (s->num_components != 3 || s->data_precision != 8 || s->jpeg_color_space != JCS_YCbCr ||
-        s->image_width > 6000 || s->image_height > 4000 || (!j->embedded && s->image_width * 2 != s->image_height * 3) ||
-        jpeg_has_multiple_scans(s) || s->arith_code || !a || !b || a > 7 || b > 7) return 0;
+        jpeg_has_multiple_scans(s) || s->arith_code) return 0;
 
-    unsigned unit = s->image_height / b;
-    if (!unit || unit * a > s->image_width) return 0;
-    unsigned width = unit * a, height = unit * b;
-    unsigned x = (s->image_width - width) / 2, y = (s->image_height - height) / 2;
-    if (j->embedded) {
-        if (j->thumb) {
-            if (s->image_width != 160 || s->image_height != 120) return 0;
-            if (a == 7) { width = 119; height = 102; x = 20; y = 9; }
-            else { width = 84; height = 98; x = 38; y = 11; }
-        } else {
-            if (s->image_width != 1616 || s->image_height != 1080) return 0;
-            if (a == 7) { width = 1204; height = 1032; x = 205; y = 24; }
-            else { width = 900; height = 1050; x = 361; y = 15; }
-        }
-    } else if (j->film && s->image_width == 6000) {
+    unsigned width, height, x, y;
+    if (!j->embedded) {
+        if (s->image_width != 6000 || s->image_height != 4000) return 0;
         // Same aperture as the 32-column-aligned ARW crop, minus the 12px sensor margin.
-        if (a == 7) { width = 4480; height = 3840; x = 756; y = 80; }
-        else { width = 3360; height = 3920; x = 1332; y = 40; }
+        width = 4480; height = 3840; x = 756; y = 80;
+    } else if (j->thumb) {
+        if (s->image_width != 160 || s->image_height != 120) return 0;
+        width = 119; height = 102; x = 20; y = 9;
+    } else {
+        if (s->image_width != 1616 || s->image_height != 1080) return 0;
+        width = 1204; height = 1032; x = 205; y = 24;
     }
     s->out_color_space = JCS_YCbCr;
     jpeg_start_decompress(s);
@@ -162,8 +154,8 @@ static int convert(struct job *j, unsigned a, unsigned b) {
     return j->embedded || (!ferror(j->in) && !ferror(j->out));
 }
 
-JNIEXPORT jlong JNICALL Java_dev_roll67_Crop_encode(
-    JNIEnv *env, jclass klass, jstring src, jstring tmp, jint a, jint b, jboolean film) {
+JNIEXPORT jlong JNICALL Java_dev_jitto_camera_Crop_encode(
+    JNIEnv *env, jclass klass, jstring src, jstring tmp) {
     (void)klass;
     const char *in = (*env)->GetStringUTFChars(env, src, NULL);
     if (!in) return -1;
@@ -172,14 +164,13 @@ JNIEXPORT jlong JNICALL Java_dev_roll67_Crop_encode(
     int ok = 0;
     jlong result = -1;
     if (j) {
-        j->film = film;
         j->io = malloc(sizeof(*j->io));
         if (j->io) j->in = fopen(in, "rb");
         if (j->in) j->out = fopen(out, "wb");
         if (j->out) {
             setvbuf(j->in, (char *)j->io->read_buf, _IOFBF, sizeof(j->io->read_buf));
             setvbuf(j->out, NULL, _IONBF, 0);
-            ok = convert(j, (unsigned)a, (unsigned)b);
+            ok = convert(j);
             if (fclose(j->out)) ok = 0;
         }
         if (j->in) fclose(j->in);
@@ -196,8 +187,8 @@ JNIEXPORT jlong JNICALL Java_dev_roll67_Crop_encode(
 
 // Replace the two embedded JPEGs without moving Sony's offset-addressed metadata.
 // The sensor strip is handled separately and never enters a JPEG codec.
-JNIEXPORT jint JNICALL Java_dev_roll67_Crop_preview(
-    JNIEnv *env, jclass klass, jbyteArray header, jint offset, jint length, jboolean thumb, jboolean landscape) {
+JNIEXPORT jint JNICALL Java_dev_jitto_camera_Crop_preview(
+    JNIEnv *env, jclass klass, jbyteArray header, jint offset, jint length, jboolean thumb) {
     (void)klass;
     if (length < 16 || offset < 0 || offset > (*env)->GetArrayLength(env, header) - length) return 0;
     struct job *j = calloc(1, sizeof(*j));
@@ -208,7 +199,7 @@ JNIEXPORT jint JNICALL Java_dev_roll67_Crop_preview(
     int result = 0;
     if (j->embedded) {
         (*env)->GetByteArrayRegion(env, header, offset, length, (jbyte *)j->embedded);
-        if (convert(j, landscape ? 7 : 6, landscape ? 6 : 7) && j->bytes <= j->length) {
+        if (convert(j) && j->bytes <= j->length) {
             result = (int)j->bytes;
             (*env)->SetByteArrayRegion(env, header, offset, result, (jbyte *)j->encoded);
         }
@@ -227,7 +218,7 @@ JNIEXPORT jint JNICALL Java_dev_roll67_Crop_preview(
 #include <fcntl.h>
 #include <unistd.h>
 
-JNIEXPORT jboolean JNICALL Java_dev_roll67_Crop_flushFile(
+JNIEXPORT jboolean JNICALL Java_dev_jitto_camera_Crop_flushFile(
     JNIEnv *env, jclass klass, jstring filename) {
     (void)klass;
     const char *path = (*env)->GetStringUTFChars(env, filename, NULL);

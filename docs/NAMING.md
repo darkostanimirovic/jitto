@@ -49,5 +49,3 @@ A web search and a sample of up to 50 Mac and mobile titles per name and storefr
 ## Outstanding checks
 
 Show the names in a different order to each photographer. Ask what kind of product each suggests before explaining it. Ask a Japanese speaker which sounds natural in everyday use. Try “Open ___ on the Mac” over the phone and see what the listener types. Check which name they remember the next day.
-
-A display name change can keep the app identifiers, card paths, receipts and existing libraries intact.

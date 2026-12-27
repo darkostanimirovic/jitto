@@ -1,6 +1,6 @@
 # Film in Develop
 
-Open **67**, click a photo, choose **Film** and adjust **Exposure** for that stock. **No film** is the default. The six simulations run locally on the Mac. The camera, RAW files and imported JPEGs stay unchanged.
+Open **Jitto Lab**, click a photo, choose **Film** and adjust **Exposure** for that stock. **No film** is the default. The six simulations run locally on the Mac. The camera, RAW files and imported JPEGs stay unchanged.
 
 | Preset | Simulated viewing path | Try it for |
 | --- | --- | --- |
@@ -43,10 +43,10 @@ The separate Mac checks exercise all six transforms on neutral, warm and blue in
 The checked-in files are ready to build. Only the developer tool needs this separate Python environment. Run from the repo root. The generator stops if any patch has a color difference above 2 from the model.
 
 ```bash
-python3.12 -m venv "$HOME/.venvs/roll67-film"
-"$HOME/.venvs/roll67-film/bin/python" -m pip install spectral-film-lut==0.20.1 \
+python3.12 -m venv "$HOME/.venvs/jitto-film"
+"$HOME/.venvs/jitto-film/bin/python" -m pip install spectral-film-lut==0.20.1 \
   numpy==2.5.5 scipy==1.18.1 colour-science==0.4.7 numba==0.68.1
-"$HOME/.venvs/roll67-film/bin/python" scripts/film.py
+"$HOME/.venvs/jitto-film/bin/python" scripts/film.py
 ```
 
 For further calibration, photograph a chart, neutral step wedge and skin tones with both cameras under measured light. Fix the lab, developer, scan profile and color management, reserve some scenes for a blind comparison and measure both color and grain at the same physical image size.

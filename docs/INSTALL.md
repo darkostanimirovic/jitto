@@ -2,20 +2,20 @@
 
 Use the [Sony-PMCA-RE app installer](https://github.com/ma1co/Sony-PMCA-RE#app-installer). It transfers the APK over USB. This procedure makes no firmware changes and needs no account, Tweak app, camera-side ADB server, service mode or updater mode.
 
-**Risk.** This is an unofficial prototype. An α6300 on firmware 1.00 accepted the signed 0.5.2 test build and reported the installed version twice. Finder behavior, the 12-click wind and the timer still need a shooting test. The download below is 0.5.0. If you already have 0.5.2, skip to the [finder checks](#finder-checks-for-the-052-test-build). A different project's author [reported an unrecoverable α7 II boot failure](https://github.com/szabadkai/pan65/blob/f956a7883306285b5001237e8cd615addbd34f46/docs/RECOVERY.md) with an unconfirmed cause. Jitto Camera has no boot receiver, power-on resume keys or custom camera sequence. This does not establish safety. Use a spare body if available. Keep a way to shoot without the app.
+**Risk.** This is an unofficial prototype. We verified installation of 0.6.0 on an α6300 running firmware 1.00. The [one-roll test](#one-roll-acceptance-test) still needs to be run on the camera. A different project's author [reported an unrecoverable α7 II boot failure](https://github.com/szabadkai/pan65/blob/f956a7883306285b5001237e8cd615addbd34f46/docs/RECOVERY.md) with an unconfirmed cause. Jitto Camera has no boot receiver, power-on resume keys or custom camera sequence. This does not establish safety. Use a spare body if available. Keep a way to shoot without the app.
 
-**Updating from Roll67?** Leave the old app installed. Jitto Camera uses the same Android package, signing key, settings and `ROLL67` card folder. Use the same card and let the installer update the app in place. A self-signed build must use its original key.
+**First use.** Jitto Camera starts at roll 1 on a card without a `JITTO` folder. Use [Jitto Lab 0.6.0](IMPORT.md#build-the-mac-app) to import these frames. Back up both `DCIM` and `JITTO` before formatting a card.
 
 ## 1. Download and verify
 
-Use a new folder on your Ubuntu computer. The two download links are also on the [release page](https://github.com/darkostanimirovic/jitto/releases/tag/v0.5.0).
+Use a new folder on your Ubuntu computer. The two download links are also on the [release page](https://github.com/darkostanimirovic/jitto/releases/tag/v0.6.0).
 
 ```bash
 sudo apt install git curl python3-venv libusb-1.0-0
 mkdir -p ~/jitto-install
 cd ~/jitto-install
-release=https://github.com/darkostanimirovic/jitto/releases/download/v0.5.0
-curl -fLO "$release/Jitto-Camera-0.5.0.apk"
+release=https://github.com/darkostanimirovic/jitto/releases/download/v0.6.0
+curl -fLO "$release/Jitto-Camera-0.6.0.apk"
 curl -fLO "$release/SHA256SUMS"
 sha256sum -c SHA256SUMS
 ```
@@ -42,7 +42,7 @@ python3 -m venv .venv
 4. For **ILCE-6300**, install the local file.
 
 ```bash
-.venv/bin/python Sony-PMCA-RE/pmca-console.py install -d libusb -f Jitto-Camera-0.5.0.apk
+.venv/bin/python Sony-PMCA-RE/pmca-console.py install -d libusb -f Jitto-Camera-0.6.0.apk
 ```
 
 Wait for `Task completed successfully` and the camera to finish. Disconnect USB. If the device is busy, close other USB clients and reconnect. If access is denied, check Ubuntu USB access for the camera. Stop if PMCA reports that apps are unsupported. Do not use firmware or service tools as a fallback.
@@ -57,7 +57,7 @@ To uninstall, open **MENU → Application → Application List → Application M
 
 Use a spare, backed-up card and a static scene with visible edge markers. Record the body firmware, lens and save time. Stop if a step fails.
 
-1. **Setup and displays.** Start with 16:9 and RAW. Verify that the screen shows 16:9 → 3:2 and RAW · ARW only, then press center. If Sony declines, use the manual settings above. Lower the camera and confirm only roll information appears. Press the shutter and confirm no exposure. Raise the camera. Expect a 7:6 mask when level and 6:7 when upright, clear center, exposure, brightness distribution or needle, and count. Press OK to check central detail in manual focus. Press OK again and confirm normal framing. Repeat with a half-press and with the eye sensor. A crossed loupe means the magnification request failed. Reject an LCD live-view flash or photo review.
+1. **Setup and displays.** Start with 16:9 and RAW. Verify that the screen shows 16:9 → 3:2 and RAW · ARW only, then press center. If Sony declines, use the manual settings above. Lower the camera and confirm only roll information appears. Press the shutter and confirm no exposure. Raise the camera. Expect a 7:6 mask when level and 6:7 when upright, clear center, exposure, brightness distribution, and count. Press OK to check central detail in manual focus. Press OK again and confirm normal framing. Repeat with a half-press and with the eye sensor. A crossed loupe means the magnification request failed. Reject an LCD live-view flash or photo review.
 2. **One frame.** In A, press Left and Right. Confirm the EV label and shutter speed or ISO respond. Check Up for SPOT. Hold a full press, release and press again. Expect one more frame lamp and a winding cue. Wind while saving. Stop at 11 clicks and try the shutter. It should stay locked. Release it. Click 12 should unlock it once the save finishes. Confirm winding leaves the exposure settings alone.
 3. **Tripod.** After winding, lower the camera and press Up. Check for the amber clock. Press the shutter from the rear panel and confirm it stays locked. In the finder press fully, then press OK before the countdown ends. Wait four seconds and confirm no file or new lamp. Repeat without cancelling. Release the button, step back and check for a single shutter release after three seconds, a fully opaque rear panel and one new lamp. Verify focus and a timed exposure such as 2 seconds. Wind normally. After relaunch, check the timer is still enabled, then press Up on the rear panel to turn it off. Confirm the next finder shot has no added delay.
 4. **Recovery.** After a completed save exit with MENU. Verify any temporary changes reverted. Reopen with the same card and check the number of lit lamps and wind lock. Test both crop options with Down → Left or Right → OK on the monitor. Shoot one upright and one level frame. Test RAW, JPEG and RAW & JPEG across sessions. Continue to ten.
@@ -67,7 +67,7 @@ Use a spare, backed-up card and a static scene with visible edge markers. Record
 
 If any shutter press bypasses a lock, the finder crop disagrees with the saved image, or either display shows a review, exit and use Sony's regular camera mode.
 
-## Finder checks for the 0.5.2 test build
+## Finder checks
 
 Use a static subject with small print in the center for steps 1–3. Step 4 uses the first two shots of the one-roll check.
 
@@ -76,7 +76,7 @@ Use a static subject with small print in the center for steps 1–3. Step 4 uses
 3. Follow the [finder brightness check](GUIDE.md#when-the-finder-looks-brighter-than-the-file). Watch the light distribution change between 0 EV and −1 EV. Include a bright window and deep shadow in the same frame. Check the percentages at both ends. **Y —** means there is no recent preview reading.
 4. Turn the grid off and take a frame. Lower the camera. The back should show a recessed split circle, ten frame lamps and a large dial at the top right. Each clockwise click rotates the amber light. A reverse click resets a partial wind. The first wind shows an arrow. Complete it, shoot again and check that the arrow stays off. If you finish winding before the file is saved, the same lamp should turn red until saving finishes.
 
-## Live view check for 0.5.3
+## Live view check
 
 No shutter release is needed. Note the original **Live View Display** and **Viewfinder Bright.** values. Select **A**. Set Live View Display to **Setting Effect OFF** in Sony’s menu, then open Jitto. Frame a plain wall. Step from 0 to −1 EV with Left. The image should darken and the histogram should shift left. Return to 0 and exit with **MENU**. Check that Sony still shows **OFF**. Repeat from **ON** and confirm **ON** on exit. Finder brightness should remain exactly as you set it throughout. Return the Sony settings to your original values. If either check fails, use Sony’s **Setting Effect ON** manually and report the firmware and observed settings.
 

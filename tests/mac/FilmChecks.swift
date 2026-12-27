@@ -3,12 +3,12 @@ import Foundation
 
 enum FilmChecks {
     static func run() throws {
-        let untagged = ["UniqueCameraModel": "Sony ILCE-6300 Roll67"] as NSDictionary
+        let untagged = ["UniqueCameraModel": "Sony ILCE-6300 Jitto"] as NSDictionary
         precondition(NeutralBaseline.missing(in: untagged, current: 0))
         precondition(!NeutralBaseline.missing(in: untagged, current: 0.4))
         precondition(!NeutralBaseline.missing(in: nil, current: 0))
         precondition(!NeutralBaseline.missing(in: ["UniqueCameraModel": "Other"], current: 0))
-        let tagged: NSDictionary = ["UniqueCameraModel": "Sony ILCE-6300 Roll67", "BaselineExposure": 0]
+        let tagged: NSDictionary = ["UniqueCameraModel": "Sony ILCE-6300 Jitto", "BaselineExposure": 0]
         precondition(!NeutralBaseline.missing(in: tagged, current: 0))
         print("PASS neutral RAW baseline only for untagged Jitto α6300 DNGs")
         // Independent linear RGB answers from the spectral model for gray and warm / blue patches.

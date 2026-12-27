@@ -28,5 +28,5 @@ cmake -S "$jpeg" -B "$work" "${extra[@]}" -DCMAKE_C_COMPILER="$compiler" \
 cmake --build "$work" --target jpeg-static -j4 > "$out/compile-$target.log"
 # shellcheck disable=SC2086
 "$compiler" $flags -I"$work" -I"$jpeg/src" -std=c99 -Wall -Wextra -Werror \
-    -shared -fvisibility=hidden -Wl,-z,defs,--gc-sections,--exclude-libs,ALL,-soname,libroll67.so \
-    native/crop.c "$work/libjpeg.a" -lm -lz -o "$lib/libroll67.so"
+    -shared -fvisibility=hidden -Wl,-z,defs,--gc-sections,--exclude-libs,ALL,-soname,libjitto.so \
+    native/crop.c "$work/libjpeg.a" -lm -lz -o "$lib/libjitto.so"

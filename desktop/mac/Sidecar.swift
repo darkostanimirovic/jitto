@@ -40,7 +40,7 @@ final class Sidecar {
     init(_ frame: Frame) {
         source = frame.id
         let stem = frame.id.deletingPathExtension()
-        url = stem.appendingPathExtension("roll67.json")
+        url = stem.appendingPathExtension("jitto.json")
         xmp = frame.files.contains { ["ARW", "DNG"].contains($0.pathExtension) }
             ? stem.appendingPathExtension("xmp") : nil
     }
@@ -102,7 +102,7 @@ final class Sidecar {
     }
 
     private static func publish(_ data: Data, to url: URL, replacing previous: Data?) throws {
-        let staged = url.deletingLastPathComponent().appendingPathComponent(".roll67-\(UUID()).tmp")
+        let staged = url.deletingLastPathComponent().appendingPathComponent(".jitto-\(UUID()).tmp")
         try data.write(to: staged, options: .withoutOverwriting)
         defer { try? FileManager.default.removeItem(at: staged) }
         guard try read(url) == previous else { throw SidecarError.changed }

@@ -1,4 +1,4 @@
-package dev.roll67;
+package dev.jitto.camera;
 
 import com.sun.management.ThreadMXBean;
 import java.io.File;
@@ -13,7 +13,7 @@ import java.util.Locale;
  * Host-only directory scan benchmark. It creates empty files and never needs a real card.
  * Run scripts/test.sh, then:
  * javac -cp build/test -d build/test tests/MeasureCard.java
- * java -Xmx24m -Djava.library.path=build/host -cp build/test dev.roll67.MeasureCard
+ * java -Xmx24m -Djava.library.path=build/host -cp build/test dev.jitto.camera.MeasureCard
  */
 public final class MeasureCard {
     private static final int RUNS = 31;

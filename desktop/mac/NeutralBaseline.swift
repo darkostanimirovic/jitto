@@ -6,7 +6,7 @@ import ImageIO
 enum NeutralBaseline {
     static func missing(in metadata: NSDictionary?, current: Float) -> Bool {
         current == 0 &&
-        metadata?[kCGImagePropertyDNGUniqueCameraModel] as? String == "Sony ILCE-6300 Roll67" &&
+        metadata?[kCGImagePropertyDNGUniqueCameraModel] as? String == "Sony ILCE-6300 Jitto" &&
         metadata?[kCGImagePropertyDNGBaselineExposure] == nil
     }
 

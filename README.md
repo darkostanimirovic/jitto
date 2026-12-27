@@ -62,9 +62,9 @@ Connect the camera in **Mass Storage** mode or use a card reader. Jitto Lab impo
 
 By default, **Jitto Lab crops the Sony ARW to the finder frame during import** and converts it to an uncompressed DNG. The DNG preserves the exact sensor values within the 4480 × 3840 crop. Lab also keeps a copy of the full ARW. If you shoot JPEG or RAW + JPEG, Lab applies the same crop to the JPEG.
 
-To conserve battery, Jitto Camera leaves the crop to the Mac. It saves the full 3:2 original in `DCIM` and a small frame record in `ROLL67`, avoiding the work of processing and writing a second image. Keep both folders together when backing up the card.
+To conserve battery, Jitto Camera leaves the crop to the Mac. It saves the full 3:2 original in `DCIM` and a small frame record in `JITTO`, avoiding the work of processing and writing a second image. Keep both folders together when backing up the card.
 
-**Importing directly from `DCIM` always gives you uncropped originals.** To get cropped files without Lab, press **Down → Left (Camera) → OK** with the rear LCD active. Jitto Camera then saves separate cropped ARWs or JPEGs in `ROLL67`. Press **Down → Right (Import) → OK** to switch back.
+**Importing directly from `DCIM` always gives you uncropped originals.** To get cropped files without Lab, press **Down → Left (Camera) → OK** with the rear LCD active. Jitto Camera then saves separate cropped ARWs or JPEGs in `JITTO`. Press **Down → Right (Import) → OK** to switch back.
 
 [RAW storage options](docs/IMPORT.md#what-to-keep) · [Files on the card](docs/GUIDE.md#on-the-card)
 
@@ -78,16 +78,12 @@ Open a frame from the Mac menu bar to adjust exposure, warmth, highlights, shado
 
 Jitto Camera is an experimental PlayMemories app for the **Sony α6300**. It installs over USB without changing camera firmware. Press **MENU** to return to Sony’s regular camera. Back up your card and [try one roll](docs/INSTALL.md#one-roll-acceptance-test) before taking it on a trip.
 
-The screens above show the [0.5.2 test build](docs/ENGINEERING.md#jitto-camera-052-test-build). The 0.5.0 download uses arrows for winding and a brightness needle in the finder.
-
-- **[Jitto Camera 0.5.0](https://github.com/darkostanimirovic/jitto/releases/tag/v0.5.0)** · Signed APK and [Ubuntu installation](docs/INSTALL.md)
+- **[Jitto Camera 0.6.0](https://github.com/darkostanimirovic/jitto/releases/tag/v0.6.0)** · Signed test APK and [Ubuntu installation](docs/INSTALL.md)
 - **[Jitto Lab for Mac](docs/IMPORT.md#build-the-mac-app)** · Build locally with Xcode
 - **[Import on Linux](docs/IMPORT.md#desktop-setup)** · Crop the same frames from the command line
-
-Upgrading from Roll67? Your card, library and saved edits still work. [Upgrade notes](docs/INSTALL.md)
 
 ---
 
 [How it works](docs/ENGINEERING.md) · [Contributing](CONTRIBUTING.md) · [The name](docs/NAMING.md) · [The mark](docs/identity/README.md)
 
-<sub>The finder preview uses the Android app with a test scene. Jitto Lab shows the same public <a href="docs/ENGINEERING.md#validation-for-042">α6300 photograph</a>. Jitto is independent of Sony. This software is based in part on the work of the Independent JPEG Group.</sub>
+<sub>The finder preview uses the Android app with a test scene. Jitto Lab shows the same public <a href="docs/ENGINEERING.md#validation">α6300 photograph</a>. Jitto is independent of Sony. This software is based in part on the work of the Independent JPEG Group.</sub>
