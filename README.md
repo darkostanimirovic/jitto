@@ -17,9 +17,11 @@
 
 ## Motivation
 
-With my α6300, I tend to rush the shot, check the screen and move on. When I shoot 6×7, I spend more time deciding what belongs in the frame and when to press the shutter.
+I wanted to slow down with my photography. On a small digital camera like my α6300, it’s easy to check a shot and immediately take another. For me, that rewards shooting first and thinking second.
 
-I built Jitto for a walking trip in Japan. I wanted to shoot that way with the Sony, trust what I saw in the finder and wait until import to review the photographs. I also wanted one small Mac app where I could import a roll, develop the RAW files and save JPEGs.
+I wondered if changing how the Sony worked could change that habit. For a walking trip in Japan, I wanted the pace of shooting 6×7 without the cost or weight of a medium format camera. I wasn’t looking to simulate film or improve image quality.
+
+In Japanese, [じっと](https://www.tkgje.jp/entries/01500/01571_jitto) (*jitto*) can mean “still” or “intently.” I wanted to spend a little longer looking before I pressed the shutter.
 
 <p align="center">
   <img src="docs/finder.png" width="42%" alt="Rooftops framed in the 7×6 finder, with exposure and frame count in the black margin">
