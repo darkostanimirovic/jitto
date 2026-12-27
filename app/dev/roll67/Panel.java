@@ -8,7 +8,6 @@ import android.os.SystemClock;
 /** One transparent finder mask or one completely opaque film back. */
 final class Panel extends View {
     static final int PAPER = 0xfff5efda, SILVER = 0xffbab9ae, AMBER = 0xffffb460;
-    private static final int INDEX = 0xffec933b;
     private static final Paint.Align CENTER = Paint.Align.CENTER;
     private final Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final Path index = new Path();
@@ -16,7 +15,7 @@ final class Panel extends View {
     private final FilmBack back;
     private long blinkUntil, unavailableUntil;
     final SelfTimer timer = new SelfTimer();
-    boolean loupe;
+    boolean loupe, grid;
     Roll roll;
     Setup setup;
     boolean finder, live, working, saving, applyFailed;
@@ -139,6 +138,7 @@ final class Panel extends View {
         c.drawRect(0, h - top, w, h, pen);
         c.drawRect(0, top, left, h - top, pen);
         c.drawRect(right, top, w, h - top, pen);
+        if (grid && !loupe) guides(c, left, right, top, height);
         surround(c, left, right, top, height);
         pen.setTypeface(Typeface.MONOSPACE);
         if (!loupe) light(c, (w + right) / 2, h / 2);
@@ -146,8 +146,8 @@ final class Panel extends View {
         if (hintUntil > SystemClock.uptimeMillis() && finderHint)
             text(c, hint, left / 2, h / 2 + 40, 11, AMBER, CENTER);
         int tint = roll.wind || working ? AMBER : PAPER;
-        if (roll.wind && blinkUntil > SystemClock.uptimeMillis() && visible())
-            windIcon(c, (w + right) / 2, h / 2 + 96);
+        if (winding() && blinkUntil > SystemClock.uptimeMillis() && visible())
+            back.spool(c, (w + right) / 2, h / 2 + 96, turns);
         if (top >= 15) {
             float baseline = h - top / 2 + 4;
             pen.setTextSize(12);
@@ -228,17 +228,22 @@ final class Panel extends View {
         if (reading.low) lamp(c, x, y + 65);
     }
 
-    private void windIcon(Canvas c, float x, float y) {
-        pen.setColor(INDEX);
-        index.reset();
-        for (int i = 0; i < 2; i++) {
-            float start = x - 14 + i * 15;
-            index.moveTo(start, y - 9);
-            index.lineTo(start + 13, y);
-            index.lineTo(start, y + 9);
-            index.close();
+    // A fine architectural grid, registered to the actual crop. Two hairlines
+    // leave a visible edge on both pale skies and deep shadows.
+    private void guides(Canvas c, float left, float right, float top, float height) {
+        pen.setStrokeWidth(0);
+        for (int pass = 0; pass < 2; pass++) {
+            pen.setColor(pass == 0 ? 0x50000000 : 0x50ffffff);
+            float dx = pass * (360 * aspect) / getWidth(), dy = pass * 360f / getHeight();
+            for (int i = 1; i < 12; i++) {
+                float x = left + i * (right - left) / 12 + dx;
+                c.drawLine(x, top, x, top + height, pen);
+            }
+            for (int i = 1; i < 10; i++) {
+                float y = top + i * height / 10 + dy;
+                c.drawLine(left, y, right, y, pen);
+            }
         }
-        c.drawPath(index, pen);
     }
 
     // Only visible after pressing Down on the rear display. Left/right move the switch, OK saves.
@@ -268,15 +273,19 @@ final class Panel extends View {
         fit(c, "←  →   Select     OK   Save     ↓   Cancel", w, 250, 14, SILVER);
     }
 
+    private boolean winding() {
+        return (!working && roll.wind && seconds == 0) || (windingDuringSave && turns < Roll.CLICKS);
+    }
+
     private void back(Canvas c, float w) {
-        boolean winding = (roll.wind && seconds == 0) || (windingDuringSave && turns < Roll.CLICKS);
+        boolean winding = winding();
         float fraction = (float)turns / Roll.CLICKS;
         boolean icon = winding && visible();
-        if (!back.draw(c, w, roll.taken, winding, fraction, icon)) {
+        if (!back.draw(c, w, roll.taken, winding, fraction)) {
             // If the texture cannot be loaded, retain a functional exposure counter.
             fit(c, two(roll.taken) + " / 10", w, 185, 20, PAPER);
-            if (icon) windIcon(c, w / 2 + 86, 180);
         }
+        if (icon) back.spool(c, w / 2 + 133, 179, turns);
         if (timer.enabled && problem == null)
             back.timer(c, w / 2, 132, timer.seconds(SystemClock.elapsedRealtime()), false);
         String note = problem != null ? problem : message;

@@ -14,8 +14,9 @@ javac -Xlint:-options -source 7 -target 7 -bootclasspath "$platform" -classpath 
 (cd "$t" && zip -q test.apk classes.dex)
 "$bt/apksigner" sign --ks "$keys/camera.p12" --ks-pass "file:$keys/pass" "$t/test.apk"
 "${adb_cmd[@]}" install -r "$t/test.apk"
+"${adb_cmd[@]}" push docs/finder.png /sdcard/finder-scene.png
 "${adb_cmd[@]}" shell am instrument -w dev.roll67.test/dev.roll67.PanelCheck | tee "$t/log"
 grep -q 'status=PASS' "$t/log"
-for name in settings advanced empty start wind ready cooldown saving process FILM loupe timer timer-running timer-finder; do
+for name in settings advanced empty start spool wind last ready cooldown saving process wound FILM grid finder-grid loupe timer timer-running timer-finder; do
     "${adb_cmd[@]}" pull "/sdcard/$name.png" "$t/"
 done

@@ -45,9 +45,6 @@ public final class Checks {
         f.writeInt(Integer.reverseBytes(value));
     }
     private static void controls() {
-        check(Controls.loupeLevel(null) == 0, "no advertised loupe");
-        check(Controls.loupeLevel(java.util.Arrays.asList(-1, 0, null)) == 0, "invalid loupe IDs");
-        check(Controls.loupeLevel(java.util.Arrays.asList(0, 200, 100)) == 100, "first fixed magnification");
         Controls c = new Controls();
         check(c.shutter(true, false, true), "press");
         check(!c.shutter(true, false, true), "held");
@@ -124,6 +121,7 @@ public final class Checks {
         frames();
         controls();
         ChecksCamera.tripod();
+        ChecksCamera.loupe();
         ChecksCamera.readings();
         ChecksCamera.inventory(new File(root, "INVENTORY"));
         Time time = new Time();

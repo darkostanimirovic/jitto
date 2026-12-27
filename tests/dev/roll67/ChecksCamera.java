@@ -49,6 +49,38 @@ final class ChecksCamera {
         check(timer.start(saved.until, saved.advance(saved.until, Roll.CLICKS), true), "next roll after winding");
     }
 
+    static void loupe() {
+        Loupe loupe = new Loupe();
+        check(loupe.level() == 0, "no advertised loupe");
+        loupe.consider(-1, 500);
+        loupe.consider(0, 1000);
+        loupe.consider(50, 100);
+        check(loupe.level() == 0, "ignore invalid IDs and unmagnified preview");
+        loupe.consider(100, 0);
+        loupe.consider(200, 0);
+        check(loupe.level() == 200, "unrated fallback still needs confirmation");
+        loupe.consider(1, 1100);
+        loupe.consider(2, 590);
+        check(loupe.level() == 2, "use lowest real enlargement, not lowest ID");
+        loupe.start(1000);
+        check(loupe.requested() && !loupe.active(), "no lit loupe until Sony confirms magnification");
+        loupe.changed(false, 0, 0);
+        check(!loupe.active(), "inactive preview cannot light the loupe");
+        loupe.changed(true, 590, 1);
+        check(!loupe.active(), "wrong level cannot confirm");
+        loupe.changed(true, 100, 2);
+        check(!loupe.active(), "1x cannot light loupe");
+        check(!loupe.expired(1999) && loupe.expired(2000), "one second to confirm");
+        loupe.cancel();
+        loupe.changed(true, 590, 2);
+        check(!loupe.requested() && !loupe.active(), "late callback after cancel");
+        loupe.start(3000);
+        loupe.changed(true, 590, 2);
+        check(loupe.active() && !loupe.expired(9000), "enlargement confirmed");
+        loupe.changed(false, 0, 0);
+        check(!loupe.requested() && !loupe.active(), "native exit clears loupe");
+    }
+
     static void readings() {
         ExposureLabel label = new ExposureLabel();
         String text = label.format(1, 250, 560, 400, -2f / 3, false, true);
@@ -70,6 +102,27 @@ final class ChecksCamera {
         Meter high = Meter.read(bins, first);
         check(first != high && high.high && !first.high, "changed clipping");
         check(Meter.read(null, high) == null, "missing reading clears flags");
+
+        MeterFeed feed = new MeterFeed();
+        check(feed.accept(bins, 0) && feed.current(0).high, "first reading");
+        bins[127] = 0;
+        check(!feed.accept(bins, 40) && feed.current(40).high, "idle limit");
+        feed.adjusted(41);
+        check(feed.current(41).high, "never guess the effect of a control");
+        check(feed.accept(bins, 42) && !feed.current(42).high, "first post-adjustment callback");
+        bins[64] = 0;
+        bins[28] = 100;
+        check(!feed.accept(bins, 70) && feed.accept(bins, 92), "bounded fast refresh");
+        check(!feed.accept(bins, 142), "identical reading needs no repaint");
+        feed.adjusted(143);
+        bins[28] = 0;
+        bins[90] = 100;
+        check(feed.accept(bins, 144), "each adjustment opens a fresh sample");
+        check(!feed.accept(bins, 900), "settled reading");
+        check(feed.current(1899) != null && feed.current(1900) == null, "expire after one second");
+        check(feed.accept(bins, 1901), "same value after expiry repaints");
+        check(!feed.accept(null, 2100) && feed.current(2100) != null, "idle rate restored");
+        check(feed.accept(null, 2101) && feed.current(2101) == null, "unavailable preview clears immediately");
     }
 
     private static long legacyHash(String path) {

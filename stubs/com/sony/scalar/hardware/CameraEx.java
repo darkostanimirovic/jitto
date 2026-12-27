@@ -11,6 +11,7 @@ public class CameraEx {
     public native void release();
     public native void cancelTakePicture();
     public native Camera.Parameters getSupportedParameters();
+    public native int getPreviewMagnificationRatio(int level);
     public native void setPreviewMagnification(int level, Pair<Integer,Integer> center);
     public native void stopPreviewMagnification();
     public native void setPreviewMagnificationListener(PreviewMagnificationListener listener);

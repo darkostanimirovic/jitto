@@ -9,7 +9,8 @@ import java.io.InputStream;
 final class FilmBack {
     private final Paint pen = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
     private final RectF arc = new RectF();
-    private final Bitmap plate;
+    private final Bitmap plate, badge;
+    private final Path arrow = new Path();
     private final Rect sample = new Rect();
     private static final int[] LAMPS = {504, 570, 636, 703, 770, 836, 902, 969, 1035, 1102};
 
@@ -26,6 +27,74 @@ final class FilmBack {
             } finally { stream.close(); }
         } catch (IOException ignored) { /* Opaque black remains a usable film back. */ }
         plate = texture;
+        badge = nameplate(context);
+        arrow.moveTo(6.4f, -1);
+        arrow.lineTo(13.4f, -2.6f);
+        arrow.lineTo(11.6f, 4.6f);
+        arrow.close();
+    }
+
+    // Bake the bevel, brushed face and recessed wordmark once. The source is the
+    // approved Jitto Silver signature rasterized from docs/identity/silver/jitto.svg.
+    private Bitmap nameplate(Context context) {
+        Bitmap mark;
+        try {
+            InputStream stream = context.getAssets().open("signature.png");
+            try { mark = BitmapFactory.decodeStream(stream); }
+            finally { stream.close(); }
+        } catch (IOException unavailable) { return null; }
+        if (mark == null) return null;
+        Bitmap result = Bitmap.createBitmap(168, 56, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(result);
+        Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        arc.set(0, 0, 168, 56);
+        p.setColor(0xff050504);
+        c.drawRoundRect(arc, 7, 7, p);
+        arc.inset(2, 2);
+        p.setShader(new LinearGradient(0, 2, 0, 54, 0xffa19e91, 0xff282724, Shader.TileMode.CLAMP));
+        c.drawRoundRect(arc, 6, 6, p);
+        arc.inset(2, 2);
+        p.setShader(new LinearGradient(7, 2, 141, 72,
+                new int[]{0xff3f3e39, 0xff54534d, 0xff373733}, null, Shader.TileMode.CLAMP));
+        c.drawRoundRect(arc, 4, 4, p);
+        p.setShader(null);
+        for (int i = 0; i < 140; i++) {
+            int x = 6 + (37 * i) % 108, y = 6 + (17 * i) % 44;
+            p.setColor(i % 3 == 0 ? 0x09ffffff : 0x16000000);
+            c.drawRect(x, y, x + 8 + (i * 29) % 40, y + 1, p);
+        }
+        p.setColor(Color.WHITE); // Reset the translucent brush before stamping the mark.
+        arc.set(23, 15, 145, 44);
+        p.setColorFilter(new PorterDuffColorFilter(0xff858276, PorterDuff.Mode.SRC_IN));
+        c.drawBitmap(mark, null, arc, p);
+        arc.offset(0, -1.5f);
+        p.setColorFilter(new PorterDuffColorFilter(0xff10100e, PorterDuff.Mode.SRC_IN));
+        c.drawBitmap(mark, null, arc, p);
+        mark.recycle();
+        return result;
+    }
+
+    // A slotted take-up spool turns with each click. The arrow gives the direction
+    // and the traveling brass index below the lamps shows the remaining distance.
+    void spool(Canvas c, float x, float y, int turns) {
+        c.save();
+        c.translate(x, y);
+        pen.setColor(0xffec9e42);
+        pen.setStyle(Paint.Style.STROKE);
+        pen.setStrokeWidth(2);
+        arc.set(-10, -10, 10, 10);
+        c.drawArc(arc, 171, 181, false, pen);
+        pen.setStyle(Paint.Style.FILL);
+        c.drawPath(arrow, pen);
+        pen.setColor(0xffb97c37);
+        c.drawCircle(0, 0, 6.4f, pen);
+        pen.setColor(0xff392914);
+        c.drawCircle(0, 0, 5.1f, pen);
+        c.rotate(-55 + 300f * turns / Roll.CLICKS);
+        pen.setColor(0xffffbd60);
+        c.drawRect(-4.5f, -1, 4.5f, 1, pen);
+        c.drawCircle(3.3f, 0, 1.8f, pen);
+        c.restore();
     }
 
     // Source coordinates refer to the original 1672 x 941 plate. Reuse its lit and
@@ -71,7 +140,7 @@ final class FilmBack {
         c.restore();
     }
 
-    boolean draw(Canvas c, float w, int taken, boolean winding, float fraction, boolean icon) {
+    boolean draw(Canvas c, float w, int taken, boolean winding, float fraction) {
         if (plate == null) return false;
         c.save();
         c.translate(w / 2, 180);
@@ -90,11 +159,14 @@ final class FilmBack {
             float position = LAMPS[0] + (LAMPS[9] - LAMPS[0]) * fraction;
             patch(c, 688, 482, 28, 24, position - 14, 482);
         }
-        if (!icon) {
-            patch(c, 436, 444, 32, 46, 1152, 444);
-            patch(c, 436, 444, 32, 46, 1184, 444);
-        }
+        // Cover the old artwork even when the wind cue is lit.
+        patch(c, 436, 444, 32, 46, 1152, 444);
+        patch(c, 436, 444, 32, 46, 1184, 444);
         c.restore();
+        if (badge != null) {
+            arc.set(w / 2 - 42, 300, w / 2 + 42, 328);
+            c.drawBitmap(badge, null, arc, pen);
+        }
         return true;
     }
 }

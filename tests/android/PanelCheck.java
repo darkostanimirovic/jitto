@@ -28,12 +28,16 @@ public class PanelCheck extends Instrumentation {
                     r.taken = 6;
                     r.wind = true;
                     p.turns = 0;
+                    windSequence(p);
                     int start = render(p, "start", true);
                     p.turns = Roll.CLICKS / 2;
                     int moving = render(p, "wind", true);
                     p.turns = Roll.CLICKS - 1;
                     int end = render(p, "last", true);
-                    r.wind = false;
+                    p.working = true;
+                    p.turns = 0;
+                    render(p, "advancing");
+                    p.working = r.wind = false;
                     render(p, "ready");
                     p.timer.enabled = true;
                     render(p, "timer");
@@ -70,11 +74,16 @@ public class PanelCheck extends Instrumentation {
                     bins[127] = 20;
                     p.reading = Meter.read(bins);
                     p.meter = "1/250  F5.6  ISO 400  -0.7 EV";
+                    if (p.grid) throw new IOException("grid must default to off");
                     render(p, "FILM");
+                    p.grid = true;
+                    render(p, "grid");
+                    finderPhoto(p);
+                    p.grid = false;
                     p.timer.enabled = true;
                     render(p, "timer-finder");
                     p.timer.enabled = false;
-                    p.loupe = true;
+                    p.loupe = p.grid = true;
                     render(p, "loupe");
                     result.putString("status", "PASS");
                 } catch (Exception failure) {
@@ -85,6 +94,61 @@ public class PanelCheck extends Instrumentation {
         finish(-1, result);
     }
 
+    // All 12 angles must be distinct. Draw just the counter window into a single proof strip.
+    private static void windSequence(Panel p) throws IOException {
+        Bitmap strip = Bitmap.createBitmap(416, 72 * Roll.CLICKS, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(strip);
+        int[] face = new int[16 * 16];
+        java.util.HashSet<Integer> angles = new java.util.HashSet<Integer>();
+        for (int i = 0; i < Roll.CLICKS; i++) {
+            p.turns = i;
+            c.save();
+            c.clipRect(0, i * 72, 416, (i + 1) * 72);
+            c.translate(-192, i * 72 - 188);
+            p.draw(c);
+            c.restore();
+            strip.getPixels(face, 0, 16, 558 - 192, i * 72 + 216 - 188, 16, 16);
+            if (!angles.add(java.util.Arrays.hashCode(face))) throw new IOException("spool stuck at " + i);
+        }
+        p.turns = 0;
+        FileOutputStream out = new FileOutputStream(new File(Environment.getExternalStorageDirectory(), "spool.png"));
+        try { strip.compress(Bitmap.CompressFormat.PNG, 100, out); } finally { out.close(); }
+        strip.recycle();
+    }
+
+    private static void checkGuides(Bitmap b, boolean vertical, int expected) throws IOException {
+        int lines = 0;
+        boolean on = false;
+        for (int i = vertical ? 83 : 38; i < (vertical ? 556 : 442); i++) {
+            int pixel = vertical ? b.getPixel(i, 100) : b.getPixel(100, i);
+            boolean marked = pixel != 0xff748380;
+            if (marked && !on) lines++;
+            on = marked;
+        }
+        if (lines != expected) throw new IOException("expected " + expected + " guides, saw " + lines);
+    }
+
+    // Reuse the public test scene behind the Android overlay for a like-for-like comparison.
+    private static void finderPhoto(Panel p) throws IOException {
+        File dir = Environment.getExternalStorageDirectory();
+        Bitmap scene = BitmapFactory.decodeFile(new File(dir, "finder-scene.png").getPath());
+        if (scene == null) throw new IOException("missing finder scene");
+        Bitmap result = Bitmap.createBitmap(scene.getWidth(), scene.getHeight(), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(result);
+        canvas.drawBitmap(scene, 0, 0, null);
+        p.layout(0, 0, result.getWidth(), result.getHeight());
+        Meter previous = p.reading;
+        short[] bins = new short[128];
+        bins[48] = 1000;
+        p.reading = Meter.read(bins);
+        p.draw(canvas);
+        p.reading = previous;
+        FileOutputStream out = new FileOutputStream(new File(dir, "finder-grid.png"));
+        try { result.compress(Bitmap.CompressFormat.PNG, 100, out); } finally { out.close(); }
+        result.recycle();
+        scene.recycle();
+    }
+
     private static void render(Panel p, String name) throws IOException {
         render(p, name, false);
     }
@@ -93,17 +157,8 @@ public class PanelCheck extends Instrumentation {
         int width = p.finder ? 640 : 800, height = p.finder ? 480 : 450;
         Bitmap b = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(b);
-        Paint pen = new Paint();
+        // The fixture is flat so every visible line must come from the real finder.
         c.drawColor(0xff748380);
-        if (p.finder) {
-            c.translate(width / 2, height / 2);
-            pen.setColor(0xff8e9c97);
-            for (int n = -9; n < 10; n++) {
-                c.drawLine(n * 40, -240, n * 40, 240, pen);
-                c.drawLine(-320, n * 40, 320, n * 40, pen);
-            }
-            c.translate(-width / 2, -height / 2);
-        }
         int[] before = new int[140 * 140];
         b.getPixels(before, 0, 140, 250, 170, 140, 140);
         p.layout(0, 0, width, height);
@@ -137,12 +192,15 @@ public class PanelCheck extends Instrumentation {
         if (p.finder && p.live) {
             int[] after = new int[before.length];
             b.getPixels(after, 0, 140, 250, 170, 140, 140);
-            if (!java.util.Arrays.equals(before, after)) throw new IOException("center covered");
+            if (p.grid && !p.loupe) {
+                checkGuides(b, true, 11);
+                checkGuides(b, false, 9);
+            } else if (!java.util.Arrays.equals(before, after)) throw new IOException("center covered");
             if (!p.loupe && Color.red(b.getPixel(598, 153)) < 140) throw new IOException("missing HI");
             // Ignore the engraved marks in the black surround when measuring the aperture.
             int n = 0;
             for (int x = 0; x < width; x++)
-                if (Color.green(b.getPixel(x, 100)) - Color.red(b.getPixel(x, 100)) > 8) n++;
+                if (Color.green(b.getPixel(x, 100)) > 60) n++;
             if (Math.abs(n - width * 4480.0 / 6000) > 2)
                 throw new IOException("finder width " + n);
             if (b.getPixel(72, 240) == Color.BLACK) throw new IOException("missing index");
@@ -160,8 +218,15 @@ public class PanelCheck extends Instrumentation {
             }
             if (p.saving && Color.red(b.getPixel(217, 222)) < 160)
                 throw new IOException("missing processing lamp " + name);
-            if ((Color.red(b.getPixel(561, 223)) > 110) != winding)
-                throw new IOException("fast forward " + name);
+            int brass = 0, engraved = 0;
+            for (int x = 550; x < 585; x++) for (int y = 207; y < 237; y++) {
+                int rgb = b.getPixel(x, y);
+                if (Color.red(rgb) > 140 && Color.red(rgb) - Color.blue(rgb) > 70) brass++;
+            }
+            if ((brass > 90) != winding) throw new IOException("spool " + name + " " + brass);
+            for (int x = 360; x < 440; x++) for (int y = 384; y < 401; y++)
+                if (Color.red(b.getPixel(x, y)) < 37) engraved++;
+            if (engraved < 220 || engraved > 800) throw new IOException("missing engraving " + engraved);
             for (int x = 224; x < 538; x++)
                 if (Color.red(b.getPixel(x, 237)) > 100) position = x;
             if ((position >= 0) != winding) throw new IOException("film index " + name);

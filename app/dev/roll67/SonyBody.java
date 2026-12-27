@@ -17,38 +17,45 @@ final class SonyBody {
     boolean live, raw, rawOnly;
     private Setup original;
     private boolean listening;
-    private volatile boolean magnifying, confirmed;
+    private Loupe loupe;
     private Exposure exposure;
     private Analysis analysis;
     private boolean noAnalysis;
+    private Runnable meterChanged;
 
     // Isolate the optional Sony interface so older firmware can still open the camera.
     private static final class Analysis implements CameraEx.PreviewAnalizeListener {
         private final CameraEx camera;
-        private volatile long last = -1000;
-        private volatile Meter reading;
-        Analysis(CameraEx owner) { camera = owner; }
+        private final MeterFeed feed = new MeterFeed();
+        private final Runnable changed;
 
-        public void onAnalizedData(CameraEx.AnalizedData data, CameraEx source) {
-            long now = android.os.SystemClock.elapsedRealtime();
-            if (source != camera || now - last < 200) return;
-            try {
-                reading = data == null || data.hist == null ? null : Meter.read(data.hist.Y, reading);
-            } catch (LinkageError unavailable) { reading = null; }
-            last = now;
+        Analysis(CameraEx owner, Runnable changed) {
+            camera = owner;
+            this.changed = changed;
         }
 
-        Meter current() {
-            return android.os.SystemClock.elapsedRealtime() - last < 1000 ? reading : null;
+        public void onAnalizedData(CameraEx.AnalizedData data, CameraEx source) {
+            if (source != camera) return;
+            short[] bins = null;
+            try {
+                if (data != null && data.hist != null) bins = data.hist.Y;
+            } catch (LinkageError unavailable) { /* Treat missing fields as a lost reading. */ }
+            if (feed.accept(bins, android.os.SystemClock.elapsedRealtime())) changed.run();
         }
     }
 
-    Meter reading() { return analysis == null || magnifying ? null : analysis.current(); }
+    Meter reading() {
+        return analysis == null || loupeActive() ? null : analysis.feed.current(android.os.SystemClock.elapsedRealtime());
+    }
+
+    void meterAdjusted() {
+        if (analysis != null) analysis.feed.adjusted(android.os.SystemClock.elapsedRealtime());
+    }
 
     private void analyze(boolean enable) {
         if (enable ? noAnalysis || analysis != null : analysis == null) return;
         try {
-            analysis = enable ? new Analysis(ex) : null;
+            analysis = enable ? new Analysis(ex, meterChanged) : null;
             ex.setPreviewAnalizeListener(analysis);
             return;
         } catch (RuntimeException ignored) {}
@@ -57,7 +64,8 @@ final class SonyBody {
         noAnalysis = true;
     }
 
-    Setup open(final Runnable switched, final Runnable stored) throws IOException {
+    Setup open(final Runnable switched, final Runnable stored, Runnable meter) throws IOException {
+        meterChanged = meter;
         display = new DisplayManager();
         display.setDisplayStatusListener(new DisplayManager.DisplayEventListener() {
             public void onDeviceStatusChanged(int event) { switched.run(); }
@@ -153,31 +161,48 @@ final class SonyBody {
         analyze(true);
     }
 
-    boolean magnifying() { return magnifying; }
+    boolean magnifying() { return loupe != null && loupe.requested(); }
+    boolean loupeActive() { return loupe != null && loupe.active(); }
+
+    boolean loupeTimedOut() {
+        if (loupe == null || !loupe.expired(android.os.SystemClock.elapsedRealtime())) return false;
+        closeLoupe();
+        return true;
+    }
+
+    private void levels(Loupe request, Camera.Parameters settings) {
+        java.util.List<Integer> ids = ex.createParametersModifier(settings).getSupportedPreviewMagnification();
+        if (ids == null) return;
+        for (Integer id : ids) {
+            if (id == null || id <= 0) continue;
+            int ratio = 0;
+            try { ratio = ex.getPreviewMagnificationRatio(id); }
+            catch (RuntimeException ignored) {}
+            catch (LinkageError ignored) {}
+            request.consider(id, ratio);
+        }
+    }
 
     boolean toggleLoupe() {
         if (!live) return false;
-        if (magnifying) { closeLoupe(); return true; }
+        if (magnifying()) { closeLoupe(); return true; }
         try {
-            java.util.List<Integer> levels = ex.createParametersModifier(ex.getSupportedParameters())
-                    .getSupportedPreviewMagnification();
-            int level = Controls.loupeLevel(levels);
-            if (level == 0) return false;
-            if (!listening) {
-                ex.setPreviewMagnificationListener(new CameraEx.PreviewMagnificationListener() {
-                    public void onChanged(boolean active, int ratio, int step, Pair<Integer,Integer> center,
-                                          CameraEx source) {
-                        if (source != ex || !magnifying) return;
-                        if (active) confirmed = true;
-                        else if (confirmed) magnifying = false;
-                    }
-                    public void onInfoUpdated(boolean moving, Pair<Integer,Integer> center, CameraEx source) {}
-                });
-                listening = true;
-            }
-            confirmed = false;
-            magnifying = true;
-            ex.setPreviewMagnification(level, Pair.create(0, 0));
+            final Loupe request = new Loupe();
+            levels(request, ex.getSupportedParameters());
+            if (request.level() == 0) levels(request, camera.getParameters());
+            if (request.level() == 0) return false;
+            // A late event for a previous request must not confirm the next one.
+            ex.setPreviewMagnificationListener(new CameraEx.PreviewMagnificationListener() {
+                public void onChanged(boolean active, int ratio, int step, Pair<Integer,Integer> center,
+                                      CameraEx source) {
+                    if (source == ex) request.changed(active, ratio, step);
+                }
+                public void onInfoUpdated(boolean moving, Pair<Integer,Integer> center, CameraEx source) {}
+            });
+            listening = true;
+            loupe = request;
+            request.start(android.os.SystemClock.elapsedRealtime());
+            ex.setPreviewMagnification(request.level(), Pair.create(0, 0));
             return true;
         } catch (RuntimeException ignored) { /* Optional on some Sony bodies. */ }
         catch (LinkageError ignored) {}
@@ -186,9 +211,9 @@ final class SonyBody {
     }
 
     void closeLoupe() {
-        if (!magnifying) return;
+        if (!magnifying()) return;
         ex.stopPreviewMagnification();
-        magnifying = false;
+        loupe.cancel();
     }
 
     void stop() {

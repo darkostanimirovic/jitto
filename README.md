@@ -34,7 +34,7 @@ I gave myself **ten exposures** per roll and a dial to wind between frames. That
 
 The finder switches between 7×6 in landscape and 6×7 in portrait as you turn the camera. The rear LCD shows roll status only, with one lamp for each saved frame.
 
-**Winding on.** When ▶▶ appears, release the shutter button and turn the top-right dial **12 clicks clockwise**. You can wind while the red save lamp is on. The shutter unlocks once you’ve wound on and the lamp goes out. Turning the dial backwards resets a partial advance.
+**Winding on.** After a shot, release the shutter button and turn the top-right dial **12 clicks clockwise**. The brass pointer moves to the right as you wind. You can wind while the red save lamp is on. The shutter unlocks once you’ve wound on and the lamp goes out. Turning the dial backwards resets a partial advance.
 
 **Changing rolls.** Saving frame ten starts a **two-minute cooldown**. The shutter stays locked and the LCD shows the time remaining. Once it reaches zero, wind 12 clicks to start the next roll. Winding early has no effect. You can change batteries without losing your place if you keep the same card.
 
@@ -47,7 +47,8 @@ The finder switches between 7×6 in landscape and 6×7 in portrait as you turn t
 | Rear wheel | Aperture in **A**, shutter speed in **S** or **M** |
 | Left / Right | In **P**, **A** or **S**, press Left for −EV or Right for +EV. In **M**, adjust aperture. |
 | Up | Toggle center spot metering |
-| Center / OK | Magnify the center to check focus. Press **OK** again or half-press the shutter to return to the full frame. |
+| Down | Toggle the optional [finder grid](docs/GUIDE.md#finder-grid-and-loupe) in the 0.5.1 test build |
+| Center / OK | Request center magnification to check focus. Press **OK** again or half-press the shutter to return to the full frame. |
 
 The needle shows the median brightness of the live preview. **HI** warns of highlights near white and **LO** of shadows near black. Even in spot mode, the needle and warnings cover the whole preview, including the area outside the crop. They can’t tell you whether the RAW file has clipped.
 

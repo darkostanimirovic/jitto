@@ -19,7 +19,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
     private boolean resumed, surface;
     private boolean deferred;
     private int generation;
-    private long nextExposure;
+    private FinderMeter meter;
     private boolean aspectKnown;
 
     @Override public void onCreate(Bundle saved) {
@@ -39,10 +39,10 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         super.onResume();
         resumed = true;
         final int life = ++generation;
-        nextExposure = 0;
         aspectKnown = false;
         controls = new Controls();
         panel.timer.cancel();
+        panel.grid = getPreferences(MODE_PRIVATE).getBoolean("finderGrid", false);
         panel.timer.enabled = getPreferences(MODE_PRIVATE).getBoolean("timer3s", false);
         deferred = getPreferences(MODE_PRIVATE).getBoolean("cropOnImport", true);
         panel.advanced = panel.windingDuringSave = false;
@@ -64,6 +64,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             sendBroadcast(info);
             clock = new BodyClock();
             body = new SonyBody();
+            meter = new FinderMeter(ui, body, panel);
             capture = new Capture(this, ui, panel, body, clock, controls);
             Setup setup = body.open(new Runnable() {
                 public void run() { ui.post(new Runnable() {
@@ -73,7 +74,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 public void run() { ui.post(new Runnable() {
                     public void run() { if (generation == life) capture.stored(); }
                 }); }
-            });
+            }, meter);
             if (setup.ready()) capture.loadCard();
             else {
                 panel.working = false;
@@ -90,6 +91,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         resumed = false;
         generation++;
         if (capture != null) capture.pause();
+        if (meter != null) meter.close();
         ui.removeCallbacksAndMessages(null);
         panel.live = false;
         panel.invalidate();
@@ -141,7 +143,8 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
             if (panel.roll != null) {
                 long deadline = panel.roll.deadline();
                 int seconds = deadline == 0 ? 0 : (int)Math.max(0, (deadline - clock.now() + 999) / 1000);
-                boolean loupe = body.magnifying();
+                if (body.loupeTimedOut() && eye) panel.loupeUnavailable();
+                boolean loupe = body.loupeActive();
                 redraw |= (!eye && seconds != panel.seconds) || loupe != panel.loupe;
                 panel.seconds = seconds;
                 panel.turns = controls.clicks;
@@ -149,27 +152,10 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 panel.windingDuringSave = capture.issued && panel.saving && panel.roll.taken < Roll.FRAMES - 1;
             }
             // Sony paints the live surface independently. Redraw our mask only when its contents change.
-            if (panel.live) redraw |= updateMeter(!wasLive);
+            if (panel.live) redraw |= meter.update(!wasLive);
             if (redraw || wasLive != panel.live) panel.invalidate();
         } catch (Exception e) { error("Check finder. Reopen app", e); }
         catch (LinkageError e) { error("Display API unavailable", e); }
-    }
-
-    private boolean updateMeter(boolean first) {
-        Meter reading = body.reading();
-        boolean changed = reading != panel.reading;
-        panel.reading = reading;
-        long now = SystemClock.elapsedRealtime();
-        if (first || now >= nextExposure) {
-            String value;
-            try { value = body.exposure(); }
-            catch (RuntimeException e) { value = ""; }
-            catch (LinkageError e) { value = ""; }
-            changed |= !value.equals(panel.meter);
-            panel.meter = value;
-            nextExposure = now + 600;
-        }
-        return changed;
     }
 
     // Sony notifies display switches. Keep a fallback poll if a notification is missed.
@@ -231,7 +217,14 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                 return true;
             }
             if (settings) {
-                if (!busy && !panel.finder && !controls.held() && down && !repeat) {
+                if (busy || controls.held() || !down || repeat) return true;
+                if (panel.live && !body.magnifying()) {
+                    boolean grid = !panel.grid;
+                    if (getPreferences(MODE_PRIVATE).edit().putBoolean("finderGrid", grid).commit()) {
+                        panel.grid = grid;
+                        panel.invalidate();
+                    } else panel.hint("Setting unavailable");
+                } else if (!panel.finder) {
                     panel.chooseImport = deferred;
                     panel.advanced = true;
                     panel.invalidate();
@@ -257,22 +250,23 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
                     display();
                 }
             } else if (code == 528 || code == 529) {
-                if (!busy && down && panel.live) body.adjust(code == 528);
+                if (!busy && down && panel.live) {
+                    body.adjust(code == 528);
+                    meter.adjusted();
+                }
             } else if (left || right) {
                 if (!busy && down && !repeat && !controls.held() && panel.live && !body.magnifying()) {
-                    try { if (!body.bias(right)) panel.hint("LOCK"); }
+                    try { if (body.bias(right)) meter.adjusted(); else panel.hint("LOCK"); }
                     catch (RuntimeException refused) { panel.hint("LOCK"); }
                     catch (LinkageError refused) { panel.hint("LOCK"); }
-                    nextExposure = 0;
                 }
             } else if (code == 103 || key == KeyEvent.KEYCODE_DPAD_UP) {
                 if (!busy && down && !repeat && !controls.held() && !panel.finder
                         && "DEVICE_ID_PANEL".equals(body.output())) toggleTimer();
                 else if (!busy && down && !repeat && panel.live && !controls.held() && !body.magnifying()) {
-                    try { if (!body.spot()) panel.hint("LOCK"); }
+                    try { if (body.spot()) meter.adjusted(); else panel.hint("LOCK"); }
                     catch (RuntimeException refused) { panel.hint("LOCK"); }
                     catch (LinkageError refused) { panel.hint("LOCK"); }
-                    nextExposure = 0;
                 }
             } else if (center) {
                 if (panel.finder && panel.live && !busy && down && !repeat && !controls.held() && panel.roll.ready()) {
