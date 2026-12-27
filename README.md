@@ -23,14 +23,16 @@ I wondered if changing how the Sony worked could change that habit. For a walkin
 
 In Japanese, [じっと](https://www.tkgje.jp/entries/01500/01571_jitto) (*jitto*) can mean “still” or “intently.” I wanted to spend a little longer looking before I pressed the shutter.
 
+## <img src="docs/identity/silver/camera-96.png" width="34" alt="" align="absmiddle"> Jitto Camera
+
+I gave myself **ten exposures** per roll and a dial to wind between frames. That makes me think twice about taking another shot just in case. With no playback, I have to judge framing and exposure in the finder and trust that decision.
+
 <p align="center">
   <img src="docs/finder.png" width="42%" alt="Rooftops framed in the 7×6 finder, with exposure and frame count in the black margin">
   <img src="docs/ready.png" width="56%" alt="The rear screen shows six lit frame indicators on a black leather back">
 </p>
 
-## <img src="docs/identity/silver/camera-96.png" width="34" alt="" align="absmiddle"> Jitto Camera
-
-Each roll gives you **ten exposures**. The finder switches between 7×6 in landscape and 6×7 in portrait as you turn the camera. The rear LCD shows roll status, with one lamp for each saved frame. There’s no live view on the back or image review after a shot.
+The finder switches between 7×6 in landscape and 6×7 in portrait as you turn the camera. The rear LCD shows roll status only, with one lamp for each saved frame.
 
 **Winding on.** When ▶▶ appears, release the shutter button and turn the top-right dial **12 clicks clockwise**. You can wind while the red save lamp is on. The shutter unlocks once you’ve wound on and the lamp goes out. Turning the dial backwards resets a partial advance.
 
@@ -50,6 +52,8 @@ Each roll gives you **ten exposures**. The finder switches between 7×6 in lands
 The needle shows the median brightness of the live preview. **HI** warns of highlights near white and **LO** of shadows near black. Even in spot mode, the needle and warnings cover the whole preview, including the area outside the crop. They can’t tell you whether the RAW file has clipped.
 
 ## <img src="docs/identity/silver/lab-1024.png" width="34" alt="" align="absmiddle"> Jitto Lab
+
+I wanted to import and develop a roll in one place, without piecing together several apps that each did far more than I needed. Most of the time I just want to recover a little shadow detail from a RAW file, adjust exposure and warmth, and maybe try a film preset.
 
 ### Importing RAW and JPEG
 
