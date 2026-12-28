@@ -76,7 +76,9 @@ To conserve battery, Jitto Camera leaves the crop to the Mac. It saves the full 
 
 <img src="docs/mac-develop.png" alt="Frame seven in Jitto Lab, with the Portra 400 preset and five adjustments beside the photograph" width="100%">
 
-Open a frame from the Mac menu bar to adjust exposure, warmth, highlights, shadows and local contrast. [Six film presets](docs/FILM.md) include Portra 400 and Tri-X. Lab remembers your edits. **Save JPEG** (⌘S) writes a full-size JPEG beside the crop.
+Click **Open roll** to browse thumbnails in Finder. Choose **Open With → Jitto Lab** on a frame, or [enable double-click for that roll](docs/IMPORT.md#browse-a-roll-in-finder).
+
+Develop opens from Finder or the Mac menu bar. Adjust exposure, warmth, highlights, shadows and local contrast. [Six film presets](docs/FILM.md) include Portra 400 and Tri-X. Lab remembers your edits. **Save JPEG** (⌘S) writes a full-size JPEG beside the crop.
 
 ## Camera compatibility
 

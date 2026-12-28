@@ -108,7 +108,9 @@ Compose through the finder, focus and press the shutter fully. Release it and st
   <img src="mac-settings.png" alt="RAW choices, full original backup and per-frame storage" width="44%">
 </p>
 
-Click a photograph to **Develop** it. Pick a [film stock](FILM.md), adjust exposure, warmth, highlights, shadows and local contrast, then **Save JPEG** (⌘S). The full-size rendering appears beside the imported crop. Jitto Lab [remembers adjustments](IMPORT.md#reopen-an-edit) even if you close without making a JPEG. The default RAW workflow keeps the full Sony ARW and a cropped DNG. Use the DNG in another editor at any time. [Storage options and editing](IMPORT.md#mac-menu-bar).
+Click **Open roll** for Finder thumbnails. Select **Open With → Jitto Lab** on a frame, or [enable double-click for the roll](IMPORT.md#browse-a-roll-in-finder).
+
+Click a photograph in the menu bar to **Develop** it. Pick a [film stock](FILM.md), adjust exposure, warmth, highlights, shadows and local contrast, then **Save JPEG** (⌘S). The full-size rendering appears beside the imported crop. Jitto Lab [remembers adjustments](IMPORT.md#reopen-an-edit) even if you close without making a JPEG. The default RAW workflow keeps the full Sony ARW and a cropped DNG. Use the DNG in another editor at any time. [Storage options and editing](IMPORT.md#mac-menu-bar).
 
 <img src="mac-develop.png" alt="Develop with Portra 400, Structure and Save JPEG" width="90%">
 

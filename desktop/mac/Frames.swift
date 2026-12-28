@@ -14,44 +14,75 @@ struct Frame: Identifiable {
     var formats: String { files.map(\.pathExtension).joined(separator: " · ") }
     var previewOrder: [URL] { ["JPG", "ARW", "DNG"].compactMap { ext in files.first { $0.pathExtension == ext } } }
 
+    private static let rollKeys: Set<URLResourceKey> = [.isDirectoryKey, .isSymbolicLinkKey, .contentModificationDateKey]
+
+    private static func rollInfo(_ url: URL) -> (URL, Int, Date)? {
+        let name = url.lastPathComponent
+        guard name.count == 8, name.first == "R", let roll = Int(name.dropFirst()), roll > 0,
+              name == String(format: "R%07d", roll),
+              let info = try? url.resourceValues(forKeys: rollKeys),
+              info.isDirectory == true, info.isSymbolicLink == false else { return nil }
+        return (url, roll, info.contentModificationDate ?? .distantPast)
+    }
+
+    /// Read only the selected roll, even when it is older than the five in the popover.
+    static func importedRoll(containing file: URL, in library: URL) throws -> [Frame] {
+        guard file.isFileURL else { return [] }
+        let folder = file.deletingLastPathComponent()
+        let root = folder.deletingLastPathComponent().resolvingSymlinksInPath()
+        guard root.path == library.resolvingSymlinksInPath().path,
+              let (url, number, date) = rollInfo(folder) else { return [] }
+        return try frames(in: url, roll: number, date: date)
+    }
+
+    static func selected(_ urls: [URL], in library: URL) throws -> Frame? {
+        guard let first = urls.first, urls.allSatisfy({ $0.isFileURL }) else { return nil }
+        let requested = Set(urls.map { $0.standardizedFileURL.path })
+        return try importedRoll(containing: first, in: library).first { frame in
+            requested.isSubset(of: Set(frame.files.map { $0.standardizedFileURL.path }))
+        }
+    }
+
+    private static func frames(in url: URL, roll: Int, date: Date) throws -> [Frame] {
+        let manager = FileManager.default
+        var frames: [Frame] = []
+        let keys: Set<URLResourceKey> = [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .creationDateKey]
+        let entries = try manager.contentsOfDirectory(at: url, includingPropertiesForKeys: Array(keys),
+                                                      options: .skipsHiddenFiles)
+        let names = Dictionary(grouping: entries, by: \.lastPathComponent)
+        for n in 1...10 {
+            let stem = String(format: "F%02d.", n)
+            var files: [URL] = []
+            var created: Date?
+            for ext in ["DNG", "JPG", "ARW"] {
+                guard let file = names[stem + ext]?.first,
+                      let info = try? file.resourceValues(forKeys: keys),
+                      info.isRegularFile == true, info.isSymbolicLink == false,
+                      (info.fileSize ?? 0) > 0 else { continue }
+                files.append(file)
+                if let timestamp = info.creationDate { created = min(created ?? timestamp, timestamp) }
+            }
+            if !files.isEmpty {
+                frames.append(Frame(roll: roll, number: n, files: files, date: created ?? date))
+            }
+        }
+        return frames
+    }
+
     /// Browse completed outputs only. Never descend into Originals or traverse symlinks.
     static func recent(in folder: URL) throws -> [Frame] {
         let manager = FileManager.default
         guard manager.fileExists(atPath: folder.path) else { return [] }
         var rolls: [(URL, Int, Date)] = []
-        let rollKeys: Set<URLResourceKey> = [.isDirectoryKey, .isSymbolicLinkKey, .contentModificationDateKey]
         let candidates = try manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: Array(rollKeys),
                                                        options: .skipsHiddenFiles)
         for url in candidates {
-            let name = url.lastPathComponent
-            guard name.count == 8, name.first == "R", let roll = Int(name.dropFirst()), roll > 0,
-                  let info = try? url.resourceValues(forKeys: rollKeys),
-                  info.isDirectory == true, info.isSymbolicLink == false else { continue }
-            rolls.append((url, roll, info.contentModificationDate ?? .distantPast))
+            if let info = rollInfo(url) { rolls.append(info) }
         }
         rolls.sort { $0.2 == $1.2 ? $0.1 > $1.1 : $0.2 > $1.2 }
         var frames: [Frame] = []
         for (url, roll, date) in rolls.prefix(5) {
-            let keys: Set<URLResourceKey> = [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey, .creationDateKey]
-            let entries = try manager.contentsOfDirectory(at: url, includingPropertiesForKeys: Array(keys),
-                                                          options: .skipsHiddenFiles)
-            let names = Dictionary(grouping: entries, by: \.lastPathComponent)
-            for n in 1...10 {
-                let stem = String(format: "F%02d.", n)
-                var files: [URL] = []
-                var created: Date?
-                for ext in ["DNG", "JPG", "ARW"] {
-                    guard let file = names[stem + ext]?.first,
-                          let info = try? file.resourceValues(forKeys: keys),
-                          info.isRegularFile == true, info.isSymbolicLink == false,
-                          (info.fileSize ?? 0) > 0 else { continue }
-                    files.append(file)
-                    if let timestamp = info.creationDate { created = min(created ?? timestamp, timestamp) }
-                }
-                if !files.isEmpty {
-                    frames.append(Frame(roll: roll, number: n, files: files, date: created ?? date))
-                }
-            }
+            frames.append(contentsOf: try Self.frames(in: url, roll: roll, date: date))
         }
         // Visit recently imported rolls last, keeping each roll in exposure order.
         let latest = Dictionary(grouping: frames, by: \.roll).mapValues {

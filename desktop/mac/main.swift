@@ -39,6 +39,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         library.start()
     }
 
+    func application(_ application: NSApplication, open urls: [URL]) {
+        if panel.isShown { panel.performClose(nil) }
+        if let frame = try? Frame.selected(urls, in: library.destination) {
+            DevelopWindow.show(frame)
+            return
+        }
+        application.activate(ignoringOtherApps: true)
+        let alert = NSAlert()
+        alert.messageText = urls.count > 1 ? "Choose one frame at a time" : "Choose an imported Jitto frame"
+        alert.informativeText = "Open a DNG, ARW or JPG from a roll in " + library.destinationLabel
+            + ". For a camera original, import the card first."
+        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: "Open Photo Folder")
+        if alert.runModal() == .alertSecondButtonReturn { library.reveal() }
+    }
+
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         !library.busy && DevelopWindow.canQuit() ? .terminateNow : .terminateCancel
     }

@@ -11,6 +11,14 @@ Exit with MENU, wait for the card light to go out and connect in **Mass Storage*
 3. Wait for **Import complete** before ejecting. For **Import incomplete**, open **View log**. Keep separate destinations for cards with overlapping roll numbers.
 4. Browse the five most recently modified roll folders with the arrows or left and right keys. Ten lamps represent the selected roll. Click a lit lamp to jump to a frame. RAW and JPEG versions share one slot. Right-click the line below the photo to open an individual file in another editor or reveal it in Finder.
 
+### Browse a roll in Finder
+
+In Jitto Lab 0.6.1, click **Open roll** to reveal the current frame in Finder. Use **⌘1** for thumbnails or **⌘4** for a large preview with a filmstrip. Press **Space** for Quick Look. Finder lists the files as they are on disk, so a RAW and JPEG pair appears twice. It also shows saved JPEGs and adjustment files. The menu bar still shows each exposure once.
+
+- For one frame, choose **Open With → Jitto Lab** on an imported `F01.DNG`, `F01.ARW` or `F01.JPG`. This works for older rolls outside the menu bar’s five most recent rolls. Lab opens the same Develop window and settings as the menu bar. Selecting a paired JPEG opens the RAW for editing.
+- To double-click any frame in the current roll, choose **… → Double-Click to Develop Roll 01…** in Lab and confirm. This sets the opening app separately for each existing crop in that roll. Other rolls, full originals and saved edits keep their current apps. To change an individual file back, use [Finder → Get Info → Open with](https://support.apple.com/guide/mac-help/choose-an-app-to-open-a-file-on-mac-mh35597/mac) and leave **Change All** alone.
+- **… → Open Photo Folder** shows all rolls. Use a roll inside your configured photo folder. Lab accepts one exposure at a time. Finder may offer Lab for other RAW files and JPEGs, but Lab will ask you to select an imported frame. The Finder thumbnail shows the file on disk. To see the adjustments outside Lab, save a JPEG.
+
 ### What to keep
 
 Choose the cropped RAW format and whether to copy full originals separately. Figures are approximate decimal MB for a single 7×6 RAW exposure. JPEG crops and their optional full originals add to these numbers.

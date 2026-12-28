@@ -41,6 +41,7 @@ enum Screens {
         try render(FilmBack(library: library), to: target.appendingPathComponent("frames.png"))
         try render(FilmBack(library: library, settings: true), to: target.appendingPathComponent("settings.png"))
         let values = Adjustments(stock: .portra, structure: 22, exposure: 0.35, warmth: 12, highlights: 23, shadows: 16)
+        try FinderChecks.run(in: target)
         try SidecarChecks.run(in: target, values: values)
         if let fixtures = ProcessInfo.processInfo.environment["JITTO_PROOFS"] {
             try SavedJPEGs.check(fixtures, output: target, recipe: values)

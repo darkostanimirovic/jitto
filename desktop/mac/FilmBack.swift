@@ -95,6 +95,13 @@ struct FilmBack: View {
                 Button("Import Connected Card", action: library.scan).disabled(library.busy)
                 Button("Import from Folder…", action: library.chooseSource).disabled(library.busy)
                 Button("Open Photo Folder", action: library.reveal)
+                if let frame = sheet.frame {
+                    Button("Double-Click to Develop " + frame.rollLabel + "…") {
+                        let folder = library.destination
+                        Task { await FinderOpening.offer(frame, in: folder) }
+                    }
+                    .disabled(library.busy)
+                }
                 Divider()
                 Button("Show Last Import Log", action: library.showLog)
                     .disabled(!FileManager.default.fileExists(atPath: library.log.path))
@@ -130,13 +137,17 @@ struct FilmBack: View {
                     .font(.system(size: 12)).foregroundStyle(Finish.steel)
             }
             Spacer(minLength: 0)
-            Button(action: library.failed ? library.showLog : library.reveal) {
-                Label(library.failed ? "View log" : "Open folder",
+            Button {
+                if library.failed { library.showLog() }
+                else if let frame = sheet.frame { NSWorkspace.shared.activateFileViewerSelecting([frame.id]) }
+                else { library.reveal() }
+            } label: {
+                Label(library.failed ? "View log" : sheet.frame == nil ? "Open folder" : "Open roll",
                       systemImage: library.failed ? "doc.text" : "folder")
                     .font(.system(size: 12, weight: .semibold)).padding(.horizontal, 11).frame(height: 32)
             }
             .buttonStyle(TactileButton(light: true))
-            .help(library.failed ? library.log.path : library.destinationLabel)
+            .help(library.failed ? library.log.path : sheet.frame.map { "Show " + $0.rollLabel + " in Finder" } ?? library.destinationLabel)
         }
         .frame(height: 68)
         .overlay(alignment: .top) { Divider() }
